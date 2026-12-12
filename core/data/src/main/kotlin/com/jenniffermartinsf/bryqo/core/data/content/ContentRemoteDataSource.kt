@@ -1,0 +1,50 @@
+package com.jenniffermartinsf.bryqo.core.data.content
+
+import kotlinx.coroutines.delay
+import java.io.IOException
+import javax.inject.Inject
+import kotlin.random.Random
+
+sealed interface RemoteCatalog {
+    data class Updated(val json: String, val etag: String?) : RemoteCatalog
+
+    /** `304`: nada mudou desde o ETag salvo, nada foi baixado. */
+    data object NotModified : RemoteCatalog
+
+    data class Failed(val failure: NetworkFailure) : RemoteCatalog
+}
+
+class ContentRemoteDataSource @Inject constructor(
+    private val api: CatalogApi,
+) {
+    suspend fun fetch(etag: String?, random: Random = Random.Default): RemoteCatalog {
+        var attempt = 1
+        while (true) {
+            val result = fetchOnce(etag)
+            val failure = (result as? RemoteCatalog.Failed)?.failure
+            if (failure == null || !failure.isRetryable || attempt >= RetryPolicy.MAX_ATTEMPTS) return result
+            delay(RetryPolicy.delayBefore(attempt, failure, random.nextDouble()))
+            attempt++
+        }
+    }
+
+    private suspend fun fetchOnce(etag: String?): RemoteCatalog = try {
+        val response = api.catalog(etag)
+        when {
+            response.code() == 304 -> RemoteCatalog.NotModified
+            response.isSuccessful -> {
+                val body = response.body()?.string()
+                if (body.isNullOrBlank()) {
+                    RemoteCatalog.Failed(NetworkFailure.InvalidResponse)
+                } else {
+                    RemoteCatalog.Updated(body, response.headers()["ETag"])
+                }
+            }
+            else -> RemoteCatalog.Failed(
+                NetworkFailure.fromStatus(response.code(), response.headers()["Retry-After"]?.toLongOrNull()),
+            )
+        }
+    } catch (error: IOException) {
+        RemoteCatalog.Failed(NetworkFailure.fromException(error))
+    }
+}
