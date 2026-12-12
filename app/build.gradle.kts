@@ -13,6 +13,11 @@ android {
         versionName = "0.1.0"
     }
 
+    buildFeatures {
+        // A splash mostra a versão do app.
+        buildConfig = true
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
