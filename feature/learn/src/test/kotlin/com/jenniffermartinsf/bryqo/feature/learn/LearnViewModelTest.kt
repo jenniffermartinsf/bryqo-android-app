@@ -1,0 +1,56 @@
+package com.jenniffermartinsf.bryqo.feature.learn
+
+import app.cash.turbine.test
+import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
+import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
+import com.jenniffermartinsf.bryqo.core.testing.MutableClock
+import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
+import com.jenniffermartinsf.bryqo.domain.model.UserProgress
+import com.jenniffermartinsf.bryqo.domain.model.UserState
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class LearnViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val progress = FakeProgressRepository()
+
+    private fun viewModel() = LearnViewModel(
+        contentRepository = FakeContentRepository(),
+        progressRepository = progress,
+        reviewRepository = FakeReviewRepository(),
+        clock = MutableClock.at("2026-12-11T10:00:00"),
+    )
+
+    @Test
+    fun `a new learner sees only the first lesson available`() = runTest {
+        viewModel().uiState.test {
+            val state = awaitReady()
+            assertEquals(
+                listOf(LessonStatus.AVAILABLE, LessonStatus.LOCKED, LessonStatus.LOCKED),
+                state.units.flatMap { it.lessons }.map { it.status },
+            )
+        }
+    }
+
+    @Test
+    fun `finishing a unit unlocks the next one`() = runTest {
+        progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1", "l2"), xp = 40))
+        viewModel().uiState.test {
+            val state = awaitReady()
+            assertEquals(LessonStatus.AVAILABLE, state.units[1].lessons.single().status)
+            assertEquals(40, state.xp)
+        }
+    }
+
+    private suspend fun app.cash.turbine.ReceiveTurbine<LearnUiState>.awaitReady(): LearnUiState.Ready {
+        var item = awaitItem()
+        while (item !is LearnUiState.Ready) item = awaitItem()
+        return item
+    }
+}
