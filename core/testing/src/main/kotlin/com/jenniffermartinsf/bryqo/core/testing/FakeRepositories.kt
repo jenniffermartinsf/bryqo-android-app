@@ -1,0 +1,87 @@
+package com.jenniffermartinsf.bryqo.core.testing
+
+import com.jenniffermartinsf.bryqo.domain.model.AppearancePreference
+import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
+import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
+import com.jenniffermartinsf.bryqo.domain.repository.ContentRefreshResult
+import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import java.time.Instant
+
+class FakeContentRepository(units: List<LearningUnit> = TestContent.units) : ContentRepository {
+    val state = MutableStateFlow(units)
+    var refreshResult = ContentRefreshResult.UNCHANGED
+
+    override val units: Flow<List<LearningUnit>> = state
+
+    override suspend fun refresh(): ContentRefreshResult = refreshResult
+}
+
+class FakeProgressRepository(initial: UserState = UserState()) : ProgressRepository {
+    val state = MutableStateFlow(initial)
+
+    override val userState: Flow<UserState> = state
+
+    override suspend fun update(transform: (UserState) -> UserState): UserState {
+        state.update(transform)
+        return state.value
+    }
+}
+
+class FakeReviewRepository : ReviewRepository {
+    val state = MutableStateFlow<Map<String, ReviewState>>(emptyMap())
+
+    override val reviews: Flow<List<ReviewState>> = state.map { it.values.sortedBy(ReviewState::nextReviewAt) }
+
+    override fun observeDueCount(at: Instant): Flow<Int> = state.map { map -> map.values.count { it.isDue(at) } }
+
+    override suspend fun dueReviews(at: Instant): List<ReviewState> =
+        state.value.values.filter { it.isDue(at) }.sortedBy(ReviewState::nextReviewAt)
+
+    override suspend fun get(lessonId: String): ReviewState? = state.value[lessonId]
+
+    override suspend fun upsert(review: ReviewState) = state.update { it + (review.lessonId to review) }
+
+    override suspend fun deleteAll() = state.update { emptyMap() }
+}
+
+class FakePreferencesRepository : PreferencesRepository {
+    val appearanceState = MutableStateFlow(AppearancePreference.SYSTEM)
+    val reminderState = MutableStateFlow(false)
+
+    override val appearance: Flow<AppearancePreference> = appearanceState
+    override val dailyReminderEnabled: Flow<Boolean> = reminderState
+
+    override suspend fun setAppearance(preference: AppearancePreference) {
+        appearanceState.value = preference
+    }
+
+    override suspend fun setDailyReminderEnabled(enabled: Boolean) {
+        reminderState.value = enabled
+    }
+}
+
+class FakeCloudBackup : CloudBackup {
+    var loadResult: CloudLoadResult = CloudLoadResult.Unavailable
+    val saved = mutableListOf<UserState>()
+    val lessonProgress = mutableListOf<Pair<String, Int>>()
+
+    override suspend fun load(): CloudLoadResult = loadResult
+
+    override suspend fun save(state: UserState) {
+        saved += state
+    }
+
+    override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {
+        lessonProgress += lessonId to mistakes
+    }
+}
