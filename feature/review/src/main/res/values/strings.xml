@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_review_title">Revisões</string>
+    <string name="feature_review_empty">Nada para revisar agora. As lições concluídas voltam aqui no dia certo.</string>
+    <string name="feature_review_due">%1$d lições para revisar agora.</string>
+</resources>
