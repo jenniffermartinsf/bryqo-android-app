@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
@@ -72,7 +73,7 @@ fun BryqoPrimaryButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = BryqoLayout.minTouchTarget)
-                .offset(y = offset)
+                .offset { IntOffset(0, offset.roundToPx()) }
                 .background(face, shape)
                 .padding(horizontal = BryqoTheme.spacing.lg, vertical = BryqoTheme.spacing.md),
         ) {
@@ -95,4 +96,3 @@ private fun BryqoPrimaryButtonPreview() {
         }
     }
 }
-
