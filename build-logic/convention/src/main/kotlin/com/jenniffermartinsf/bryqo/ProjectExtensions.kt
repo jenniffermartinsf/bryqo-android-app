@@ -15,6 +15,9 @@ fun VersionCatalog.library(alias: String) = findLibrary(alias).get()
 /** Valores compartilhados por todos os módulos Android. */
 object BryqoAndroid {
     const val COMPILE_SDK = 37
+
+    /** Android 17 QPR2 (API 37.2): o Compose 1.13 exige. */
+    const val COMPILE_SDK_MINOR = 2
     const val MIN_SDK = 26
     const val TARGET_SDK = 36
     val JAVA_VERSION = JavaVersion.VERSION_17

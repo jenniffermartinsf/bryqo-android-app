@@ -9,7 +9,9 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.library")
 
         extensions.configure<LibraryExtension> {
-            compileSdk = BryqoAndroid.COMPILE_SDK
+            compileSdk {
+                version = release(BryqoAndroid.COMPILE_SDK) { minorApiLevel = BryqoAndroid.COMPILE_SDK_MINOR }
+            }
             defaultConfig {
                 minSdk = BryqoAndroid.MIN_SDK
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -10,7 +10,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
 
         extensions.configure<ApplicationExtension> {
-            compileSdk = BryqoAndroid.COMPILE_SDK
+            compileSdk {
+                version = release(BryqoAndroid.COMPILE_SDK) { minorApiLevel = BryqoAndroid.COMPILE_SDK_MINOR }
+            }
             defaultConfig {
                 minSdk = BryqoAndroid.MIN_SDK
                 targetSdk = BryqoAndroid.TARGET_SDK
