@@ -7,18 +7,21 @@ import com.jenniffermartinsf.bryqo.domain.model.Level
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 @HiltViewModel
 class ValleyViewModel @Inject constructor(
     contentRepository: ContentRepository,
     progressRepository: ProgressRepository,
 ) : ViewModel() {
-    val uiState: StateFlow<ValleyUiState?> = combine(contentRepository.units, progressRepository.userState) { units, user ->
+    val uiState: StateFlow<ValleyUiState?> = combine(contentRepository.units, progressRepository.userState) {
+            units,
+            user,
+        ->
         val goal = DailyGoal.fromMinutes(user.profile?.dailyGoalMinutes)
         ValleyUiState(
             displayName = user.profile?.displayName.orEmpty(),

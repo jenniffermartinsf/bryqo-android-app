@@ -1,9 +1,9 @@
 package com.jenniffermartinsf.bryqo.core.data.content
 
-import kotlinx.coroutines.delay
 import java.io.IOException
 import javax.inject.Inject
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 sealed interface RemoteCatalog {
     data class Updated(val json: String, val etag: String?) : RemoteCatalog
@@ -14,9 +14,7 @@ sealed interface RemoteCatalog {
     data class Failed(val failure: NetworkFailure) : RemoteCatalog
 }
 
-class ContentRemoteDataSource @Inject constructor(
-    private val api: CatalogApi,
-) {
+class ContentRemoteDataSource @Inject constructor(private val api: CatalogApi) {
     suspend fun fetch(etag: String?, random: Random = Random.Default): RemoteCatalog {
         var attempt = 1
         while (true) {

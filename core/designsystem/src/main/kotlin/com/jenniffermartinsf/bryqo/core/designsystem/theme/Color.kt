@@ -90,7 +90,14 @@ val DarkBryqoColors = BryqoColors(
     textPrimary = Color(0xFFF1F3EE),
     textSecondary = Color(0xFF9AA1A8),
     border = Color.White.copy(alpha = 0.10f),
-    ink = BryqoInk(sun = Sun, river = Color(0xFF58A6FF), coral = Coral, success = Success, warning = Warning, error = Error),
+    ink = BryqoInk(
+        sun = Sun,
+        river = Color(0xFF58A6FF),
+        coral = Coral,
+        success = Success,
+        warning = Warning,
+        error = Error,
+    ),
     isDark = true,
 )
 

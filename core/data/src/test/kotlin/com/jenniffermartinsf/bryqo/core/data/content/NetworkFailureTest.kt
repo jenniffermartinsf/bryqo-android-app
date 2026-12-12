@@ -1,12 +1,12 @@
 package com.jenniffermartinsf.bryqo.core.data.content
 
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
-import kotlin.time.Duration.Companion.seconds
 
 class NetworkFailureTest {
     @Test

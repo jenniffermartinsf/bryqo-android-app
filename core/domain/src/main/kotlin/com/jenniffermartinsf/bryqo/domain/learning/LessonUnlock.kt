@@ -1,7 +1,7 @@
 package com.jenniffermartinsf.bryqo.domain.learning
 
-import com.jenniffermartinsf.bryqo.domain.model.Lesson
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.model.Lesson
 
 /** Quais lições estão liberadas: em ordem dentro da unidade, e uma unidade só depois da anterior. */
 object LessonUnlock {

@@ -56,10 +56,14 @@ object DisplayName {
     private fun isExtender(codePoint: Int): Boolean {
         val type = Character.getType(codePoint)
         return codePoint == ZERO_WIDTH_JOINER ||
-            codePoint in 0xFE00..0xFE0F || // seletores de variação
-            codePoint in 0x1F3FB..0x1F3FF || // tons de pele
-            codePoint in 0xE0020..0xE007F || // tags (bandeiras regionais)
-            codePoint == 0x20E3 || // keycap
+            codePoint in 0xFE00..0xFE0F ||
+            // seletores de variação
+            codePoint in 0x1F3FB..0x1F3FF ||
+            // tons de pele
+            codePoint in 0xE0020..0xE007F ||
+            // tags (bandeiras regionais)
+            codePoint == 0x20E3 ||
+            // keycap
             type == Character.NON_SPACING_MARK.toInt() ||
             type == Character.ENCLOSING_MARK.toInt() ||
             type == Character.COMBINING_SPACING_MARK.toInt()

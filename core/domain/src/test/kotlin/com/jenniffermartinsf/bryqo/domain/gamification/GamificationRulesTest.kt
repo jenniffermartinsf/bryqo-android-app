@@ -3,14 +3,14 @@ package com.jenniffermartinsf.bryqo.domain.gamification
 import com.jenniffermartinsf.bryqo.core.testing.TestContent
 import com.jenniffermartinsf.bryqo.domain.model.Level
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
 
 class GamificationRulesTest {
     private val today = LocalDate.of(2026, 12, 11)

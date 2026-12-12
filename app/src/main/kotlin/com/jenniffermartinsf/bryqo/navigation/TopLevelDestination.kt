@@ -31,7 +31,13 @@ enum class TopLevelDestination(
 ) {
     VALLEY(ValleyRoute, ValleyRoute::class, R.string.tab_valley, Icons.Rounded.Terrain, Icons.Outlined.Terrain),
     LEARN(LearnGraph, LearnGraph::class, R.string.tab_learn, Icons.Rounded.School, Icons.Outlined.School),
-    BACKPACK(BackpackRoute, BackpackRoute::class, R.string.tab_backpack, Icons.Rounded.Backpack, Icons.Outlined.Backpack),
+    BACKPACK(
+        BackpackRoute,
+        BackpackRoute::class,
+        R.string.tab_backpack,
+        Icons.Rounded.Backpack,
+        Icons.Outlined.Backpack,
+    ),
     ACHIEVEMENTS(
         AchievementsRoute,
         AchievementsRoute::class,

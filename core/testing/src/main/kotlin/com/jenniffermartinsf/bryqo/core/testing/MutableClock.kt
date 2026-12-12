@@ -7,10 +7,8 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 /** Um relógio que os testes controlam: começa onde mandarem e só anda quando mandarem. */
-class MutableClock(
-    private var current: Instant,
-    private val zoneId: ZoneId = ZoneId.of("America/Sao_Paulo"),
-) : Clock() {
+class MutableClock(private var current: Instant, private val zoneId: ZoneId = ZoneId.of("America/Sao_Paulo")) :
+    Clock() {
     override fun getZone(): ZoneId = zoneId
 
     override fun withZone(zone: ZoneId): Clock = MutableClock(current, zone)

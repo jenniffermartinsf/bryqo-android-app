@@ -1,12 +1,7 @@
 package com.jenniffermartinsf.bryqo.domain.model
 
 /** Uma unidade da trilha (ex.: "Lógica de programação"), com as lições em ordem. */
-data class LearningUnit(
-    val id: String,
-    val title: String,
-    val subtitle: String,
-    val lessons: List<Lesson>,
-)
+data class LearningUnit(val id: String, val title: String, val subtitle: String, val lessons: List<Lesson>)
 
 data class Lesson(
     val id: String,

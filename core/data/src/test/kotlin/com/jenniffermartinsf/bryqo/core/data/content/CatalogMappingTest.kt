@@ -1,12 +1,12 @@
 package com.jenniffermartinsf.bryqo.core.data.content
 
 import com.jenniffermartinsf.bryqo.domain.model.LessonStep
+import java.io.File
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class CatalogMappingTest {
     private val json = Json { ignoreUnknownKeys = true }

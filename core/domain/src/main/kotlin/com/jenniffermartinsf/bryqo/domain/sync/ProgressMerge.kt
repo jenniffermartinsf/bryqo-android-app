@@ -27,7 +27,13 @@ object ProgressMerge {
             perfectLessonCount = maxOf(l.perfectLessonCount, r.perfectLessonCount),
             streakFreezeCount = maxOf(l.streakFreezeCount, r.streakFreezeCount),
             dailyMinutesStudied = l.dailyMinutesStudied,
-            dailyXpEarned = if (r.lastActivityDate == today) maxOf(l.dailyXpEarned, r.dailyXpEarned) else l.dailyXpEarned,
+            dailyXpEarned = if (r.lastActivityDate ==
+                today
+            ) {
+                maxOf(l.dailyXpEarned, r.dailyXpEarned)
+            } else {
+                l.dailyXpEarned
+            },
         )
         return UserState(profile = local.profile ?: remote.profile, progress = progress)
     }

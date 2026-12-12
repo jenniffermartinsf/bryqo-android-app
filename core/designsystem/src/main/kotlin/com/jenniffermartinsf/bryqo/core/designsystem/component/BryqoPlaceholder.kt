@@ -20,7 +20,12 @@ import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
  * este conteúdo pelo layout de verdade na sua fase do planejamento.
  */
 @Composable
-fun BryqoPlaceholder(title: String, description: String, modifier: Modifier = Modifier, extra: @Composable ColumnScope.() -> Unit = {}) {
+fun BryqoPlaceholder(
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier,
+    extra: @Composable ColumnScope.() -> Unit = {},
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()

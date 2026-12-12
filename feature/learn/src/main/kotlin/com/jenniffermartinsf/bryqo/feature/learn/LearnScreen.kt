@@ -121,7 +121,11 @@ private fun LessonRow(lesson: LessonUi, onClick: () -> Unit) {
     }
     BryqoCard(onClick = onClick.takeIf { lesson.status != LessonStatus.LOCKED }) {
         Text(lesson.title, style = MaterialTheme.typography.titleMedium, color = BryqoTheme.colors.textPrimary)
-        Text(stringResource(status), style = MaterialTheme.typography.labelMedium, color = BryqoTheme.colors.textSecondary)
+        Text(
+            stringResource(status),
+            style = MaterialTheme.typography.labelMedium,
+            color = BryqoTheme.colors.textSecondary,
+        )
     }
 }
 

@@ -2,17 +2,21 @@ package com.jenniffermartinsf.bryqo.domain.sync
 
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.LocalDate
 
 class ProgressMergeTest {
     private val today = LocalDate.of(2026, 12, 11)
 
     @Test
     fun `numbers keep the highest value and collections are joined`() {
-        val local = UserState(progress = UserProgress(xp = 120, completedLessonIds = setOf("a"), earnedMaterials = listOf("x")))
-        val remote = UserState(progress = UserProgress(xp = 80, completedLessonIds = setOf("b"), earnedMaterials = listOf("x", "y")))
+        val local =
+            UserState(progress = UserProgress(xp = 120, completedLessonIds = setOf("a"), earnedMaterials = listOf("x")))
+        val remote =
+            UserState(
+                progress = UserProgress(xp = 80, completedLessonIds = setOf("b"), earnedMaterials = listOf("x", "y")),
+            )
         val merged = ProgressMerge.merge(local, remote, today).progress
         assertEquals(120, merged.xp)
         assertEquals(setOf("a", "b"), merged.completedLessonIds)
@@ -29,7 +33,8 @@ class ProgressMergeTest {
     fun `daily xp from the cloud counts only when it is from today`() {
         val local = UserState(progress = UserProgress(dailyXpEarned = 10))
         val fromToday = UserState(progress = UserProgress(dailyXpEarned = 30, lastActivityDate = today))
-        val fromYesterday = UserState(progress = UserProgress(dailyXpEarned = 30, lastActivityDate = today.minusDays(1)))
+        val fromYesterday =
+            UserState(progress = UserProgress(dailyXpEarned = 30, lastActivityDate = today.minusDays(1)))
         assertEquals(30, ProgressMerge.merge(local, fromToday, today).progress.dailyXpEarned)
         assertEquals(10, ProgressMerge.merge(local, fromYesterday, today).progress.dailyXpEarned)
     }

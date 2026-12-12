@@ -13,12 +13,22 @@ import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 
 /** Cartão padrão: superfície com borda fina e cantos arredondados. */
 @Composable
-fun BryqoCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun BryqoCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val shape = RoundedCornerShape(BryqoTheme.radius.card)
     val border = BorderStroke(1.dp, BryqoTheme.colors.border)
     val inner: @Composable () -> Unit = { Column(Modifier.padding(BryqoTheme.spacing.lg), content = content) }
     if (onClick != null) {
-        Surface(onClick = onClick, modifier = modifier, shape = shape, color = BryqoTheme.colors.surface, border = border) {
+        Surface(
+            onClick = onClick,
+            modifier = modifier,
+            shape = shape,
+            color = BryqoTheme.colors.surface,
+            border = border,
+        ) {
             inner()
         }
     } else {

@@ -1,10 +1,10 @@
 package com.jenniffermartinsf.bryqo.domain.review
 
+import java.time.Instant
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
-import java.time.ZoneId
 
 class SM2SchedulerTest {
     private val zone = ZoneId.of("America/Sao_Paulo")

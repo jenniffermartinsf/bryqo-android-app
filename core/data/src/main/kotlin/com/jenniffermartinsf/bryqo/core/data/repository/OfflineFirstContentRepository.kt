@@ -6,11 +6,13 @@ import com.jenniffermartinsf.bryqo.core.data.content.ContentLocalDataSource
 import com.jenniffermartinsf.bryqo.core.data.content.ContentRemoteDataSource
 import com.jenniffermartinsf.bryqo.core.data.content.MappedCatalog
 import com.jenniffermartinsf.bryqo.core.data.content.RemoteCatalog
-import com.jenniffermartinsf.bryqo.core.data.di.Dispatcher
 import com.jenniffermartinsf.bryqo.core.data.di.BryqoDispatchers
+import com.jenniffermartinsf.bryqo.core.data.di.Dispatcher
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRefreshResult
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +24,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Abre com o cache (ou o catálogo do APK) e atualiza pela rede quando pedirem. Um catálogo novo

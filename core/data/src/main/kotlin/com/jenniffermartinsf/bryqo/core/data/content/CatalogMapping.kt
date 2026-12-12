@@ -26,7 +26,9 @@ object CatalogMapping {
     fun map(dto: CatalogDto): MappedCatalog {
         val dropped = mutableListOf<String>()
         val units = dto.units.mapNotNull { unit ->
-            val lessons = unit.lessons.mapNotNull { lesson -> lesson.toDomain().also { if (it == null) dropped += lesson.id } }
+            val lessons = unit.lessons.mapNotNull { lesson ->
+                lesson.toDomain().also { mapped -> if (mapped == null) dropped += lesson.id }
+            }
             lessons.takeIf { it.isNotEmpty() }?.let { LearningUnit(unit.id, unit.title, unit.subtitle, it) }
         }
         return MappedCatalog(dto.version, units, dropped)
@@ -81,7 +83,14 @@ object CatalogMapping {
             codeLines = codeLines,
             language = CodeLanguage.fromWireValue(language),
             steps = steps.map {
-                VariableTraceStep(it.highlightedLine, it.prompt, it.variable, it.options, it.correctAnswer, it.explanation)
+                VariableTraceStep(
+                    it.highlightedLine,
+                    it.prompt,
+                    it.variable,
+                    it.options,
+                    it.correctAnswer,
+                    it.explanation,
+                )
             },
         )
     }

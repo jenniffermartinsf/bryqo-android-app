@@ -6,12 +6,12 @@ import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.repository.findLesson
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import java.time.Clock
-import javax.inject.Inject
 
 @HiltViewModel
 class ReviewViewModel @Inject constructor(
@@ -19,7 +19,10 @@ class ReviewViewModel @Inject constructor(
     reviewRepository: ReviewRepository,
     private val clock: Clock,
 ) : ViewModel() {
-    val uiState: StateFlow<ReviewUiState> = combine(contentRepository.units, reviewRepository.reviews) { units, reviews ->
+    val uiState: StateFlow<ReviewUiState> = combine(contentRepository.units, reviewRepository.reviews) {
+            units,
+            reviews,
+        ->
         val now = clock.instant()
         ReviewUiState(
             due = reviews.filter { it.isDue(now) }.mapNotNull { review ->

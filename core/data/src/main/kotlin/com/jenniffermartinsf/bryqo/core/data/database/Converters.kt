@@ -1,9 +1,9 @@
 package com.jenniffermartinsf.bryqo.core.data.database
 
 import androidx.room.TypeConverter
-import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.serialization.json.Json
 
 /** Datas viram números/texto ISO e listas viram JSON, para caber numa coluna. */
 class Converters {

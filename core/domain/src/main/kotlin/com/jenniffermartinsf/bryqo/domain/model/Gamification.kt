@@ -1,11 +1,6 @@
 package com.jenniffermartinsf.bryqo.domain.model
 
-data class Achievement(
-    val id: String,
-    val title: String,
-    val description: String,
-    val rarity: Rarity,
-) {
+data class Achievement(val id: String, val title: String, val description: String, val rarity: Rarity) {
     enum class Rarity { COMMON, RARE, EPIC }
 }
 
@@ -43,7 +38,13 @@ enum class DailyGoal(val minutes: Int, val xp: Int, val title: String) {
 }
 
 /** Nível atual, a partir do XP total. */
-data class Level(val number: Int, val name: String, val xpForLevel: Int, val xpForNextLevel: Int, val progress: Double) {
+data class Level(
+    val number: Int,
+    val name: String,
+    val xpForLevel: Int,
+    val xpForNextLevel: Int,
+    val progress: Double,
+) {
     companion object {
         val thresholds = listOf(0, 100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000)
 

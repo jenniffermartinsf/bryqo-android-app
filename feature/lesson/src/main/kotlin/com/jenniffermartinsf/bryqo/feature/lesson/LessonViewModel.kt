@@ -12,13 +12,13 @@ import com.jenniffermartinsf.bryqo.domain.usecase.CompleteReviewUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.LessonCompletion
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Esqueleto do ViewModel da lição: carrega a lição da rota e conclui. A Fase 4 adiciona a

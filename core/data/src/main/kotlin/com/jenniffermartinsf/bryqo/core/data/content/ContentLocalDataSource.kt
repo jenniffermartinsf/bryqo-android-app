@@ -9,9 +9,7 @@ import javax.inject.Inject
  * Duas fontes locais: o último catálogo baixado (com o ETag dele), e o que vem dentro do APK,
  * usado quando o app nunca conseguiu falar com o servidor.
  */
-class ContentLocalDataSource @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) {
+class ContentLocalDataSource @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val directory get() = File(context.filesDir, "content").apply { mkdirs() }
     private val catalogFile get() = File(directory, "catalog.json")
     private val etagFile get() = File(directory, "catalog.etag")

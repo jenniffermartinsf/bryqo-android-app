@@ -4,10 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 
 /** Tudo o que é da pessoa: o perfil do onboarding (ou nada, antes dele) e o progresso. */
-data class UserState(
-    val profile: OnboardingProfile? = null,
-    val progress: UserProgress = UserProgress(),
-) {
+data class UserState(val profile: OnboardingProfile? = null, val progress: UserProgress = UserProgress()) {
     val hasCompletedOnboarding: Boolean get() = profile != null
 }
 
