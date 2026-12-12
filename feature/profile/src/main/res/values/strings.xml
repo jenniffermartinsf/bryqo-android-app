@@ -7,5 +7,4 @@
         <item quantity="many">sequência de %1$d dias</item>
         <item quantity="other">sequência de %1$d dias</item>
     </plurals>
-    <string name="feature_profile_appearance">Aparência</string>
 </resources>

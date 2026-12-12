@@ -37,9 +37,3 @@ data class UserProgress(
         const val MAX_HEARTS = 5
     }
 }
-
-enum class AppearancePreference(val title: String) {
-    SYSTEM("Automático"),
-    LIGHT("Claro"),
-    DARK("Escuro"),
-}

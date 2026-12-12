@@ -1,6 +1,5 @@
 package com.jenniffermartinsf.bryqo.core.testing
 
-import com.jenniffermartinsf.bryqo.domain.model.AppearancePreference
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
@@ -55,15 +54,9 @@ class FakeReviewRepository : ReviewRepository {
 }
 
 class FakePreferencesRepository : PreferencesRepository {
-    val appearanceState = MutableStateFlow(AppearancePreference.SYSTEM)
     val reminderState = MutableStateFlow(false)
 
-    override val appearance: Flow<AppearancePreference> = appearanceState
     override val dailyReminderEnabled: Flow<Boolean> = reminderState
-
-    override suspend fun setAppearance(preference: AppearancePreference) {
-        appearanceState.value = preference
-    }
 
     override suspend fun setDailyReminderEnabled(enabled: Boolean) {
         reminderState.value = enabled

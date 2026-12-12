@@ -37,7 +37,7 @@ internal fun ValleyContent(uiState: ValleyUiState?) {
             Text(
                 stringResource(R.string.feature_valley_daily_goal, uiState.dailyXp, uiState.dailyGoalXp),
                 style = MaterialTheme.typography.labelMedium,
-                color = BryqoTheme.colors.ink.sun,
+                color = BryqoTheme.colors.sun,
             )
             BryqoProgressBar(uiState.dailyGoalProgress, color = BryqoTheme.colors.sun)
         }

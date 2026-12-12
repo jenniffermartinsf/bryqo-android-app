@@ -56,7 +56,7 @@ private fun BryqoStatPillPreview() {
             icon = Icons.Rounded.LocalFireDepartment,
             value = "5",
             tint = BryqoTheme.colors.coral,
-            textColor = BryqoTheme.colors.ink.coral,
+            textColor = BryqoTheme.colors.coral,
             accessibilityLabel = "Sequência: 5 dias",
         )
     }

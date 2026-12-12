@@ -69,21 +69,21 @@ private fun LearnReadyContent(state: LearnUiState.Ready, onLessonClick: (String)
                     Icons.Rounded.LocalFireDepartment,
                     "${state.streakDays}",
                     colors.coral,
-                    colors.ink.coral,
+                    colors.coral,
                     pluralStringResource(R.plurals.feature_learn_streak, state.streakDays, state.streakDays),
                 )
                 BryqoStatPill(
                     Icons.Rounded.Star,
                     "${state.xp}",
                     colors.sun,
-                    colors.ink.sun,
+                    colors.sun,
                     stringResource(R.string.feature_learn_xp, state.xp),
                 )
                 BryqoStatPill(
                     Icons.Rounded.Favorite,
                     "${state.hearts}",
                     colors.error,
-                    colors.ink.error,
+                    colors.error,
                     stringResource(R.string.feature_learn_hearts, state.hearts),
                 )
             }

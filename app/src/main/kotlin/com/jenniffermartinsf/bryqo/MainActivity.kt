@@ -8,8 +8,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
@@ -17,7 +15,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
-import com.jenniffermartinsf.bryqo.domain.model.AppearancePreference
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
 import com.jenniffermartinsf.bryqo.ui.BryqoApp
 import dagger.hilt.android.AndroidEntryPoint
@@ -32,7 +29,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // A splash fica até o progresso local carregar, para não piscar o onboarding.
         splash.setKeepOnScreenCondition { viewModel.uiState.value is MainUiState.Loading }
-        enableEdgeToEdge()
+        // O app só tem tema escuro: barras transparentes com ícones claros.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         if (savedInstanceState == null) viewModel.onDeepLink(DeepLink.parse(intent?.dataString))
 
         lifecycleScope.launch {
@@ -43,19 +44,7 @@ class MainActivity : ComponentActivity() {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val deepLink by viewModel.pendingDeepLink.collectAsStateWithLifecycle()
             val ready = uiState as? MainUiState.Ready ?: return@setContent
-
-            val darkTheme = when (ready.appearance) {
-                AppearancePreference.SYSTEM -> isSystemInDarkTheme()
-                AppearancePreference.LIGHT -> false
-                AppearancePreference.DARK -> true
-            }
-            DisposableEffect(darkTheme) {
-                // Os ícones da barra de status seguem o tema do app, não só o do sistema.
-                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-                onDispose {}
-            }
-            BryqoTheme(darkTheme = darkTheme) {
+            BryqoTheme {
                 BryqoApp(
                     startWithOnboarding = !ready.hasCompletedOnboarding,
                     pendingDeepLink = deepLink,
