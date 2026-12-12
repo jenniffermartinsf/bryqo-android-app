@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_backpack_title">Mochila</string>
+    <string name="feature_backpack_empty">Cada lição concluída rende um material. Eles aparecem aqui.</string>
+    <string name="feature_backpack_count">%1$d materiais colecionados.</string>
+</resources>
