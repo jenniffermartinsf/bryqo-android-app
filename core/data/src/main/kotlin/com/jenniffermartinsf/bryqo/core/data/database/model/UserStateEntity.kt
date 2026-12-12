@@ -1,0 +1,35 @@
+package com.jenniffermartinsf.bryqo.core.data.database.model
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import java.time.Instant
+import java.time.LocalDate
+
+/** Perfil e progresso: uma linha só, com id fixo. */
+@Entity(tableName = "user_state")
+data class UserStateEntity(
+    @PrimaryKey val id: Int = SINGLE_ROW_ID,
+    // Perfil (nulo até o onboarding terminar)
+    val displayName: String?,
+    val experience: String?,
+    val goal: String?,
+    val dailyGoalMinutes: Int?,
+    val accountCreatedAt: Instant?,
+    // Progresso
+    val completedLessonIds: Set<String>,
+    val xp: Int,
+    val streakDays: Int,
+    val earnedMaterials: List<String>,
+    val hearts: Int,
+    val heartsUpdatedAt: Instant,
+    val lastActivityDate: LocalDate?,
+    val earnedAchievementIds: Set<String>,
+    val perfectLessonCount: Int,
+    val streakFreezeCount: Int,
+    val dailyMinutesStudied: Int,
+    val dailyXpEarned: Int,
+) {
+    companion object {
+        const val SINGLE_ROW_ID = 0
+    }
+}
