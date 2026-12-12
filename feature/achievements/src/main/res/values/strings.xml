@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_achievements_title">Conquistas</string>
+    <string name="feature_achievements_count">%1$d de %2$d conquistas.</string>
+    <string name="feature_achievements_earned">conquistada</string>
+    <string name="feature_achievements_locked">bloqueada</string>
+</resources>
