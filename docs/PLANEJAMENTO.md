@@ -128,25 +128,28 @@ O README do iOS aponta que o `BryqoAppState` (832 linhas) concentrava tudo e que
 ```
 bryqo-android-app/
 ├── app/                      # Application, MainActivity, NavHost, Hilt, deep links
-├── build-logic/              # Convention plugins (android-library, compose, hilt, feature)
+├── build-logic/              # Convention plugins (application, library, compose, feature, hilt, room, jvm)
 ├── core/
 │   ├── domain/               # Kotlin/JVM: modelos, SM-2, busca binária, regras, interfaces, UseCases
 │   ├── data/                 # Room, DataStore, Retrofit, Firebase, repositórios
 │   ├── designsystem/         # BryqoTheme, tokens, componentes, Brix
-│   ├── ui/                   # Componentes de UI ligados ao domínio (ex.: LessonCard)
+│   ├── ui/                   # (quando necessário) componentes de UI ligados ao domínio, ex.: LessonCard
 │   └── testing/              # Fakes, TestClock, regras de teste compartilhadas
 ├── feature/
 │   ├── onboarding/
-│   ├── learn/                # Trilha (mapa) + Vale
+│   ├── valley/               # Vale do progresso
+│   ├── learn/                # Trilha (mapa); grafo que contém lição e revisão
 │   ├── lesson/               # Passos, ViewModels de exercício, conclusão
 │   ├── review/               # Revisão + agenda (RecyclerView)
 │   ├── achievements/
 │   ├── backpack/
 │   └── profile/
-├── widget/                   # Glance
-├── benchmark/                # Macrobenchmark + geração do Baseline Profile
+├── widget/                   # Glance (Fase 6)
+├── benchmark/                # Macrobenchmark + geração do Baseline Profile (Fase 7)
 └── gradle/libs.versions.toml # Version catalog
 ```
+
+Na fundação foram criados `app`, `build-logic`, `core:domain`, `core:data`, `core:designsystem`, `core:testing` e as oito features; `core:ui`, `widget` e `benchmark` entram quando forem necessários.
 
 Dependências permitidas: `feature → core:domain, core:designsystem, core:ui`; `core:data → core:domain`; `app → tudo`. Nenhuma feature depende de outra; a navegação entre elas fica no `app`.
 
@@ -183,7 +186,7 @@ Cada item numerado é **um pull request** (o iOS teve 26). Tamanho: **P** (até 
 ### Fase 0: Fundação
 
 1. **Setup do projeto** (M): repositório `bryqo-android-app`, `app` + `build-logic`, version catalog, Hilt, Compose, `minSdk`/`targetSdk`, ícone adaptativo, Splash Screen API, `.gitignore` com `google-services.json`.
-2. **Qualidade e CI** (P): Detekt, ktlint, Lint e GitHub Actions (`./gradlew lint detekt testDebugUnitTest assembleDebug`) com um `google-services.json` de exemplo em `ci/`, como no iOS.
+2. **Qualidade e CI** (P): ktlint, Lint e GitHub Actions (`./gradlew ktlintCheck lintDebug testDebugUnitTest assembleDebug`). O Detekt fica de fora até ter versão compatível com Kotlin 2.5. O `google-services.json` de exemplo em `ci/` entra junto com o Firebase, na Fase 5.
 
 ### Fase 1: Domínio (sem UI)
 
@@ -264,7 +267,7 @@ Uma tabela no README, como a do iOS, vai mostrar cada suíte e o que ela cobre.
 
 ## 9. Definição de pronto (por PR)
 
-- [ ] Compila e passa em `lint`, `detekt` e nos testes no CI.
+- [ ] Compila e passa em `ktlintCheck`, `lintDebug` e nos testes no CI.
 - [ ] Testes novos para a regra ou tela que entrou.
 - [ ] Funciona em claro e escuro, em fonte padrão e em 200%.
 - [ ] Textos em pt-BR em `strings.xml` (nada fixo no código).
