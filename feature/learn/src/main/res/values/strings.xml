@@ -3,7 +3,11 @@
     <string name="feature_learn_title">Aprender</string>
     <string name="feature_learn_reviews">Revisões (%1$d)</string>
     <string name="feature_learn_xp">XP: %1$d</string>
-    <string name="feature_learn_streak">Sequência: %1$d dias</string>
+    <plurals name="feature_learn_streak">
+        <item quantity="one">Sequência: %1$d dia</item>
+        <item quantity="many">Sequência: %1$d dias</item>
+        <item quantity="other">Sequência: %1$d dias</item>
+    </plurals>
     <string name="feature_learn_hearts">Vidas: %1$d de 5</string>
     <string name="feature_learn_lesson_completed">concluída</string>
     <string name="feature_learn_lesson_available">disponível</string>

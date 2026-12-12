@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,7 +36,7 @@ internal fun ProfileContent(uiState: ProfileUiState?, onAppearanceChange: (Appea
                 uiState.level.number,
                 uiState.level.name,
                 uiState.xp,
-                uiState.streakDays,
+                pluralStringResource(R.plurals.feature_profile_streak, uiState.streakDays, uiState.streakDays),
             ),
         ) {
             Text(
