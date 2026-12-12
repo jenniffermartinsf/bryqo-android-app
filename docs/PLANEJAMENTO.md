@@ -166,7 +166,7 @@ Dependências permitidas: `feature → core:domain, core:designsystem, core:ui`;
 | Assíncrono | Coroutines + Flow | — |
 | Rede | Retrofit + OkHttp + kotlinx.serialization | Interceptors para ETag e logging; `ignoreUnknownKeys` para tipos de passo novos |
 | Banco | Room | Migrações testadas com `MigrationTestHelper` |
-| Preferências | DataStore (Preferences) | Tema, lembrete, espelho do widget, data da última sincronização |
+| Preferências | DataStore (Preferences) | Lembrete, espelho do widget, data da última sincronização |
 | Imagens | Coil (só para o avatar) | — |
 | Background | WorkManager | Lembrete diário e sincronização quando a rede volta |
 | Widget | Glance | — |
@@ -201,13 +201,13 @@ Cada item numerado é **um pull request** (o iOS teve 26). Tamanho: **P** (até 
 
 ### Fase 3: Design system e navegação
 
-8. **`core:designsystem`** (G): `BryqoTheme` (cores claro/escuro, cores `Ink` para texto com contraste AA, espaçamento, formas), `BryqoPrimaryButton` 3D que afunda ao toque, `BryqoCard`, `BryqoStatPill`, `BryqoProgressBar`, `BrixAvatar` e `BrixSpeechBubble` (com `Shape` próprio), largura de leitura no tablet. Mascote e ilustrações convertidos para WebP/vetor no tamanho em que aparecem. Catálogo de componentes em `@Preview`.
+8. **`core:designsystem`** (G): `BryqoTheme` (só tema escuro, com contraste AA para texto, espaçamento, formas), `BryqoPrimaryButton` 3D que afunda ao toque, `BryqoCard`, `BryqoStatPill`, `BryqoProgressBar`, `BrixAvatar` e `BrixSpeechBubble` (com `Shape` próprio), largura de leitura no tablet. Mascote e ilustrações convertidos para WebP/vetor no tamanho em que aparecem. Catálogo de componentes em `@Preview`.
 9. **Shell do app** (M): `NavigationSuiteScaffold` com as abas, pilha salva por aba (`saveState`/`restoreState`), barra escondida durante a lição, deep links `bryqo://review` e `bryqo://learn` (só esses são aceitos) e testes de navegação.
 
 ### Fase 4: Telas principais
 
 10. **Trilha de aprendizado** (G): mapa em zigue-zague por unidade, nós com estados, coluna reta em fontes muito grandes, aviso discreto após 7 dias sem conteúdo novo e animação de desbloqueio (caminho cresce, cadeado vira estrela, háptica, anúncio ao TalkBack, sem animação se o sistema pedir).
-11. **Vale do progresso** (M): cena em `Canvas` que evolui com o progresso, versão noturna no tema escuro.
+11. **Vale do progresso** (M): cena em `Canvas` que evolui com o progresso, em versão noturna.
 12. **Lição: estrutura e passos simples** (G): `LessonViewModel` (seleção, verificação, corações cobrados de uma vez, XP, progressão), história, conceito, escolha única, verdadeiro/falso, ordenação, complete-o-código e bloco de código com destaque.
 13. **Lição: passos interativos** (M): "Pense como a máquina" (rastreio de variáveis) e playground de busca binária, cada um com seu ViewModel.
 14. **Conclusão e sem corações** (M): tela de conclusão com confete, marco de streak e bottom sheet sem corações.
@@ -219,7 +219,7 @@ Cada item numerado é **um pull request** (o iOS teve 26). Tamanho: **P** (até 
 
 18. **Firebase base** (M): Auth anônimo, Analytics (só ids e números), Crashlytics com o `uid` anônimo, App Check.
 19. **Sincronização offline-first** (G): leitura com três resultados (encontrado, não existe, indisponível), merge com `max()` e união, corações limitados a 0..5, nada vai para a nuvem antes de reconciliar, sync na abertura e ao voltar para o primeiro plano. Testes iguais aos de "Offline sync" do iOS.
-20. **Login Google e Apple + Perfil** (G): Credential Manager para Google, `OAuthProvider("apple.com")` para Apple, `ProfileViewModel` com estados de vínculo (cancelar não é erro, toque duplo ignorado), foto com Photo Picker (quatro estados: vazio, carregando, erro, sucesso), tema Automático/Claro/Escuro.
+20. **Login Google e Apple + Perfil** (G): Credential Manager para Google, `OAuthProvider("apple.com")` para Apple, `ProfileViewModel` com estados de vínculo (cancelar não é erro, toque duplo ignorado), foto com Photo Picker (quatro estados: vazio, carregando, erro, sucesso).
 21. **Excluir conta e trocar de conta** (M): fecha duas pendências do iOS. Botão de excluir conta (o Google Play também exige isso para apps com login) e pergunta antes de mesclar o progresso ao entrar numa conta que já existe. Exige mudar o `firestore.rules`, que é compartilhado com o iOS.
 
 ### Fase 6: Fora do app
@@ -229,9 +229,9 @@ Cada item numerado é **um pull request** (o iOS teve 26). Tamanho: **P** (até 
 
 ### Fase 7: Acabamento
 
-24. **Acessibilidade** (M): rótulos e `semantics` (corações lidos como "Vidas: N de 5"), áreas de toque de 48 dp, fontes até 200% em cinco tamanhos, TalkBack em todas as telas, Accessibility Test Framework ligado nos testes de Compose, claro e escuro. Objetivo: zero problemas, como no iOS.
+24. **Acessibilidade** (M): rótulos e `semantics` (corações lidos como "Vidas: N de 5"), áreas de toque de 48 dp, fontes até 200% em cinco tamanhos, TalkBack em todas as telas, Accessibility Test Framework ligado nos testes de Compose. Objetivo: zero problemas, como no iOS.
 25. **Performance** (M): Baseline Profile, Macrobenchmark de inicialização e da rolagem da trilha, R8 ativado no release, tamanho do AAB medido antes e depois.
-26. **Screenshots e README** (M): Roborazzi para as telas principais em claro e escuro, README no mesmo padrão do iOS (destaques técnicos, decisões e trade-offs, testes, CI) e série de posts no LinkedIn.
+26. **Screenshots e README** (M): Roborazzi para as telas principais, README no mesmo padrão do iOS (destaques técnicos, decisões e trade-offs, testes, CI) e série de posts no LinkedIn.
 27. **Pronto para a Play** (opcional, M): assinatura, App Bundle, política de privacidade, ficha da loja e faixa de teste interno.
 
 ---
@@ -245,7 +245,7 @@ Meta: cobrir os mesmos cenários dos 187 testes do iOS, com a pirâmide abaixo.
 | Domínio | JUnit + kotlin.test | JVM, sem Android | SM-2, busca binária, níveis, corações, streak, meta, conquistas, desbloqueio |
 | ViewModels | coroutines-test + Turbine + fakes | JVM | `LessonViewModel`, `ProfileViewModel`, onboarding, revisão |
 | Dados | Room em memória (Robolectric), MockWebServer, `MigrationTestHelper` | JVM / instrumentado | DAOs, migrações, ETag/304, backoff, merge com a nuvem |
-| UI | Compose UI test + Roborazzi | JVM (Robolectric) | Fluxo da lição, navegação, screenshots claro/escuro e fontes grandes |
+| UI | Compose UI test + Roborazzi | JVM (Robolectric) | Fluxo da lição, navegação, screenshots e fontes grandes |
 | Ponta a ponta | Testes instrumentados + Macrobenchmark | Emulador/aparelho | Abertura do app, deep links, desempenho |
 
 Uma tabela no README, como a do iOS, vai mostrar cada suíte e o que ela cobre.
@@ -269,7 +269,7 @@ Uma tabela no README, como a do iOS, vai mostrar cada suíte e o que ela cobre.
 
 - [ ] Compila e passa em `ktlintCheck`, `lintDebug` e nos testes no CI.
 - [ ] Testes novos para a regra ou tela que entrou.
-- [ ] Funciona em claro e escuro, em fonte padrão e em 200%.
+- [ ] Funciona no tema escuro, em fonte padrão e em 200%.
 - [ ] Textos em pt-BR em `strings.xml` (nada fixo no código).
 - [ ] Descrição do PR com o que mudou, por quê e como testar.
 

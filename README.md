@@ -102,7 +102,7 @@ bryqo-android-app/
 ├── core/
 │   ├── domain/           # Kotlin/JVM: modelos, regras, SM-2, busca binária, repositórios, casos de uso
 │   ├── data/             # Room, DataStore, Retrofit, mapeamento e validação do catálogo, Hilt
-│   ├── designsystem/     # BryqoTheme (claro/escuro), botão 3D, cartão, pílula, barra, Brix
+│   ├── designsystem/     # BryqoTheme (só escuro), botão 3D, cartão, pílula, barra, Brix
 │   └── testing/          # Fakes dos repositórios, relógio controlável, MainDispatcherRule
 └── feature/
     ├── onboarding/       # Nome e meta diária
@@ -112,7 +112,7 @@ bryqo-android-app/
     ├── review/           # Revisões vencidas
     ├── backpack/         # Materiais colecionados
     ├── achievements/     # Conquistas
-    └── profile/          # Perfil e aparência
+    └── profile/          # Perfil
 ```
 
 **Regras de dependência:** `feature → core:domain, core:designsystem`; `core:data → core:domain`; `app → tudo`. Nenhuma feature depende de outra: a trilha recebe as telas de lição e revisão como parâmetro, e quem as liga é o [`BryqoNavHost`](app/src/main/kotlin/com/jenniffermartinsf/bryqo/navigation/BryqoNavHost.kt).
