@@ -97,7 +97,7 @@ O `BryqoAppState` do iOS (um objeto central de 832 linhas) não tem equivalente 
 
 ```
 bryqo-android-app/
-├── app/                  # Application, MainActivity, NavHost, abas adaptáveis, deep links
+├── app/                  # Application, MainActivity, splash, NavHost, abas adaptáveis, deep links
 ├── build-logic/          # Convention plugins do Gradle (android, compose, feature, hilt, room, jvm)
 ├── core/
 │   ├── domain/           # Kotlin/JVM: modelos, regras, SM-2, busca binária, repositórios, casos de uso
