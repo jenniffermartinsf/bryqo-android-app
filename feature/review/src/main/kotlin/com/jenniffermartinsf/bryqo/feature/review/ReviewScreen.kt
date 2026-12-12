@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.feature.review
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,11 +25,10 @@ internal fun ReviewContent(uiState: ReviewUiState, onLessonClick: (String) -> Un
             description = if (uiState.due.isEmpty()) {
                 stringResource(R.string.feature_review_empty)
             } else {
-                stringResource(R.string.feature_review_due, uiState.due.size)
+                pluralStringResource(R.plurals.feature_review_due, uiState.due.size, uiState.due.size)
             },
         ) {
             uiState.due.forEach { review -> BryqoPrimaryButton(review.title, { onLessonClick(review.lessonId) }) }
         }
     }
 }
-

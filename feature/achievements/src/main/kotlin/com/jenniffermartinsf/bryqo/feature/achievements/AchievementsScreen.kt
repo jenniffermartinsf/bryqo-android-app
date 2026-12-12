@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,7 +23,12 @@ internal fun AchievementsContent(uiState: AchievementsUiState) {
     BryqoScreen {
         BryqoPlaceholder(
             title = stringResource(R.string.feature_achievements_title),
-            description = stringResource(R.string.feature_achievements_count, uiState.earnedCount, uiState.achievements.size),
+            description = pluralStringResource(
+                R.plurals.feature_achievements_count,
+                uiState.achievements.size,
+                uiState.earnedCount,
+                uiState.achievements.size,
+            ),
         ) {
             uiState.achievements.forEach { item ->
                 val status = stringResource(

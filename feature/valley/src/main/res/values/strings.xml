@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_valley_title">Vale</string>
     <string name="feature_valley_greeting">Oi, %1$s!</string>
-    <string name="feature_valley_description">%1$d de %2$d lições concluídas · nível %3$d (%4$s). A cena do vale entra na Fase 4.</string>
+    <plurals name="feature_valley_description">
+        <item quantity="one">%1$d de %2$d lição concluída · nível %3$d (%4$s). A cena do vale entra na Fase 4.</item>
+        <item quantity="many">%1$d de %2$d lições concluídas · nível %3$d (%4$s). A cena do vale entra na Fase 4.</item>
+        <item quantity="other">%1$d de %2$d lições concluídas · nível %3$d (%4$s). A cena do vale entra na Fase 4.</item>
+    </plurals>
     <string name="feature_valley_daily_goal">Meta diária: %1$d de %2$d XP</string>
 </resources>

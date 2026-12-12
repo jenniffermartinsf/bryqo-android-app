@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_review_title">Revisões</string>
     <string name="feature_review_empty">Nada para revisar agora. As lições concluídas voltam aqui no dia certo.</string>
-    <string name="feature_review_due">%1$d lições para revisar agora.</string>
+    <plurals name="feature_review_due">
+        <item quantity="one">%1$d lição para revisar agora.</item>
+        <item quantity="many">%1$d lições para revisar agora.</item>
+        <item quantity="other">%1$d lições para revisar agora.</item>
+    </plurals>
 </resources>

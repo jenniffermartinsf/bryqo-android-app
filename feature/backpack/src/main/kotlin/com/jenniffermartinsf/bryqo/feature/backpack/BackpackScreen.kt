@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,11 +26,17 @@ internal fun BackpackContent(uiState: BackpackUiState) {
             description = if (uiState.materials.isEmpty()) {
                 stringResource(R.string.feature_backpack_empty)
             } else {
-                stringResource(R.string.feature_backpack_count, uiState.materials.sumOf { it.count })
+                uiState.materials.sumOf {
+                    it.count
+                }.let { pluralStringResource(R.plurals.feature_backpack_count, it, it) }
             },
         ) {
             uiState.materials.forEach {
-                Text("${it.name} × ${it.count}", style = MaterialTheme.typography.bodyLarge, color = BryqoTheme.colors.textPrimary)
+                Text(
+                    "${it.name} × ${it.count}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = BryqoTheme.colors.textPrimary,
+                )
             }
         }
     }

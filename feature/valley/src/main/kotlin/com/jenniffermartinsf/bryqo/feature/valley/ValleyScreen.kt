@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,8 +25,9 @@ internal fun ValleyContent(uiState: ValleyUiState?) {
         if (uiState == null) return@BryqoScreen
         BryqoPlaceholder(
             title = stringResource(R.string.feature_valley_greeting, uiState.displayName),
-            description = stringResource(
-                R.string.feature_valley_description,
+            description = pluralStringResource(
+                R.plurals.feature_valley_description,
+                uiState.totalLessons,
                 uiState.completedLessons,
                 uiState.totalLessons,
                 uiState.level.number,

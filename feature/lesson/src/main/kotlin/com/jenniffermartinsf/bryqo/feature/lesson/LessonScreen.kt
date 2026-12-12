@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,8 +32,9 @@ internal fun LessonContent(uiState: LessonUiState, onComplete: () -> Unit, onClo
             ) { BryqoPrimaryButton(stringResource(R.string.feature_lesson_close), onClose) }
             is LessonUiState.InProgress -> BryqoPlaceholder(
                 title = uiState.lesson.title,
-                description = stringResource(
-                    R.string.feature_lesson_description,
+                description = pluralStringResource(
+                    R.plurals.feature_lesson_description,
+                    uiState.lesson.steps.size,
                     uiState.lesson.steps.size,
                     uiState.lesson.estimatedMinutes,
                     uiState.lesson.xpReward,

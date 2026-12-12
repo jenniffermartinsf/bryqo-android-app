@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_learn_title">Aprender</string>
     <string name="feature_learn_reviews">Revisões (%1$d)</string>
     <string name="feature_learn_xp">XP: %1$d</string>

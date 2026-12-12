@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_achievements_title">Conquistas</string>
-    <string name="feature_achievements_count">%1$d de %2$d conquistas.</string>
+    <plurals name="feature_achievements_count">
+        <item quantity="one">%1$d de %2$d conquista.</item>
+        <item quantity="many">%1$d de %2$d conquistas.</item>
+        <item quantity="other">%1$d de %2$d conquistas.</item>
+    </plurals>
     <string name="feature_achievements_earned">conquistada</string>
     <string name="feature_achievements_locked">bloqueada</string>
 </resources>

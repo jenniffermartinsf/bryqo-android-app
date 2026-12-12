@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_backpack_title">Mochila</string>
     <string name="feature_backpack_empty">Cada lição concluída rende um material. Eles aparecem aqui.</string>
-    <string name="feature_backpack_count">%1$d materiais colecionados.</string>
+    <plurals name="feature_backpack_count">
+        <item quantity="one">%1$d material colecionado.</item>
+        <item quantity="many">%1$d materiais colecionados.</item>
+        <item quantity="other">%1$d materiais colecionados.</item>
+    </plurals>
 </resources>
