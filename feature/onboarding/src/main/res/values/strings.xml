@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_onboarding_title">Oi! Eu sou o Brix.</string>
+    <string name="feature_onboarding_description">Vou te ensinar a pensar como programador, um conceito por vez. A conversa completa em 7 passos entra na Fase 4.</string>
+    <string name="feature_onboarding_name">Como posso te chamar?</string>
+    <string name="feature_onboarding_daily_goal">Meta diária</string>
+    <string name="feature_onboarding_start">Começar</string>
+</resources>
