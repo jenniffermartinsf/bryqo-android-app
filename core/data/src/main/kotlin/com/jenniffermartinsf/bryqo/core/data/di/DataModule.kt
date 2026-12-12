@@ -1,0 +1,44 @@
+package com.jenniffermartinsf.bryqo.core.data.di
+
+import com.jenniffermartinsf.bryqo.core.data.cloud.LocalOnlyCloudBackup
+import com.jenniffermartinsf.bryqo.core.data.repository.DataStorePreferencesRepository
+import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstContentRepository
+import com.jenniffermartinsf.bryqo.core.data.repository.RoomProgressRepository
+import com.jenniffermartinsf.bryqo.core.data.repository.RoomReviewRepository
+import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
+import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import java.time.Clock
+
+/** Liga cada interface do domínio à implementação desta camada. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataModule {
+    @Binds
+    abstract fun bindsContentRepository(impl: OfflineFirstContentRepository): ContentRepository
+
+    @Binds
+    abstract fun bindsProgressRepository(impl: RoomProgressRepository): ProgressRepository
+
+    @Binds
+    abstract fun bindsReviewRepository(impl: RoomReviewRepository): ReviewRepository
+
+    @Binds
+    abstract fun bindsPreferencesRepository(impl: DataStorePreferencesRepository): PreferencesRepository
+
+    @Binds
+    abstract fun bindsCloudBackup(impl: LocalOnlyCloudBackup): CloudBackup
+
+    companion object {
+        /** O relógio do sistema, no fuso do aparelho. Os testes passam um relógio próprio. */
+        @Provides
+        fun providesClock(): Clock = Clock.systemDefaultZone()
+    }
+}
