@@ -6,7 +6,8 @@
 
     <style name="Theme.Bryqo.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <!-- A splash do sistema fica só com o fundo; a abertura desenhada é a BryqoSplash. -->
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="postSplashScreenTheme">@style/Theme.Bryqo</item>
     </style>
 </resources>
