@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 
 /**
  * Tema do Bryqo. As cores da marca ficam em [BryqoTheme.colors]; o Material 3 recebe um
@@ -46,6 +47,8 @@ private fun BryqoColors.toColorScheme() = if (isDark) {
         primary = primary,
         onPrimary = Color.White,
         secondary = river,
+        secondaryContainer = primary.copy(alpha = 0.22f).compositeOver(surface),
+        onSecondaryContainer = textPrimary,
         tertiary = sun,
         background = background,
         onBackground = textPrimary,
@@ -62,6 +65,8 @@ private fun BryqoColors.toColorScheme() = if (isDark) {
         primary = primary,
         onPrimary = Color.White,
         secondary = river,
+        secondaryContainer = primary.copy(alpha = 0.22f).compositeOver(surface),
+        onSecondaryContainer = textPrimary,
         tertiary = sun,
         background = background,
         onBackground = textPrimary,
