@@ -1,0 +1,26 @@
+plugins {
+    alias(libs.plugins.bryqo.android.library)
+    alias(libs.plugins.bryqo.hilt)
+    alias(libs.plugins.bryqo.android.room)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+android {
+    namespace = "com.jenniffermartinsf.bryqo.core.data"
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+dependencies {
+    api(projects.core.domain)
+
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.datastore.preferences)
+
+    implementation(libs.retrofit)
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+
+    testImplementation(projects.core.testing)
+}
