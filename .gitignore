@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+/local.properties
+.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+.kotlin/
+# Firebase: o arquivo real fica só na máquina (o CI usa um exemplo em ci/)
+google-services.json
