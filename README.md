@@ -1,0 +1,227 @@
+<div align="center">
+
+# 🦫 Bryqo para Android
+
+**Aprenda a pensar como programador, um conceito por vez.**
+
+Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app), o app que ensina **fundamentos da ciência da computação** (lógica, algoritmos, estruturas de dados, Big O, redes e mais) com micro-lições gamificadas, em português.
+
+<br/>
+
+> **Status:** fundação pronta. Arquitetura, módulos, domínio, dados, design system e navegação estão prontos e testados; as telas de cada feature são esqueletos ligados aos dados de verdade, prontos para receber o layout final. O roteiro completo está em [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
+
+<br/>
+
+[![CI](https://github.com/jenniffermartinsf/bryqo-android-app/actions/workflows/ci.yml/badge.svg)](https://github.com/jenniffermartinsf/bryqo-android-app/actions/workflows/ci.yml)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
+![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
+![Min SDK](https://img.shields.io/badge/minSdk-26-3DDC84?logo=android&logoColor=white)
+![Hilt](https://img.shields.io/badge/DI-Hilt-FF6F00)
+![Room](https://img.shields.io/badge/Persistence-Room%20%2B%20DataStore-blue)
+
+</div>
+
+---
+
+## 📑 Índice
+
+- [Sobre o projeto](#-sobre-o-projeto)
+- [O que vem do app iOS](#-o-que-vem-do-app-ios)
+- [Arquitetura](#-arquitetura)
+- [Módulos](#-módulos)
+- [Decisões arquiteturais](#-decisões-arquiteturais)
+- [Tecnologias](#-tecnologias)
+- [Testes](#-testes)
+- [CI](#-ci)
+- [Como rodar](#-como-rodar)
+- [Roadmap](#-roadmap)
+- [Autoria](#-autoria)
+
+---
+
+## 🎯 Sobre o projeto
+
+O Bryqo ensina **fundamentos antes de frameworks**: em vez de decorar sintaxe, a pessoa constrói uma base de raciocínio computacional, guiada pelo mascote **Brix**. São **12 unidades** e **41 lições**, divididas em passos curtos (história → conceito → exercício → resumo). Depois de concluída, a lição entra na **revisão espaçada** (algoritmo SM-2).
+
+Esta é a versão Android, escrita do zero em Kotlin e Jetpack Compose, com as mesmas regras e o mesmo conteúdo do app iOS.
+
+---
+
+## 🔗 O que vem do app iOS
+
+| Ativo | Como o Android usa |
+|---|---|
+| **Catálogo de lições** ([`catalog.json`](https://github.com/jenniffermartinsf/bryqo-app/blob/main/content/catalog.json)) | Mesmo endpoint e mesmo formato. Uma cópia vai dentro do APK ([`core/data/src/main/assets`](core/data/src/main/assets/catalog.json)) para o app abrir sem internet. |
+| **Regras de negócio** | SM-2, busca binária, níveis, corações, sequência, meta diária e conquistas, portados para o módulo [`core:domain`](core/domain) com os mesmos casos de teste. |
+| **Backup na nuvem** (Fase 5) | O mesmo projeto Firebase e o mesmo documento `users/{uid}`: com a mesma conta, o progresso é o mesmo no iPhone e no Android. Até lá, o app usa um backup local ([`LocalOnlyCloudBackup`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/LocalOnlyCloudBackup.kt)). |
+
+---
+
+## 🏗 Arquitetura
+
+Camadas no padrão recomendado pelo Google: **UI → domínio ← dados**, com fluxo de dados unidirecional. Cada tela recebe um `StateFlow<UiState>` do seu `ViewModel` e devolve eventos; o domínio é Kotlin puro; a camada de dados implementa as interfaces do domínio.
+
+```mermaid
+flowchart TD
+    subgraph UI["🖼️ feature/* (Compose)"]
+        S["Telas (sem lógica)"]
+        VM["ViewModels\nStateFlow&lt;UiState&gt;"]
+    end
+    subgraph DOM["📦 core:domain (Kotlin puro)"]
+        UC["Casos de uso\nCompleteLesson · CompleteReview · RefreshDay"]
+        R["Interfaces de repositório"]
+        ALG["SM2Scheduler · BinarySearchEngine\nGamificationRules · LessonUnlock"]
+    end
+    subgraph DATA["⚙️ core:data"]
+        RI["Repositórios"]
+        DB[("Room")]
+        DS[("DataStore")]
+        NET["Retrofit + OkHttp\ncatálogo com ETag"]
+    end
+    APP["app\nNavHost · barra de abas · deep links · Hilt"]
+
+    APP --> S
+    S --> VM --> UC
+    VM --> R
+    UC --> R
+    UC --> ALG
+    RI -. implementa .-> R
+    RI --> DB & DS & NET
+```
+
+O `BryqoAppState` do iOS (um objeto central de 832 linhas) não tem equivalente aqui: o próprio README do iOS apontava como próximo passo extrair uma camada de repositório. No Android, progresso, revisões, conteúdo e preferências já nascem em repositórios separados, e as ações que mexem em vários deles ficam em casos de uso. Por exemplo, [`CompleteLessonUseCase`](core/domain/src/main/kotlin/com/jenniffermartinsf/bryqo/domain/usecase/CompleteLessonUseCase.kt) cuida de XP, corações, sequência, meta, revisão SM-2, conquistas e desbloqueio.
+
+---
+
+## 🧩 Módulos
+
+```
+bryqo-android-app/
+├── app/                  # Application, MainActivity, NavHost, abas adaptáveis, deep links
+├── build-logic/          # Convention plugins do Gradle (android, compose, feature, hilt, room, jvm)
+├── core/
+│   ├── domain/           # Kotlin/JVM: modelos, regras, SM-2, busca binária, repositórios, casos de uso
+│   ├── data/             # Room, DataStore, Retrofit, mapeamento e validação do catálogo, Hilt
+│   ├── designsystem/     # BryqoTheme (claro/escuro), botão 3D, cartão, pílula, barra, Brix
+│   └── testing/          # Fakes dos repositórios, relógio controlável, MainDispatcherRule
+└── feature/
+    ├── onboarding/       # Nome e meta diária
+    ├── valley/           # Vale do progresso
+    ├── learn/            # Trilha (grafo de navegação que contém lição e revisão)
+    ├── lesson/           # Lição e conclusão
+    ├── review/           # Revisões vencidas
+    ├── backpack/         # Materiais colecionados
+    ├── achievements/     # Conquistas
+    └── profile/          # Perfil e aparência
+```
+
+**Regras de dependência:** `feature → core:domain, core:designsystem`; `core:data → core:domain`; `app → tudo`. Nenhuma feature depende de outra: a trilha recebe as telas de lição e revisão como parâmetro, e quem as liga é o [`BryqoNavHost`](app/src/main/kotlin/com/jenniffermartinsf/bryqo/navigation/BryqoNavHost.kt).
+
+Cada feature segue o mesmo formato, pronto para receber o layout final:
+
+```
+feature/learn/
+├── navigation/LearnNavigation.kt   # rota @Serializable + NavGraphBuilder + NavController
+├── LearnViewModel.kt               # @HiltViewModel, StateFlow<LearnUiState>
+├── LearnScreen.kt                  # LearnScreen (com ViewModel) + LearnContent (sem estado, com @Preview)
+└── res/values/strings.xml          # textos em pt-BR
+```
+
+---
+
+## 🧭 Decisões arquiteturais
+
+| Decisão | Por quê | Trade-off |
+|---|---|---|
+| **Domínio em módulo Kotlin/JVM** | As regras compilam e são testadas sem Android nem emulador, como o pacote `BryqoDomain` do iOS | Datas com `java.time` e anotações `javax.inject`, nada de APIs Android |
+| **`LessonStep` como `sealed interface`** | Um passo de exercício sempre tem um `Exercise`: o compilador garante, e o `when` das telas fica exaustivo. No iOS eram campos opcionais | O mapeamento do JSON precisa decidir o tipo de cada passo |
+| **Relógio injetado (`java.time.Clock`)** | Sequência, meta diária, corações e SM-2 são testados em qualquer data: virada de mês, 29 de fevereiro, meia-noite | Um parâmetro a mais nos casos de uso |
+| **Repositórios + casos de uso** | Substituem o objeto central do iOS: cada repositório tem uma responsabilidade, e as ações compostas ficam testáveis com fakes | Mais arquivos |
+| **Convention plugins** | Cada módulo declara o que é (`bryqo.android.feature`) em vez de repetir configuração | Uma pasta `build-logic` para manter |
+| **Navegação tipada com grafo por aba** | A pilha da aba Aprender (trilha → lição) sobrevive à troca de aba com `saveState`/`restoreState`; as rotas são classes `@Serializable` | Lição e revisão são registradas pelo `app` dentro do grafo da trilha |
+| **`NavigationSuiteScaffold`** | Barra inferior no celular e lateral no tablet, como a `TabView` com `.sidebarAdaptable` do iOS; a barra some com animação durante a lição | O visual da barra segue o Material 3 |
+| **Catálogo offline-first com ETag** | Abre com o cache ou o catálogo do APK; `304` não baixa nada; um catálogo mais antigo, vazio ou inválido nunca substitui o atual | Cache em arquivo, com troca atômica |
+| **Falhas de rede tipadas** | [`NetworkFailure`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/content/NetworkFailure.kt) decide o que tenta de novo (5xx, 408, 429 com `Retry-After`, timeout) e o que vale reportar, com espera crescente | Mais tipos do que um "erro genérico" |
+| **Nome limitado por code points, sem cortar emoji** | As regras do Firestore contam code points. O `BreakIterator` do JDK 17 separa emojis com ZWJ (👩‍💻), o que o teste pegou; a segmentação ficou no domínio, igual em qualquer JVM | Uma função de segmentação para manter |
+
+---
+
+## 🛠 Tecnologias
+
+| Camada | Tecnologia |
+|---|---|
+| **Linguagem** | Kotlin 2.5, Coroutines e Flow |
+| **UI** | Jetpack Compose, Material 3 com tema próprio, `NavigationSuiteScaffold` |
+| **Navegação** | Navigation Compose com rotas `@Serializable` e deep links `bryqo://learn` e `bryqo://review` |
+| **Injeção de dependência** | Hilt (KSP) |
+| **Persistência** | Room (schema exportado em [`core/data/schemas`](core/data/schemas)) e DataStore |
+| **Rede** | Retrofit 3, OkHttp 5, kotlinx.serialization |
+| **Build** | Gradle Kotlin DSL, version catalog, convention plugins, AGP 9 |
+| **Qualidade** | ktlint, Android Lint, GitHub Actions |
+| **Testes** | JUnit, kotlinx-coroutines-test, Turbine, fakes em `core:testing` |
+
+---
+
+## 🧪 Testes
+
+**57 testes**, rodando na JVM, sem emulador.
+
+| Suíte | Cobre |
+|---|---|
+| `SM2SchedulerTest` | Erros → nota, intervalos 1 → 6 → n dias, lapso, piso do fator de facilidade |
+| `BinarySearchEngineTest` | Meio da janela, escolha certa, alvo encontrado, janela esgotada |
+| `GamificationRulesTest` | Sequência (incremento, proteção, perda, virada de mês e 29/02), corações (regeneração a cada 30 min, perda de vários de uma vez), XP, meta diária, revisão, níveis e conquistas |
+| `DisplayNameTest` · `GraphemesTest` | Nome aparado, limite de code points, emojis com ZWJ, bandeiras, tons de pele e acentos inteiros |
+| `LessonUnlockTest` | Próxima lição da unidade, primeira da unidade seguinte, repetição não libera nada |
+| `ProgressMergeTest` | Maior valor nos números, união nas coleções, corações da nuvem limitados, meta só do mesmo dia |
+| `CompleteLessonUseCaseTest` | Conclusão atualiza progresso, agenda a revisão e libera a próxima; repetir não rende nada |
+| `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
+| `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
+| `LearnViewModelTest` | Estado das lições na trilha e desbloqueio da unidade seguinte |
+| `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
+
+```bash
+./gradlew test
+```
+
+---
+
+## 🚦 CI
+
+O [workflow](.github/workflows/ci.yml) roda a cada push na `main` e em todo pull request: `ktlintCheck`, `lintDebug`, os testes unitários e o `assembleDebug`. Os relatórios ficam como artefato de cada execução.
+
+---
+
+## 🚀 Como rodar
+
+**Pré-requisitos:** Android Studio recente, JDK 17 e o Android SDK com a plataforma 37.2 (o Gradle baixa o que faltar).
+
+```bash
+git clone https://github.com/jenniffermartinsf/bryqo-android-app.git
+cd bryqo-android-app
+./gradlew installDebug
+```
+
+Deep links, com o app instalado:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "bryqo://review"
+```
+
+---
+
+## 🗺 Roadmap
+
+O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
+
+- [x] **Fundação:** build multimódulo, CI, domínio portado com testes, Room, DataStore, catálogo remoto, design system e navegação
+- [ ] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 7 passos
+- [ ] **Nuvem e conta:** Firebase Auth, sincronização com o Firestore, login com Google e Apple, excluir conta
+- [ ] **Fora do app:** lembrete diário com WorkManager e widget com Glance
+- [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
+
+---
+
+## 👩‍💻 Autoria
+
+Desenvolvido por **Jenniffer Martins**.
