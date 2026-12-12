@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_lesson_not_found">Lição não encontrada</string>
+    <string name="feature_lesson_not_found_description">Ela pode ter saído do catálogo. Volte para a trilha e escolha outra.</string>
+    <string name="feature_lesson_description">%1$d passos · %2$d min · %3$d XP. Os passos da lição entram na Fase 4.</string>
+    <string name="feature_lesson_complete">Concluir lição</string>
+    <string name="feature_lesson_close">Voltar para a trilha</string>
+    <string name="feature_lesson_completed">Lição concluída! +%1$d XP</string>
+</resources>
