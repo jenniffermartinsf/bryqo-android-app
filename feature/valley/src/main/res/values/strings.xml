@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_valley_title">Vale</string>
+    <string name="feature_valley_greeting">Oi, %1$s!</string>
+    <string name="feature_valley_description">%1$d de %2$d lições concluídas · nível %3$d (%4$s). A cena do vale entra na Fase 4.</string>
+    <string name="feature_valley_daily_goal">Meta diária: %1$d de %2$d XP</string>
+</resources>
