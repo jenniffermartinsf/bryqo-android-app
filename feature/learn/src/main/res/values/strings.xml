@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_learn_title">Aprender</string>
+    <string name="feature_learn_reviews">Revisões (%1$d)</string>
+    <string name="feature_learn_xp">XP: %1$d</string>
+    <string name="feature_learn_streak">Sequência: %1$d dias</string>
+    <string name="feature_learn_hearts">Vidas: %1$d de 5</string>
+    <string name="feature_learn_lesson_completed">concluída</string>
+    <string name="feature_learn_lesson_available">disponível</string>
+    <string name="feature_learn_lesson_locked">bloqueada</string>
+</resources>
