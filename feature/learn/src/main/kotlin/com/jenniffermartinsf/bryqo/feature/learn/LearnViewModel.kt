@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
 import com.jenniffermartinsf.bryqo.domain.learning.LessonUnlock
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
-import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
@@ -29,38 +28,52 @@ class LearnViewModel @Inject constructor(
         progressRepository.userState,
         reviewRepository.observeDueCount(clock.instant()),
     ) { units, user, dueCount ->
-        LearnUiState.Ready(
-            units = units.toUi(user.progress.completedLessonIds),
-            xp = user.progress.xp,
-            streakDays = user.progress.streakDays,
-            hearts = user.progress.hearts,
-            dueReviewCount = dueCount,
-        )
+        LearnUiState.Ready(units = units.toUi(user.progress.completedLessonIds), dueReviewCount = dueCount)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearnUiState.Loading)
 }
 
 sealed interface LearnUiState {
     data object Loading : LearnUiState
 
-    data class Ready(
-        val units: List<UnitUi>,
-        val xp: Int,
-        val streakDays: Int,
-        val hearts: Int = UserProgress.MAX_HEARTS,
-        val dueReviewCount: Int,
-    ) : LearnUiState
+    data class Ready(val units: List<UnitUi>, val dueReviewCount: Int) : LearnUiState
 }
 
-data class UnitUi(val id: String, val title: String, val subtitle: String, val lessons: List<LessonUi>)
+enum class UnitStatus { COMPLETED, ACTIVE, LOCKED }
 
-data class LessonUi(val id: String, val title: String, val status: LessonStatus)
+data class UnitUi(
+    val id: String,
+    /** Posição na trilha, a partir de 1. */
+    val number: Int,
+    val title: String,
+    val subtitle: String,
+    val status: UnitStatus,
+    val lessons: List<LessonUi>,
+) {
+    val completedLessons: Int get() = lessons.count { it.status == LessonStatus.COMPLETED }
+
+    val progress: Float get() = if (lessons.isEmpty()) 0f else completedLessons.toFloat() / lessons.size
+
+    /** A lição para começar agora: a primeira liberada e ainda não feita. */
+    val currentLessonId: String? get() = lessons.firstOrNull { it.status == LessonStatus.AVAILABLE }?.id
+}
+
+data class LessonUi(val id: String, val title: String, val xpReward: Int, val status: LessonStatus)
 
 internal fun List<LearningUnit>.toUi(completed: Set<String>): List<UnitUi> = mapIndexed { index, unit ->
     val unlocked = index == 0 || this[index - 1].lessons.all { it.id in completed }
+    val status = when {
+        unit.lessons.all { it.id in completed } -> UnitStatus.COMPLETED
+        unlocked -> UnitStatus.ACTIVE
+        else -> UnitStatus.LOCKED
+    }
     UnitUi(
         id = unit.id,
+        number = index + 1,
         title = unit.title,
         subtitle = unit.subtitle,
-        lessons = unit.lessons.map { LessonUi(it.id, it.title, LessonUnlock.status(it, unit, completed, unlocked)) },
+        status = status,
+        lessons = unit.lessons.map {
+            LessonUi(it.id, it.title, it.xpReward, LessonUnlock.status(it, unit, completed, unlocked))
+        },
     )
 }
