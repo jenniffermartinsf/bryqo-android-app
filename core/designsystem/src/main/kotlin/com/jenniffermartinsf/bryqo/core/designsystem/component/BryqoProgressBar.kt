@@ -26,6 +26,7 @@ fun BryqoProgressBar(
     modifier: Modifier = Modifier,
     color: Color = BryqoTheme.colors.primary,
     height: Dp = 12.dp,
+    trackColor: Color = BryqoTheme.colors.stone.copy(alpha = 0.2f),
 ) {
     val animated by animateFloatAsState(progress.coerceIn(0f, 1f), label = "progress")
     Box(
@@ -33,7 +34,7 @@ fun BryqoProgressBar(
             .fillMaxWidth()
             .height(height)
             .clip(CircleShape)
-            .background(BryqoTheme.colors.stone.copy(alpha = 0.2f))
+            .background(trackColor)
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f) },
     ) {
         Box(

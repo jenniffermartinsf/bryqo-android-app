@@ -7,7 +7,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 
 /**
@@ -42,7 +41,7 @@ object BryqoTheme {
 
 private fun BryqoColors.toColorScheme() = darkColorScheme(
     primary = primary,
-    onPrimary = Color.White,
+    onPrimary = onPrimary,
     secondary = river,
     secondaryContainer = primary.copy(alpha = 0.22f).compositeOver(surface),
     onSecondaryContainer = textPrimary,

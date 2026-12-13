@@ -5,12 +5,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,14 +46,17 @@ fun BryqoPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     color: Color = BryqoTheme.colors.primary,
-    contentColor: Color = Color.White,
+    contentColor: Color = BryqoTheme.colors.onPrimary,
     enabled: Boolean = true,
+    trailingIcon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val offset by animateDpAsState(if (pressed && enabled) Depth else 0.dp, label = "press")
     val shape = RoundedCornerShape(BryqoTheme.radius.button)
-    val face = if (enabled) color else BryqoTheme.colors.stone.copy(alpha = 0.4f)
+    val colors = BryqoTheme.colors
+    val face = if (enabled) color else colors.stone.copy(alpha = 0.4f)
+    val base = if (enabled && color == colors.primary) colors.primaryShadow else face.shadowed()
 
     Box(
         modifier = modifier
@@ -66,7 +75,7 @@ fun BryqoPrimaryButton(
             Modifier
                 .matchParentSize()
                 .padding(top = Depth)
-                .background(face.shadowed(), shape),
+                .background(base, shape),
         )
         Box(
             contentAlignment = Alignment.Center,
@@ -77,12 +86,19 @@ fun BryqoPrimaryButton(
                 .background(face, shape)
                 .padding(horizontal = BryqoTheme.spacing.lg, vertical = BryqoTheme.spacing.md),
         ) {
-            Text(
-                text = text,
-                color = if (enabled) contentColor else BryqoTheme.colors.textSecondary,
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-            )
+            val textColor = if (enabled) contentColor else colors.textSecondary
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = text,
+                    color = textColor,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                )
+                if (trailingIcon != null) {
+                    Spacer(Modifier.width(BryqoTheme.spacing.sm))
+                    Icon(trailingIcon, contentDescription = null, tint = textColor, modifier = Modifier.size(20.dp))
+                }
+            }
         }
     }
 }
