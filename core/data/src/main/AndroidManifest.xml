@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lembrete diário (Android 13+ pede a permissão quando a pessoa liga a opção no Perfil). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+</manifest>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
+    <string name="core_data_reminder_channel">Lembrete diário</string>
+    <string name="core_data_reminder_title">Sua sequência está em risco</string>
+    <plurals name="core_data_reminder_text">
+        <item quantity="one">Uma lição rápida hoje mantém seu %1$d dia de sequência.</item>
+        <item quantity="many">Uma lição rápida hoje mantém seus %1$d dias de sequência.</item>
+        <item quantity="other">Uma lição rápida hoje mantém seus %1$d dias de sequência.</item>
+    </plurals>
+</resources>

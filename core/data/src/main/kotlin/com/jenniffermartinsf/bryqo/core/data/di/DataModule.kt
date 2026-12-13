@@ -2,11 +2,13 @@ package com.jenniffermartinsf.bryqo.core.data.di
 
 import com.jenniffermartinsf.bryqo.core.data.cloud.LocalOnlyAuthRepository
 import com.jenniffermartinsf.bryqo.core.data.cloud.LocalOnlyCloudBackup
+import com.jenniffermartinsf.bryqo.core.data.reminder.WorkManagerReminderScheduler
 import com.jenniffermartinsf.bryqo.core.data.repository.DataStorePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstContentRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomProgressRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomReviewRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
@@ -40,6 +42,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindsAuthRepository(impl: LocalOnlyAuthRepository): AuthRepository
+
+    @Binds
+    abstract fun bindsReminderScheduler(impl: WorkManagerReminderScheduler): ReminderScheduler
 
     companion object {
         /** O relógio do sistema, no fuso do aparelho. Os testes passam um relógio próprio. */
