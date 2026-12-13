@@ -1,11 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_achievements_title">Conquistas</string>
-    <plurals name="feature_achievements_count">
-        <item quantity="one">%1$d de %2$d conquista.</item>
-        <item quantity="many">%1$d de %2$d conquistas.</item>
-        <item quantity="other">%1$d de %2$d conquistas.</item>
+    <string name="feature_achievements_tab_achievements">Conquistas</string>
+    <string name="feature_achievements_tab_ranking">Ranking</string>
+
+    <!-- Nível -->
+    <string name="feature_achievements_level">Nível %1$d</string>
+    <string name="feature_achievements_level_xp">%1$d / %2$d XP</string>
+    <string name="feature_achievements_level_max">%1$d XP · nível máximo</string>
+    <string name="feature_achievements_level_1">Aprendiz — você está construindo sua base.</string>
+    <string name="feature_achievements_level_2">Estudante — os fundamentos já estão de pé.</string>
+    <string name="feature_achievements_level_3">Desenvolvedor — você já pensa como quem programa.</string>
+    <string name="feature_achievements_level_4">Arquiteto — você enxerga o sistema inteiro.</string>
+    <string name="feature_achievements_level_5">Engenheiro — base sólida para qualquer desafio.</string>
+
+    <!-- Números -->
+    <string name="feature_achievements_streak">Sequência</string>
+    <string name="feature_achievements_total_xp">XP total</string>
+    <string name="feature_achievements_lessons">Lições</string>
+
+    <!-- Atividade -->
+    <string name="feature_achievements_last_days">Últimos %1$d dias</string>
+    <plurals name="feature_achievements_activity_a11y">
+        <item quantity="one">%1$d dia de estudo nos últimos %2$d dias</item>
+        <item quantity="many">%1$d dias de estudo nos últimos %2$d dias</item>
+        <item quantity="other">%1$d dias de estudo nos últimos %2$d dias</item>
     </plurals>
-    <string name="feature_achievements_earned">conquistada</string>
-    <string name="feature_achievements_locked">bloqueada</string>
+
+    <!-- Marcos -->
+    <string name="feature_achievements_milestones">Marcos</string>
+    <string name="feature_achievements_unlocked">Desbloqueado</string>
+    <string name="feature_achievements_in_progress">Em progresso · %1$d/%2$d</string>
+    <string name="feature_achievements_unlocked_a11y">%1$s, desbloqueado. %2$s</string>
+    <string name="feature_achievements_in_progress_a11y">%1$s, em progresso, %2$d de %3$d. %4$s</string>
+
+    <!-- Ranking -->
+    <string name="feature_achievements_ranking_title">O ranking chega com a sua conta</string>
+    <string name="feature_achievements_ranking_description">Quando o login estiver ativo, você compara seu XP da semana com quem estuda junto. Seu progresso continua salvo neste aparelho.</string>
 </resources>
