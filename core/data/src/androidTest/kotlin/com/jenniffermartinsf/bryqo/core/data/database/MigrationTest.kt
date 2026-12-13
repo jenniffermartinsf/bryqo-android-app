@@ -59,6 +59,34 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migration2To3SeedsTheXpOfTheLastStudyDay() {
+        helper.createDatabase(TEST_DB, 2).apply {
+            execSQL(
+                """
+                INSERT INTO user_state (id, completedLessonIds, xp, streakDays, earnedMaterials, hearts,
+                    heartsUpdatedAt, lastActivityDate, earnedAchievementIds, perfectLessonCount, streakFreezeCount,
+                    dailyMinutesStudied, dailyXpEarned, activityDates)
+                VALUES (0, '["l1"]', 70, 2, '[]', 5, 0, '2026-12-13', '[]', 0, 1, 0, 20, '["2026-12-13"]')
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 3, true, Migrations.MIGRATION_2_3)
+
+        db.query("SELECT xpByDate FROM user_state WHERE id = 0").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("""{"2026-12-13":20}""", cursor.getString(0))
+        }
+    }
+
+    @Test
+    fun allMigrationsRunFromTheFirstVersion() {
+        helper.createDatabase(TEST_DB, 1).close()
+        helper.runMigrationsAndValidate(TEST_DB, 3, true, *Migrations.ALL).close()
+    }
+
     private companion object {
         const val TEST_DB = "migration-test"
     }
