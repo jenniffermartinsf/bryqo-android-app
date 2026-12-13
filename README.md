@@ -111,7 +111,7 @@ bryqo-android-app/
     ├── learn/            # Trilha em zigue-zague por unidade (grafo que contém lição e revisão)
     ├── lesson/           # Lição e conclusão
     ├── review/           # Revisões vencidas
-    ├── backpack/         # Materiais colecionados
+    ├── backpack/         # Mochila: revisões agendadas (SM-2) e notas offline das lições
     ├── achievements/     # Conquistas
     └── profile/          # Perfil
 ```
@@ -165,7 +165,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**81 testes**, rodando na JVM, sem emulador.
+**86 testes**, rodando na JVM, sem emulador.
 
 | Suíte | Cobre |
 |---|---|
@@ -178,6 +178,7 @@ feature/learn/
 | `CompleteLessonUseCaseTest` | Conclusão atualiza progresso, agenda a revisão e libera a próxima; repetir não rende nada |
 | `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
+| `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária e catálogo vazio |
 | `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso e desbloqueio da unidade seguinte |
 | `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
