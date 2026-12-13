@@ -1,33 +1,695 @@
 package com.jenniffermartinsf.bryqo.feature.profile
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.MailOutline
+import androidx.compose.material.icons.rounded.PersonOutline
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPlaceholder
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreen
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextField
+import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
+import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.domain.auth.Account
+import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
+import com.jenniffermartinsf.bryqo.domain.model.Level
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private object ProfileColors {
+    val AvatarTop = Color(0xFF469A5C)
+    val AvatarBottom = Color(0xFF1F6354)
+    val IconBox = Color(0xFF262B27)
+    val VerifiedChip = Color(0xFF2D3C31)
+    val NeutralChip = Color(0xFF262B27)
+    val SwitchThumb = Color(0xFF00391B)
+    val SwitchTrackOff = Color(0xFF313631)
+}
+
+private val CardShape = RoundedCornerShape(20.dp)
+
+private val MonoChip = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Medium)
 
 @Composable
 internal fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    ProfileContent(uiState)
+    val context = LocalContext.current
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        viewModel.onPhotoPicked(uri?.toString())
+    }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.setReminderEnabled(true) else viewModel.onNotificationPermissionDenied()
+    }
+    uiState?.let { state ->
+        ProfileContent(
+            uiState = state,
+            onPickPhoto = {
+                pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onRemovePhoto = viewModel::removePhoto,
+            onRename = viewModel::rename,
+            onReminderChange = { enabled ->
+                val needsPermission = enabled &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
+                if (needsPermission) {
+                    askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    viewModel.setReminderEnabled(enabled)
+                }
+            },
+        )
+    }
 }
 
 @Composable
-internal fun ProfileContent(uiState: ProfileUiState?) {
-    BryqoScreen {
-        if (uiState == null) return@BryqoScreen
-        BryqoPlaceholder(
-            title = uiState.displayName.ifEmpty { stringResource(R.string.feature_profile_title) },
-            description = stringResource(
-                R.string.feature_profile_summary,
-                uiState.level.number,
-                uiState.level.name,
-                uiState.xp,
-                pluralStringResource(R.plurals.feature_profile_streak, uiState.streakDays, uiState.streakDays),
+internal fun ProfileContent(
+    uiState: ProfileUiState,
+    onPickPhoto: () -> Unit,
+    onRemovePhoto: () -> Unit,
+    onRename: (String) -> Unit,
+    onReminderChange: (Boolean) -> Unit,
+) {
+    var editingName by rememberSaveable { mutableStateOf(false) }
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(BryqoTheme.colors.background),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .widthIn(max = BryqoLayout.readableWidth)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+        ) {
+            Text(
+                stringResource(R.string.feature_profile_title),
+                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
+                color = BryqoTheme.colors.textPrimary,
+                modifier = Modifier.semantics { heading() },
+            )
+            HeaderCard(uiState, onPickPhoto, onRemovePhoto)
+            StatsRow(uiState)
+            SectionTitle(stringResource(R.string.feature_profile_account_section))
+            AccountCard(uiState, onEditName = { editingName = true })
+            SectionTitle(stringResource(R.string.feature_profile_notifications_section))
+            ReminderCard(uiState, onReminderChange)
+        }
+    }
+    if (editingName) {
+        RenameSheet(
+            current = uiState.displayName,
+            onSave = { name ->
+                onRename(name)
+                editingName = false
+            },
+            onDismiss = { editingName = false },
+        )
+    }
+}
+
+@Composable
+private fun HeaderCard(uiState: ProfileUiState, onPickPhoto: () -> Unit, onRemovePhoto: () -> Unit) {
+    val colors = BryqoTheme.colors
+    var menuOpen by remember { mutableStateOf(false) }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surface, RoundedCornerShape(24.dp))
+            .border(1.dp, colors.border, RoundedCornerShape(24.dp))
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+    ) {
+        val photoLabel = stringResource(
+            if (uiState.photo == null) R.string.feature_profile_photo_choose else R.string.feature_profile_photo_change,
+        )
+        Box {
+            Box(
+                modifier = Modifier
+                    .size(104.dp)
+                    .clip(CircleShape)
+                    .clickable(
+                        enabled = uiState.photoStatus != PhotoStatus.LOADING,
+                        role = Role.Button,
+                        onClickLabel = photoLabel,
+                    ) { if (uiState.photo == null) onPickPhoto() else menuOpen = true }
+                    .semantics { contentDescription = photoLabel },
+            ) {
+                Avatar(uiState.photo, uiState.photoStatus == PhotoStatus.LOADING)
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 4.dp, y = 2.dp)
+                    .size(32.dp)
+                    .background(colors.surface, CircleShape)
+                    .padding(3.dp)
+                    .background(colors.primary, CircleShape),
+            ) {
+                Icon(
+                    Icons.Rounded.PhotoCamera,
+                    contentDescription = null,
+                    tint = colors.onPrimary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_profile_photo_menu_change)) },
+                    onClick = {
+                        menuOpen = false
+                        onPickPhoto()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_profile_photo_menu_brix)) },
+                    onClick = {
+                        menuOpen = false
+                        onRemovePhoto()
+                    },
+                )
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            uiState.displayName.ifEmpty { stringResource(R.string.feature_profile_no_name) },
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 22.sp),
+            color = colors.textPrimary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            subtitle(uiState),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        val error = uiState.photoStatus == PhotoStatus.ERROR
+        Text(
+            stringResource(
+                when {
+                    error -> R.string.feature_profile_photo_error
+                    uiState.photo == null -> R.string.feature_profile_photo_hint
+                    else -> R.string.feature_profile_photo_hint_change
+                },
             ),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            color = if (error) colors.error else colors.textPrimary,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** A foto da pessoa ou, sem foto, o Brix feliz num fundo verde. */
+@Composable
+private fun Avatar(photo: ProfilePhoto?, loading: Boolean) {
+    val colors = BryqoTheme.colors
+    val bitmap by produceState<ImageBitmap?>(null, photo) {
+        value = photo?.let { withContext(Dispatchers.IO) { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(ProfileColors.AvatarTop, ProfileColors.AvatarBottom)))
+            .border(3.dp, colors.primary, CircleShape),
+    ) {
+        val image = bitmap
+        if (image != null) {
+            Image(
+                image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(3.dp)
+                    .clip(CircleShape),
+            )
+        } else {
+            BrixAvatar(mood = BrixMood.HAPPY, size = 78.dp, modifier = Modifier.offset(y = 5.dp))
+        }
+        if (loading) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.45f)),
+            ) {
+                CircularProgressIndicator(color = colors.primary, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun subtitle(uiState: ProfileUiState): String {
+    val level = stringResource(R.string.feature_profile_level, uiState.level.name)
+    val since = uiState.memberSince ?: return level
+    return stringResource(R.string.feature_profile_member_since, memberSinceLabel(since, uiState.currentMonth), level)
+}
+
+/** "novembro" no mesmo ano; "novembro de 2025" em outro ano. */
+internal fun memberSinceLabel(since: YearMonth, current: YearMonth): String {
+    val locale = Locale.forLanguageTag("pt-BR")
+    val month = since.format(DateTimeFormatter.ofPattern("LLLL", locale)).lowercase(locale)
+    return if (since.year == current.year) month else "$month de ${since.year}"
+}
+
+@Composable
+private fun StatsRow(uiState: ProfileUiState) {
+    val colors = BryqoTheme.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+        StatCard(
+            Icons.Rounded.LocalFireDepartment,
+            colors.coral,
+            uiState.streakDays,
+            stringResource(
+                if (uiState.streakDays ==
+                    1
+                ) {
+                    R.string.feature_profile_day
+                } else {
+                    R.string.feature_profile_days
+                },
+            ),
+            pluralStringResource(R.plurals.feature_profile_streak_a11y, uiState.streakDays, uiState.streakDays),
+        )
+        StatCard(
+            Icons.Rounded.Star,
+            colors.sun,
+            uiState.xp,
+            stringResource(R.string.feature_profile_xp),
+            stringResource(R.string.feature_profile_xp_a11y, uiState.xp),
+        )
+        StatCard(
+            Icons.Rounded.CheckCircle,
+            colors.primary,
+            uiState.completedLessons,
+            stringResource(
+                if (uiState.completedLessons ==
+                    1
+                ) {
+                    R.string.feature_profile_lesson
+                } else {
+                    R.string.feature_profile_lessons
+                },
+            ),
+            pluralStringResource(
+                R.plurals.feature_profile_lessons_a11y,
+                uiState.completedLessons,
+                uiState.completedLessons,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun RowScope.StatCard(icon: ImageVector, tint: Color, value: Int, label: String, description: String) {
+    val colors = BryqoTheme.colors
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .background(colors.surface, shape)
+            .background(tint.copy(alpha = 0.07f), shape)
+            .border(1.dp, tint.copy(alpha = 0.45f), shape)
+            .padding(vertical = 14.dp, horizontal = 8.dp)
+            .clearAndSetSemantics { contentDescription = description },
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(6.dp))
+        Text(
+            value.toString(),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 22.sp),
+            color = colors.textPrimary,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.textSecondary,
+        )
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        color = BryqoTheme.colors.textPrimary,
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .semantics { heading() },
+    )
+}
+
+@Composable
+private fun AccountCard(uiState: ProfileUiState, onEditName: () -> Unit) {
+    val colors = BryqoTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surface, CardShape)
+            .border(1.dp, colors.border, CardShape),
+    ) {
+        AccountRow(
+            icon = Icons.Rounded.PersonOutline,
+            iconTint = colors.primary,
+            label = stringResource(R.string.feature_profile_name),
+            value = uiState.displayName.ifEmpty { stringResource(R.string.feature_profile_no_name) },
+        ) {
+            IconButton(onClick = onEditName) {
+                Icon(
+                    Icons.Rounded.Edit,
+                    contentDescription = stringResource(R.string.feature_profile_edit_name),
+                    tint = colors.textSecondary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        HorizontalDivider(color = colors.border)
+        EmailRow(uiState.account)
+    }
+}
+
+@Composable
+private fun EmailRow(account: Account?) {
+    val colors = BryqoTheme.colors
+    AccountRow(
+        icon = Icons.Rounded.MailOutline,
+        iconTint = colors.river,
+        label = stringResource(R.string.feature_profile_email),
+        value = account?.email ?: stringResource(R.string.feature_profile_no_account),
+        valueColor = if (account == null) colors.textSecondary else colors.textPrimary,
+    ) {
+        val (text, background, color) = when {
+            account == null -> Triple(
+                stringResource(R.string.feature_profile_local_only),
+                ProfileColors.NeutralChip,
+                colors.textSecondary,
+            )
+            account.isEmailVerified -> Triple(
+                stringResource(R.string.feature_profile_verified),
+                ProfileColors.VerifiedChip,
+                colors.primary,
+            )
+            else -> Triple(
+                stringResource(R.string.feature_profile_not_verified),
+                ProfileColors.NeutralChip,
+                colors.warning,
+            )
+        }
+        Text(
+            text,
+            style = MonoChip,
+            color = color,
+            modifier = Modifier
+                .padding(end = 16.dp)
+                .background(background, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun AccountRow(
+    icon: ImageVector,
+    iconTint: Color,
+    label: String,
+    value: String,
+    valueColor: Color = BryqoTheme.colors.textPrimary,
+    trailing: @Composable () -> Unit,
+) {
+    val colors = BryqoTheme.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 14.dp, bottom = 14.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(40.dp)
+                .background(ProfileColors.IconBox, CircleShape),
+        ) {
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(
+            Modifier
+                .weight(1f)
+                .semantics(mergeDescendants = true) {},
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.textSecondary,
+            )
+            Text(
+                value,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
+                color = valueColor,
+            )
+        }
+        trailing()
+    }
+}
+
+@Composable
+private fun ReminderCard(uiState: ProfileUiState, onReminderChange: (Boolean) -> Unit) {
+    val colors = BryqoTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surface, CardShape)
+            .border(1.dp, colors.border, CardShape)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.feature_profile_reminder_title),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 17.sp,
+                    ),
+                    color = colors.textPrimary,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    stringResource(R.string.feature_profile_reminder_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            val toggleLabel = stringResource(R.string.feature_profile_reminder_title)
+            Switch(
+                checked = uiState.reminderEnabled,
+                onCheckedChange = onReminderChange,
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = colors.primary,
+                    checkedThumbColor = ProfileColors.SwitchThumb,
+                    checkedBorderColor = colors.primary,
+                    uncheckedTrackColor = ProfileColors.SwitchTrackOff,
+                    uncheckedThumbColor = colors.textSecondary,
+                    uncheckedBorderColor = colors.border,
+                ),
+                modifier = Modifier.semantics { contentDescription = toggleLabel },
+            )
+        }
+        if (uiState.reminderBlocked) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                stringResource(R.string.feature_profile_reminder_blocked),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.warning,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RenameSheet(current: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    val state = rememberTextFieldState(current)
+    val tooLong = Character.codePointCount(state.text, 0, state.text.length) > DisplayName.MAX_LENGTH
+    val canSave = state.text.isNotBlank() && !tooLong
+    val focusRequester = remember { FocusRequester() }
+    // Abre já com o teclado, pronto para corrigir o nome.
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = BryqoTheme.colors.surface,
+        dragHandle = {
+            Box(
+                Modifier
+                    .padding(vertical = 12.dp)
+                    .size(width = 36.dp, height = 4.dp)
+                    .background(BryqoTheme.colors.border, CircleShape),
+            )
+        },
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
+        ) {
+            Text(
+                stringResource(R.string.feature_profile_rename_title),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = BryqoTheme.colors.textPrimary,
+                modifier = Modifier.semantics { heading() },
+            )
+            BryqoTextField(
+                state = state,
+                label = stringResource(R.string.feature_profile_name),
+                error = if (tooLong) {
+                    stringResource(R.string.feature_profile_rename_too_long, DisplayName.MAX_LENGTH)
+                } else {
+                    null
+                },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done,
+                ),
+                onKeyboardAction = { if (canSave) onSave(state.text.toString()) },
+                modifier = Modifier.focusRequester(focusRequester),
+            )
+            BryqoPrimaryButton(
+                text = stringResource(R.string.feature_profile_rename_save),
+                onClick = { onSave(state.text.toString()) },
+                enabled = canSave,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Preview(widthDp = 390, heightDp = 900)
+@Composable
+private fun ProfilePreview() {
+    BryqoTheme {
+        ProfileContent(
+            ProfileUiState(
+                displayName = "Jenni",
+                memberSince = YearMonth.of(2026, 11),
+                currentMonth = YearMonth.of(2026, 12),
+                level = Level.forXp(30),
+                xp = 30,
+                streakDays = 1,
+                completedLessons = 2,
+                account = Account("jenni@bryqo.app", isEmailVerified = true),
+                photo = null,
+                photoStatus = PhotoStatus.IDLE,
+                reminderEnabled = true,
+                reminderBlocked = false,
+            ),
+            onPickPhoto = {},
+            onRemovePhoto = {},
+            onRename = {},
+            onReminderChange = {},
         )
     }
 }
