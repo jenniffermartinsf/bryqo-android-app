@@ -112,7 +112,7 @@ bryqo-android-app/
     ├── lesson/           # Lição e conclusão
     ├── review/           # Revisões vencidas
     ├── backpack/         # Mochila: revisões agendadas (SM-2) e notas offline das lições
-    ├── achievements/     # Conquistas: nível, números, últimos 35 dias e marcos
+    ├── achievements/     # Conquistas: nível, números, últimos 35 dias, marcos e ranking semanal
     └── profile/          # Perfil
 ```
 
@@ -165,21 +165,22 @@ feature/learn/
 
 ## 🧪 Testes
 
-**96 testes** na JVM, sem emulador, e **2 testes de migração** do Room no aparelho (`./gradlew :core:data:connectedDebugAndroidTest`).
+**103 testes** na JVM, sem emulador, e **4 testes de migração** do Room no aparelho (`./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
 | `SM2SchedulerTest` | Erros → nota, intervalos 1 → 6 → n dias, lapso, piso do fator de facilidade |
 | `BinarySearchEngineTest` | Meio da janela, escolha certa, alvo encontrado, janela esgotada |
-| `GamificationRulesTest` | Sequência (incremento, proteção, perda, virada de mês e 29/02), corações (regeneração a cada 30 min, perda de vários de uma vez), XP, meta diária, revisão, níveis e conquistas |
+| `GamificationRulesTest` | Sequência (incremento, proteção, perda, virada de mês e 29/02), corações (regeneração a cada 30 min, perda de vários de uma vez), XP, meta diária, revisão, XP da semana, níveis e conquistas |
 | `DisplayNameTest` · `GraphemesTest` | Nome aparado, limite de code points, emojis com ZWJ, bandeiras, tons de pele e acentos inteiros |
 | `LessonUnlockTest` | Próxima lição da unidade, primeira da unidade seguinte, repetição não libera nada |
-| `ProgressMergeTest` | Maior valor nos números, união nas coleções (histórico de estudo incluído), corações da nuvem limitados, meta só do mesmo dia |
+| `ProgressMergeTest` | Maior valor nos números, união nas coleções (histórico de estudo incluído), maior XP de cada dia, corações da nuvem limitados, meta só do mesmo dia |
 | `CompleteLessonUseCaseTest` | Conclusão atualiza progresso, agenda a revisão e libera a próxima; repetir não rende nada |
 | `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
 | `AchievementsUiStateTest` | Janela de 35 dias a partir do histórico, ordem dos marcos e progresso limitado à meta |
-| `ActivityDatesStorageTest` · `MigrationTest` | Histórico de dias de estudo no Room e migração 1 → 2, que começa o histórico pela sequência atual |
+| `ActivityDatesStorageTest` · `MigrationTest` | Histórico de dias de estudo e XP por dia no Room; migrações 1 → 2 (histórico pela sequência atual) e 2 → 3 (XP do último dia de estudo) |
+| `RankingUiStateTest` | Posição pelo XP da semana, empate a favor da pessoa, pódio e XP dos amigos ao longo da semana |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária e catálogo vazio |
 | `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso e desbloqueio da unidade seguinte |
