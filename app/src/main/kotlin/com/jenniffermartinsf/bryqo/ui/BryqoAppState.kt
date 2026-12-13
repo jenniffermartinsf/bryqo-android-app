@@ -12,6 +12,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import com.jenniffermartinsf.bryqo.feature.auth.navigation.LoginRoute
+import com.jenniffermartinsf.bryqo.feature.auth.navigation.SignUpRoute
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
@@ -35,11 +37,11 @@ class BryqoAppState(val navController: NavHostController) {
             return entry?.destination
         }
 
-    /** A barra some durante a lição e no onboarding, como no iOS. */
+    /** A barra some durante a lição, no onboarding e nas telas de conta, como no iOS. */
     val shouldShowNavigationBar: Boolean
         @Composable get() {
             val destination = currentDestination ?: return false
-            return !destination.hasRoute(LessonRoute::class) && !destination.hasRoute(OnboardingRoute::class)
+            return fullScreenRoutes.none { destination.hasRoute(it) }
         }
 
     /** Troca de aba guardando a pilha da aba anterior: voltar a ela devolve a pessoa onde estava. */
@@ -64,3 +66,5 @@ class BryqoAppState(val navController: NavHostController) {
 /** A aba está selecionada quando o destino atual está dentro dela (inclusive uma lição dentro de Aprender). */
 fun NavDestination?.isInHierarchyOf(destination: TopLevelDestination): Boolean =
     this?.hierarchy?.any { it.hasRoute(destination.routeClass) } == true
+
+private val fullScreenRoutes = listOf(LessonRoute::class, OnboardingRoute::class, LoginRoute::class, SignUpRoute::class)

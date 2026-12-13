@@ -8,6 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object OnboardingRoute
 
-fun NavGraphBuilder.onboardingScreen(onFinished: () -> Unit) {
-    composable<OnboardingRoute> { OnboardingScreen(onFinished = onFinished) }
+fun NavGraphBuilder.onboardingScreen(onFinished: () -> Unit, onSignInClick: () -> Unit) {
+    composable<OnboardingRoute> { OnboardingScreen(onFinished = onFinished, onSignInClick = onSignInClick) }
 }

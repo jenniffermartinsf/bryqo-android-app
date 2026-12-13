@@ -36,7 +36,11 @@ import com.jenniffermartinsf.bryqo.domain.model.Experience
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 
 @Composable
-internal fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
+internal fun OnboardingScreen(
+    onFinished: () -> Unit,
+    onSignInClick: () -> Unit,
+    viewModel: OnboardingViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnFinished by rememberUpdatedState(onFinished)
     LaunchedEffect(uiState.isCompleted) {
@@ -55,6 +59,7 @@ internal fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewM
             onSkipIntro = viewModel::onSkipIntro,
             onBack = viewModel::onBack,
             onContinue = viewModel::onContinue,
+            onSignInClick = onSignInClick,
         ),
     )
 }
@@ -68,6 +73,7 @@ internal data class OnboardingActions(
     val onSkipIntro: () -> Unit = {},
     val onBack: () -> Unit = {},
     val onContinue: () -> Unit = {},
+    val onSignInClick: () -> Unit = {},
 )
 
 @Composable
@@ -79,8 +85,9 @@ internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingAc
             .background(BryqoTheme.colors.background),
     ) {
         // No tablet, a coluna fica com largura de leitura no centro.
+        val isWelcome = uiState.step == OnboardingStep.WELCOME
         Column(Modifier.widthIn(max = BryqoLayout.readableWidth).weight(1f)) {
-            if (uiState.step == OnboardingStep.WELCOME) {
+            if (isWelcome) {
                 WelcomeTopBar(onSkip = actions.onSkipIntro)
             } else {
                 StepTopBar(step = uiState.step, onBack = actions.onBack)
@@ -100,8 +107,14 @@ internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingAc
                 trailingIcon = Icons.AutoMirrored.Rounded.ArrowForward,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = if (isWelcome) 4.dp else 24.dp),
             )
+            if (isWelcome) {
+                SignInLink(
+                    onClick = actions.onSignInClick,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
+                )
+            }
         }
     }
 }

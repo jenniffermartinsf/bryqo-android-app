@@ -311,3 +311,22 @@ internal fun IconOption(
 }
 
 internal val OptionDescription = TextStyle(fontSize = 14.sp, lineHeight = 20.sp)
+
+/** "Já tenho conta", abaixo do botão da boas-vindas. */
+@Composable
+internal fun SignInLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp),
+    ) {
+        Text(
+            stringResource(R.string.feature_onboarding_sign_in),
+            style = MaterialTheme.typography.labelMedium,
+            color = OnboardingColors.Tag,
+        )
+    }
+}

@@ -15,6 +15,7 @@
     <string name="feature_onboarding_welcome_title">Aprenda a pensar como programador.</string>
     <string name="feature_onboarding_welcome_description">Vamos aprender os fundamentos da computação construindo, juntos, um vale inteiro.</string>
     <string name="feature_onboarding_welcome_start">Vamos construir</string>
+    <string name="feature_onboarding_sign_in">Já tenho conta</string>
 
     <!-- 2. Fundamentos -->
     <string name="feature_onboarding_fundamentals_title">Fundamentos antes de frameworks.</string>
