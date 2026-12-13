@@ -1,0 +1,133 @@
+package com.jenniffermartinsf.bryqo.feature.profile
+
+import app.cash.turbine.test
+import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeReminderScheduler
+import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
+import com.jenniffermartinsf.bryqo.core.testing.MutableClock
+import com.jenniffermartinsf.bryqo.domain.auth.Account
+import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
+import com.jenniffermartinsf.bryqo.domain.model.UserProgress
+import com.jenniffermartinsf.bryqo.domain.model.UserState
+import java.time.Instant
+import java.time.YearMonth
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class ProfileViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val profile =
+        OnboardingProfile("Jenni", "learning", "interviews", 10, Instant.parse("2026-11-20T12:00:00Z"))
+    private val progress = FakeProgressRepository(
+        UserState(
+            profile = profile,
+            progress = UserProgress(xp = 30, streakDays = 1, completedLessonIds = setOf("l1", "l2")),
+        ),
+    )
+    private val photos = FakeProfilePhotoRepository()
+    private val preferences = FakePreferencesRepository()
+    private val scheduler = FakeReminderScheduler()
+    private val auth = FakeAuthRepository()
+
+    private fun viewModel() = ProfileViewModel(
+        progressRepository = progress,
+        photoRepository = photos,
+        preferencesRepository = preferences,
+        reminderScheduler = scheduler,
+        authRepository = auth,
+        clock = MutableClock.at("2026-12-13T10:00:00"),
+    )
+
+    @Test
+    fun `the header shows name, numbers and the month the learner started`() = runTest {
+        val state = viewModel().uiState.filterNotNull().first()
+        assertEquals("Jenni", state.displayName)
+        assertEquals(YearMonth.of(2026, 11), state.memberSince)
+        assertEquals(listOf(1, 30, 2), listOf(state.streakDays, state.xp, state.completedLessons))
+        assertEquals("Aprendiz", state.level.name)
+        assertNull(state.account)
+    }
+
+    @Test
+    fun `the member since label adds the year only when it is not this year`() {
+        assertEquals("novembro", memberSinceLabel(YearMonth.of(2026, 11), YearMonth.of(2026, 12)))
+        assertEquals("março de 2025", memberSinceLabel(YearMonth.of(2025, 3), YearMonth.of(2026, 12)))
+    }
+
+    @Test
+    fun `renaming trims the name and a blank name changes nothing`() = runTest {
+        val viewModel = viewModel()
+        viewModel.rename("  Jenniffer  ")
+        assertEquals("Jenniffer", progress.state.value.profile?.displayName)
+        viewModel.rename("   ")
+        assertEquals("Jenniffer", progress.state.value.profile?.displayName)
+    }
+
+    @Test
+    fun `a photo that cannot be read shows an error and the next one clears it`() = runTest {
+        photos.unreadable += "content://broken"
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            viewModel.onPhotoPicked("content://broken")
+            assertEquals(PhotoStatus.ERROR, expectMostRecentItem()?.photoStatus)
+            viewModel.onPhotoPicked("content://ok")
+            val state = expectMostRecentItem()
+            assertEquals(PhotoStatus.IDLE, state?.photoStatus)
+            assertEquals("content://ok", state?.photo?.path)
+        }
+    }
+
+    @Test
+    fun `closing the picker is not an error and the brix comes back on remove`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onPhotoPicked("content://ok")
+        viewModel.onPhotoPicked(null)
+        viewModel.removePhoto()
+        val state = viewModel.uiState.filterNotNull().first()
+        assertEquals(PhotoStatus.IDLE, state.photoStatus)
+        assertNull(state.photo)
+    }
+
+    @Test
+    fun `the reminder is scheduled and cancelled with the switch`() = runTest {
+        val viewModel = viewModel()
+        viewModel.setReminderEnabled(true)
+        assertTrue(preferences.reminderState.value)
+        assertTrue(scheduler.scheduled)
+        viewModel.setReminderEnabled(false)
+        assertFalse(preferences.reminderState.value)
+        assertFalse(scheduler.scheduled)
+    }
+
+    @Test
+    fun `a denied permission keeps the reminder off and explains why`() = runTest {
+        preferences.reminderState.value = true
+        scheduler.scheduled = true
+        val viewModel = viewModel()
+        viewModel.onNotificationPermissionDenied()
+        val state = viewModel.uiState.filterNotNull().first()
+        assertFalse(state.reminderEnabled)
+        assertTrue(state.reminderBlocked)
+        assertFalse(scheduler.scheduled)
+    }
+
+    @Test
+    fun `a connected account shows its e-mail`() = runTest {
+        auth.accountState.value = Account("jenni@bryqo.app", isEmailVerified = true)
+        val state = viewModel().uiState.filterNotNull().first()
+        assertEquals("jenni@bryqo.app", state.account?.email)
+    }
+}
