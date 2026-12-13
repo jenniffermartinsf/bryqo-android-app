@@ -23,4 +23,7 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
 
     testImplementation(projects.core.testing)
+
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }

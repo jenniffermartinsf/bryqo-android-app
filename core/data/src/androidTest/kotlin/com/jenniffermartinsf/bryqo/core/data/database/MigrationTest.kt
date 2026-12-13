@@ -1,0 +1,65 @@
+package com.jenniffermartinsf.bryqo.core.data.database
+
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MigrationTest {
+    @get:Rule
+    val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), BryqoDatabase::class.java)
+
+    @Test
+    fun migration1To2SeedsTheHistoryFromTheCurrentStreak() {
+        helper.createDatabase(TEST_DB, 1).apply {
+            execSQL(
+                """
+                INSERT INTO user_state (id, displayName, experience, goal, dailyGoalMinutes, accountCreatedAt,
+                    completedLessonIds, xp, streakDays, earnedMaterials, hearts, heartsUpdatedAt, lastActivityDate,
+                    earnedAchievementIds, perfectLessonCount, streakFreezeCount, dailyMinutesStudied, dailyXpEarned)
+                VALUES (0, 'Jenni', 'learning', 'interviews', 10, 0, '["l1"]', 50, 2, '[]', 5, 0, '2026-12-12',
+                    '[]', 0, 1, 0, 15)
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 2, true, Migrations.MIGRATION_1_2)
+
+        db.query("SELECT activityDates, xp FROM user_state WHERE id = 0").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("""["2026-12-11","2026-12-12"]""", cursor.getString(0))
+            assertEquals(50, cursor.getInt(1))
+        }
+    }
+
+    @Test
+    fun migration1To2LeavesAnEmptyHistoryWithoutStreak() {
+        helper.createDatabase(TEST_DB, 1).apply {
+            execSQL(
+                """
+                INSERT INTO user_state (id, completedLessonIds, xp, streakDays, earnedMaterials, hearts,
+                    heartsUpdatedAt, earnedAchievementIds, perfectLessonCount, streakFreezeCount,
+                    dailyMinutesStudied, dailyXpEarned)
+                VALUES (0, '[]', 0, 0, '[]', 5, 0, '[]', 0, 1, 0, 0)
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 2, true, Migrations.MIGRATION_1_2)
+
+        db.query("SELECT activityDates FROM user_state").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("[]", cursor.getString(0))
+        }
+    }
+
+    private companion object {
+        const val TEST_DB = "migration-test"
+    }
+}
