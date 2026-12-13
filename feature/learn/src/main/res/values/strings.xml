@@ -1,15 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_learn_title">Aprender</string>
-    <string name="feature_learn_reviews">Revisões (%1$d)</string>
-    <string name="feature_learn_xp">XP: %1$d</string>
-    <plurals name="feature_learn_streak">
-        <item quantity="one">Sequência: %1$d dia</item>
-        <item quantity="many">Sequência: %1$d dias</item>
-        <item quantity="other">Sequência: %1$d dias</item>
+
+    <!-- Revisões -->
+    <plurals name="feature_learn_reviews_title">
+        <item quantity="one">%1$d revisão para hoje</item>
+        <item quantity="many">%1$d revisões para hoje</item>
+        <item quantity="other">%1$d revisões para hoje</item>
     </plurals>
-    <string name="feature_learn_hearts">Vidas: %1$d de 5</string>
-    <string name="feature_learn_lesson_completed">concluída</string>
-    <string name="feature_learn_lesson_available">disponível</string>
-    <string name="feature_learn_lesson_locked">bloqueada</string>
+    <string name="feature_learn_reviews_description">Revise agora para não esquecer o que aprendeu.</string>
+
+    <!-- Unidades -->
+    <string name="feature_learn_unit_label">Unidade %1$02d</string>
+    <string name="feature_learn_unit_active">Ativa</string>
+    <string name="feature_learn_unit_completed">Concluída</string>
+    <plurals name="feature_learn_unit_lessons">
+        <item quantity="one">%1$d / %2$d lição</item>
+        <item quantity="many">%1$d / %2$d lições</item>
+        <item quantity="other">%1$d / %2$d lições</item>
+    </plurals>
+    <string name="feature_learn_unit_locked_description">Conclua a unidade anterior para desbloquear</string>
+    <string name="feature_learn_unit_locked_a11y">%1$s, bloqueada. Conclua a unidade anterior para desbloquear.</string>
+    <string name="feature_learn_unit_expand">Mostrar lições</string>
+    <string name="feature_learn_unit_collapse">Esconder lições</string>
+
+    <!-- Lições -->
+    <string name="feature_learn_lesson_xp">+%1$d XP</string>
+    <string name="feature_learn_lesson_start">Começar agora</string>
+    <string name="feature_learn_lesson_completed_a11y">%1$s, concluída, %2$d XP ganhos</string>
+    <string name="feature_learn_lesson_available_a11y">%1$s, disponível</string>
+    <string name="feature_learn_lesson_locked_a11y">%1$s, bloqueada</string>
 </resources>
