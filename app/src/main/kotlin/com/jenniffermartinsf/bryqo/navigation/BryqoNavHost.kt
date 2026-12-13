@@ -54,7 +54,7 @@ fun BryqoNavHost(appState: BryqoAppState, startWithOnboarding: Boolean, modifier
             },
             onAuthenticated = { navController.popBackStack(SignUpRoute, inclusive = true) },
         )
-        valleyScreen()
+        valleyScreen(onLessonClick = { navController.navigateToLesson(it) })
         learnSection(
             onLessonClick = { navController.navigateToLesson(it) },
             onReviewClick = { navController.navigateToReview() },

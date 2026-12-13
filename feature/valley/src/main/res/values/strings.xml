@@ -1,11 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_valley_title">Vale</string>
-    <string name="feature_valley_greeting">Oi, %1$s!</string>
-    <plurals name="feature_valley_description">
-        <item quantity="one">%1$d de %2$d lição concluída · nível %3$d (%4$s). A cena do vale entra na Fase 4.</item>
-        <item quantity="many">%1$d de %2$d lições concluídas · nível %3$d (%4$s). A cena do vale entra na Fase 4.</item>
-        <item quantity="other">%1$d de %2$d lições concluídas · nível %3$d (%4$s). A cena do vale entra na Fase 4.</item>
+    <string name="feature_valley_welcome_back">Bom te ver de volta</string>
+    <string name="feature_valley_avatar_description">Foto de perfil</string>
+    <plurals name="feature_valley_streak_description">
+        <item quantity="one">Sequência de %1$d dia</item>
+        <item quantity="many">Sequência de %1$d dias</item>
+        <item quantity="other">Sequência de %1$d dias</item>
     </plurals>
-    <string name="feature_valley_daily_goal">Meta diária: %1$d de %2$d XP</string>
+    <string name="feature_valley_xp">%1$d XP</string>
+    <string name="feature_valley_xp_description">%1$d pontos de experiência</string>
+
+    <!-- Cena -->
+    <string name="feature_valley_scene_description">Cena do vale: %1$s, %2$d de %3$d peças construídas</string>
+    <string name="feature_valley_percent">%1$d%%</string>
+    <string name="feature_valley_brix_building">Brix está construindo</string>
+    <string name="feature_valley_brix_done">Brix terminou o vale</string>
+
+    <!-- Obras: uma por unidade da trilha -->
+    <string name="feature_valley_project_logic">A Grande Barragem</string>
+    <string name="feature_valley_project_algorithms">A Ponte de Troncos</string>
+    <string name="feature_valley_project_big_o">A Torre de Vigia</string>
+    <string name="feature_valley_project_recursion">O Moinho d\'Água</string>
+    <string name="feature_valley_project_data_structures">O Celeiro</string>
+    <string name="feature_valley_project_discrete_math">O Jardim de Pedras</string>
+    <string name="feature_valley_project_architecture">A Oficina</string>
+    <string name="feature_valley_project_operating_systems">A Casa das Máquinas</string>
+    <string name="feature_valley_project_internet">O Correio do Vale</string>
+    <string name="feature_valley_project_networks">O Farol</string>
+    <string name="feature_valley_project_databases">A Biblioteca</string>
+    <string name="feature_valley_project_software_engineering">A Vila do Vale</string>
+
+    <!-- Trilha -->
+    <string name="feature_valley_track_label">Track · %1$s</string>
+    <string name="feature_valley_track_count">%1$d / %2$d</string>
+    <string name="feature_valley_track_continue">Continuar construindo</string>
+    <string name="feature_valley_track_done_title">Vale completo!</string>
+    <string name="feature_valley_track_done_description">Você concluiu todas as lições. As revisões mantêm tudo afiado.</string>
+
+    <!-- Meta -->
+    <string name="feature_valley_goal_label">Meta · %1$s</string>
+    <string name="feature_valley_goal_value">%1$d / %2$d XP</string>
+    <string name="feature_valley_goal_reached">Meta atingida hoje!</string>
+    <string name="feature_valley_goal_remaining">Faltam %1$d XP para a meta de hoje</string>
 </resources>
