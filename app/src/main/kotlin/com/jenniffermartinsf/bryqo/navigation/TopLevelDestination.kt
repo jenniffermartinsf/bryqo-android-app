@@ -15,7 +15,7 @@ import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.jenniffermartinsf.bryqo.R
 import com.jenniffermartinsf.bryqo.feature.achievements.navigation.AchievementsRoute
-import com.jenniffermartinsf.bryqo.feature.backpack.navigation.BackpackRoute
+import com.jenniffermartinsf.bryqo.feature.backpack.navigation.BackpackGraph
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnGraph
 import com.jenniffermartinsf.bryqo.feature.profile.navigation.ProfileRoute
 import com.jenniffermartinsf.bryqo.feature.valley.navigation.ValleyRoute
@@ -32,8 +32,8 @@ enum class TopLevelDestination(
     VALLEY(ValleyRoute, ValleyRoute::class, R.string.tab_valley, Icons.Rounded.Terrain, Icons.Outlined.Terrain),
     LEARN(LearnGraph, LearnGraph::class, R.string.tab_learn, Icons.Rounded.Map, Icons.Outlined.Map),
     BACKPACK(
-        BackpackRoute,
-        BackpackRoute::class,
+        BackpackGraph,
+        BackpackGraph::class,
         R.string.tab_backpack,
         Icons.Rounded.Backpack,
         Icons.Outlined.Backpack,

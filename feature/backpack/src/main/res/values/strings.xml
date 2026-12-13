@@ -1,10 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_backpack_title">Mochila</string>
-    <string name="feature_backpack_empty">Cada lição concluída rende um material. Eles aparecem aqui.</string>
-    <plurals name="feature_backpack_count">
-        <item quantity="one">%1$d material colecionado.</item>
-        <item quantity="many">%1$d materiais colecionados.</item>
-        <item quantity="other">%1$d materiais colecionados.</item>
+    <string name="feature_backpack_eyebrow">Revisão espaçada · SM-2</string>
+
+    <!-- Situação -->
+    <string name="feature_backpack_up_to_date">Em dia</string>
+    <plurals name="feature_backpack_due_chip">
+        <item quantity="one">%1$d pendente</item>
+        <item quantity="many">%1$d pendentes</item>
+        <item quantity="other">%1$d pendentes</item>
     </plurals>
+    <string name="feature_backpack_strong_title">Memória fortalecida</string>
+    <string name="feature_backpack_strong_description">Nenhuma revisão pendente hoje. O algoritmo SM-2 agenda o retorno no momento certo.</string>
+    <plurals name="feature_backpack_due_title">
+        <item quantity="one">%1$d revisão para hoje</item>
+        <item quantity="many">%1$d revisões para hoje</item>
+        <item quantity="other">%1$d revisões para hoje</item>
+    </plurals>
+    <string name="feature_backpack_due_description">Revisar agora fixa o conteúdo antes que ele comece a sumir.</string>
+    <string name="feature_backpack_due_action">Revisar agora</string>
+    <string name="feature_backpack_empty_title">Mochila vazia, por enquanto</string>
+    <string name="feature_backpack_empty_description">Cada lição concluída entra aqui com uma revisão agendada e um resumo para consultar offline.</string>
+
+    <!-- Próximas revisões -->
+    <string name="feature_backpack_upcoming">Próximas revisões</string>
+    <plurals name="feature_backpack_scheduled_count">
+        <item quantity="one">%1$d agendada</item>
+        <item quantity="many">%1$d agendadas</item>
+        <item quantity="other">%1$d agendadas</item>
+    </plurals>
+    <string name="feature_backpack_overdue">Atrasada</string>
+    <string name="feature_backpack_today">Hoje</string>
+    <string name="feature_backpack_tomorrow">Amanhã</string>
+    <plurals name="feature_backpack_in_days">
+        <item quantity="one">Em %1$d dia</item>
+        <item quantity="many">Em %1$d dias</item>
+        <item quantity="other">Em %1$d dias</item>
+    </plurals>
+    <string name="feature_backpack_review_date">%1$s · %2$s</string>
+    <string name="feature_backpack_strength">%1$d%%</string>
+    <string name="feature_backpack_review_a11y">%1$s, revisão %2$s, memória em %3$d por cento</string>
+
+    <!-- Notas -->
+    <string name="feature_backpack_notes_title">Notas de %1$s</string>
+    <plurals name="feature_backpack_notes_count">
+        <item quantity="one">%1$d resumo salvo offline</item>
+        <item quantity="many">%1$d resumos salvos offline</item>
+        <item quantity="other">%1$d resumos salvos offline</item>
+    </plurals>
+    <string name="feature_backpack_notes_eyebrow">Notas · offline</string>
+    <string name="feature_backpack_back">Voltar</string>
 </resources>

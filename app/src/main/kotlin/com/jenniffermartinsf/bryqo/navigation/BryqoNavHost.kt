@@ -10,6 +10,7 @@ import com.jenniffermartinsf.bryqo.feature.auth.navigation.SignUpRoute
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.loginScreen
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.signUpScreen
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.backpackScreen
+import com.jenniffermartinsf.bryqo.feature.backpack.navigation.navigateToBackpackNotes
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnGraph
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.learnSection
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.lessonScreen
@@ -62,7 +63,12 @@ fun BryqoNavHost(appState: BryqoAppState, startWithOnboarding: Boolean, modifier
             lessonScreen(onClose = { navController.popBackStack() })
             reviewScreen(onLessonClick = { navController.navigateToLesson(it, isReview = true) })
         }
-        backpackScreen()
+        backpackScreen(
+            onReviewClick = { navController.navigateToReview() },
+            onLessonReviewClick = { navController.navigateToLesson(it, isReview = true) },
+            onNotesClick = { navController.navigateToBackpackNotes(it) },
+            onBack = { navController.popBackStack() },
+        )
         achievementsScreen()
         profileScreen()
     }
