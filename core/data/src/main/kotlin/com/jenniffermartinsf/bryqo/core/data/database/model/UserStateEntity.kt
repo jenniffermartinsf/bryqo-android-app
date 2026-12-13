@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.core.data.database.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.Instant
@@ -28,6 +29,8 @@ data class UserStateEntity(
     val streakFreezeCount: Int,
     val dailyMinutesStudied: Int,
     val dailyXpEarned: Int,
+    // Histórico de dias de estudo (versão 2)
+    @ColumnInfo(defaultValue = "[]") val activityDates: Set<LocalDate>,
 ) {
     companion object {
         const val SINGLE_ROW_ID = 0

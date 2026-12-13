@@ -26,6 +26,7 @@ fun UserStateEntity.toDomain(): UserState {
             dailyMinutesStudied = dailyMinutesStudied,
             dailyXpEarned = dailyXpEarned,
             heartsUpdatedAt = heartsUpdatedAt,
+            activityDates = activityDates,
         ),
     )
 }
@@ -48,6 +49,7 @@ fun UserState.toEntity(): UserStateEntity = UserStateEntity(
     streakFreezeCount = progress.streakFreezeCount,
     dailyMinutesStudied = progress.dailyMinutesStudied,
     dailyXpEarned = progress.dailyXpEarned,
+    activityDates = progress.activityDates,
 )
 
 fun LessonReviewEntity.toDomain() = ReviewState(
