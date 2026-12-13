@@ -1,5 +1,7 @@
 package com.jenniffermartinsf.bryqo.core.testing
 
+import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
@@ -76,5 +78,30 @@ class FakeCloudBackup : CloudBackup {
 
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {
         lessonProgress += lessonId to mistakes
+    }
+}
+
+/** Conta de mentira: responde [result] e guarda as chamadas para o teste conferir. */
+class FakeAuthRepository(var result: AuthResult = AuthResult.Success) : AuthRepository {
+    val calls = mutableListOf<String>()
+
+    override suspend fun signInWithEmail(email: String, password: String): AuthResult {
+        calls += "signIn:$email"
+        return result
+    }
+
+    override suspend fun signUpWithEmail(name: String, email: String, password: String): AuthResult {
+        calls += "signUp:$name:$email"
+        return result
+    }
+
+    override suspend fun signInWithGoogle(): AuthResult {
+        calls += "google"
+        return result
+    }
+
+    override suspend fun sendPasswordReset(email: String): AuthResult {
+        calls += "reset:$email"
+        return result
     }
 }
