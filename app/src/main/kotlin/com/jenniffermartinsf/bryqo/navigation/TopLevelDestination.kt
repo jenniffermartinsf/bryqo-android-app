@@ -3,14 +3,14 @@ package com.jenniffermartinsf.bryqo.navigation
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backpack
-import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.MilitaryTech
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material.icons.rounded.Backpack
-import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.jenniffermartinsf.bryqo.R
@@ -30,7 +30,7 @@ enum class TopLevelDestination(
     val unselectedIcon: ImageVector,
 ) {
     VALLEY(ValleyRoute, ValleyRoute::class, R.string.tab_valley, Icons.Rounded.Terrain, Icons.Outlined.Terrain),
-    LEARN(LearnGraph, LearnGraph::class, R.string.tab_learn, Icons.Rounded.School, Icons.Outlined.School),
+    LEARN(LearnGraph, LearnGraph::class, R.string.tab_learn, Icons.Rounded.Map, Icons.Outlined.Map),
     BACKPACK(
         BackpackRoute,
         BackpackRoute::class,
@@ -42,8 +42,8 @@ enum class TopLevelDestination(
         AchievementsRoute,
         AchievementsRoute::class,
         R.string.tab_achievements,
-        Icons.Rounded.EmojiEvents,
-        Icons.Outlined.EmojiEvents,
+        Icons.Rounded.MilitaryTech,
+        Icons.Outlined.MilitaryTech,
     ),
     PROFILE(ProfileRoute, ProfileRoute::class, R.string.tab_profile, Icons.Rounded.Person, Icons.Outlined.Person),
 }
