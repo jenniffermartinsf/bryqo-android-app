@@ -113,7 +113,7 @@ bryqo-android-app/
     ├── review/           # Revisões vencidas
     ├── backpack/         # Mochila: revisões agendadas (SM-2) e notas offline das lições
     ├── achievements/     # Conquistas: nível, números, últimos 35 dias, marcos e ranking semanal
-    └── profile/          # Perfil
+    └── profile/          # Perfil: foto, nome, números da conta e lembrete diário
 ```
 
 **Regras de dependência:** `feature → core:domain, core:designsystem`; `core:data → core:domain`; `app → tudo`. Nenhuma feature depende de outra: a trilha recebe as telas de lição e revisão como parâmetro, e quem as liga é o [`BryqoNavHost`](app/src/main/kotlin/com/jenniffermartinsf/bryqo/navigation/BryqoNavHost.kt).
@@ -156,6 +156,7 @@ feature/learn/
 | **Navegação** | Navigation Compose com rotas `@Serializable` e deep links `bryqo://learn` e `bryqo://review` |
 | **Injeção de dependência** | Hilt (KSP) |
 | **Persistência** | Room (schema exportado em [`core/data/schemas`](core/data/schemas), migrações testadas no aparelho) e DataStore |
+| **Segundo plano** | WorkManager (lembrete diário às 19h), Photo Picker para a foto de perfil |
 | **Rede** | Retrofit 3, OkHttp 5, kotlinx.serialization |
 | **Build** | Gradle Kotlin DSL, version catalog, convention plugins, AGP 9 |
 | **Qualidade** | ktlint, Android Lint, GitHub Actions |
@@ -165,7 +166,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**103 testes** na JVM, sem emulador, e **4 testes de migração** do Room no aparelho (`./gradlew :core:data:connectedDebugAndroidTest`).
+**115 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -180,6 +181,8 @@ feature/learn/
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
 | `AchievementsUiStateTest` | Janela de 35 dias a partir do histórico, ordem dos marcos e progresso limitado à meta |
 | `ActivityDatesStorageTest` · `MigrationTest` | Histórico de dias de estudo e XP por dia no Room; migrações 1 → 2 (histórico pela sequência atual) e 2 → 3 (XP do último dia de estudo) |
+| `DailyReminderTest` | Próximo lembrete às 19h (hoje ou amanhã, virada de mês e de ano) e aviso só com a sequência em risco |
+| `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada; foto reduzida a 512 px no aparelho |
 | `RankingUiStateTest` | Posição pelo XP da semana, empate a favor da pessoa, pódio e XP dos amigos ao longo da semana |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária e catálogo vazio |
@@ -225,7 +228,7 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 - [x] **Fundação:** build multimódulo, CI, domínio portado com testes, Room, DataStore, catálogo remoto, design system e navegação
 - [ ] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 8 passos
 - [ ] **Nuvem e conta:** Firebase Auth, sincronização com o Firestore, login com Google e Apple, excluir conta
-- [ ] **Fora do app:** lembrete diário com WorkManager e widget com Glance
+- [ ] **Fora do app:** ~~lembrete diário com WorkManager~~ (feito) e widget com Glance
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
 
 ---
