@@ -155,7 +155,7 @@ feature/learn/
 | **UI** | Jetpack Compose, Material 3 com tema próprio, `NavigationSuiteScaffold` |
 | **Navegação** | Navigation Compose com rotas `@Serializable` e deep links `bryqo://learn` e `bryqo://review` |
 | **Injeção de dependência** | Hilt (KSP) |
-| **Persistência** | Room (schema exportado em [`core/data/schemas`](core/data/schemas)) e DataStore |
+| **Persistência** | Room (schema exportado em [`core/data/schemas`](core/data/schemas), migrações testadas no aparelho) e DataStore |
 | **Rede** | Retrofit 3, OkHttp 5, kotlinx.serialization |
 | **Build** | Gradle Kotlin DSL, version catalog, convention plugins, AGP 9 |
 | **Qualidade** | ktlint, Android Lint, GitHub Actions |
@@ -165,7 +165,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**90 testes**, rodando na JVM, sem emulador.
+**96 testes** na JVM, sem emulador, e **2 testes de migração** do Room no aparelho (`./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -174,11 +174,12 @@ feature/learn/
 | `GamificationRulesTest` | Sequência (incremento, proteção, perda, virada de mês e 29/02), corações (regeneração a cada 30 min, perda de vários de uma vez), XP, meta diária, revisão, níveis e conquistas |
 | `DisplayNameTest` · `GraphemesTest` | Nome aparado, limite de code points, emojis com ZWJ, bandeiras, tons de pele e acentos inteiros |
 | `LessonUnlockTest` | Próxima lição da unidade, primeira da unidade seguinte, repetição não libera nada |
-| `ProgressMergeTest` | Maior valor nos números, união nas coleções, corações da nuvem limitados, meta só do mesmo dia |
+| `ProgressMergeTest` | Maior valor nos números, união nas coleções (histórico de estudo incluído), corações da nuvem limitados, meta só do mesmo dia |
 | `CompleteLessonUseCaseTest` | Conclusão atualiza progresso, agenda a revisão e libera a próxima; repetir não rende nada |
 | `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
-| `AchievementsUiStateTest` | Dias ativos da sequência, ordem dos marcos e progresso limitado à meta |
+| `AchievementsUiStateTest` | Janela de 35 dias a partir do histórico, ordem dos marcos e progresso limitado à meta |
+| `ActivityDatesStorageTest` · `MigrationTest` | Histórico de dias de estudo no Room e migração 1 → 2, que começa o histórico pela sequência atual |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária e catálogo vazio |
 | `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso e desbloqueio da unidade seguinte |
