@@ -20,13 +20,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Verified
@@ -91,11 +89,12 @@ private val CardShape = RoundedCornerShape(20.dp)
 @Composable
 internal fun AchievementsScreen(viewModel: AchievementsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    uiState?.let { AchievementsContent(it) }
+    val ranking by viewModel.ranking.collectAsStateWithLifecycle()
+    uiState?.let { AchievementsContent(it, ranking) }
 }
 
 @Composable
-internal fun AchievementsContent(uiState: AchievementsUiState) {
+internal fun AchievementsContent(uiState: AchievementsUiState, ranking: RankingUiState?) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Box(
         contentAlignment = Alignment.TopCenter,
@@ -131,7 +130,7 @@ internal fun AchievementsContent(uiState: AchievementsUiState) {
                 ActivityCard(uiState.activity)
                 Milestones(uiState.achievements)
             } else {
-                RankingPlaceholder()
+                ranking?.let { RankingTab(it) }
             }
         }
     }
@@ -400,38 +399,6 @@ private fun MilestoneCard(item: AchievementUi, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RankingPlaceholder() {
-    val colors = BryqoTheme.colors
-    Card {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(48.dp)
-                .background(AchievementColors.LevelBadge, CircleShape),
-        ) {
-            Icon(
-                Icons.Rounded.Leaderboard,
-                contentDescription = null,
-                tint = colors.river,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        Spacer(Modifier.height(14.dp))
-        Text(
-            stringResource(R.string.feature_achievements_ranking_title),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp),
-            color = colors.textPrimary,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.feature_achievements_ranking_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textSecondary,
-        )
-    }
-}
-
-@Composable
 private fun Card(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
@@ -458,6 +425,7 @@ private fun AchievementsPreview() {
                 ),
                 today,
             ),
+            ranking = null,
         )
     }
 }
