@@ -1,9 +1,13 @@
 package com.jenniffermartinsf.bryqo.core.testing
 
+import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
+import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRefreshResult
@@ -84,6 +88,9 @@ class FakeCloudBackup : CloudBackup {
 /** Conta de mentira: responde [result] e guarda as chamadas para o teste conferir. */
 class FakeAuthRepository(var result: AuthResult = AuthResult.Success) : AuthRepository {
     val calls = mutableListOf<String>()
+    val accountState = MutableStateFlow<Account?>(null)
+
+    override val account: Flow<Account?> = accountState
 
     override suspend fun signInWithEmail(email: String, password: String): AuthResult {
         calls += "signIn:$email"
@@ -103,5 +110,36 @@ class FakeAuthRepository(var result: AuthResult = AuthResult.Success) : AuthRepo
     override suspend fun sendPasswordReset(email: String): AuthResult {
         calls += "reset:$email"
         return result
+    }
+}
+
+/** Foto de mentira: [save] aceita qualquer uri, menos as que estão em [unreadable]. */
+class FakeProfilePhotoRepository : ProfilePhotoRepository {
+    val state = MutableStateFlow<ProfilePhoto?>(null)
+    val unreadable = mutableSetOf<String>()
+
+    override val photo: Flow<ProfilePhoto?> = state
+
+    override suspend fun save(uri: String): Boolean {
+        if (uri in unreadable) return false
+        state.value = ProfilePhoto(uri, (state.value?.version ?: 0) + 1)
+        return true
+    }
+
+    override suspend fun remove() {
+        state.value = null
+    }
+}
+
+/** Guarda se o lembrete está agendado. */
+class FakeReminderScheduler : ReminderScheduler {
+    var scheduled = false
+
+    override fun schedule() {
+        scheduled = true
+    }
+
+    override fun cancel() {
+        scheduled = false
     }
 }

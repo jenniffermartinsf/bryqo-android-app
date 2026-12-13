@@ -1,9 +1,12 @@
 package com.jenniffermartinsf.bryqo.core.data.cloud
 
+import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthError
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * Conta que ainda não existe: toda tentativa responde [AuthError.UNAVAILABLE], e a tela explica
@@ -12,6 +15,8 @@ import javax.inject.Inject
  */
 class LocalOnlyAuthRepository @Inject constructor() : AuthRepository {
     private val unavailable = AuthResult.Failure(AuthError.UNAVAILABLE)
+
+    override val account: Flow<Account?> = flowOf(null)
 
     override suspend fun signInWithEmail(email: String, password: String): AuthResult = unavailable
 
