@@ -212,7 +212,7 @@ Cada item numerado é **um pull request** (o iOS teve 26). Tamanho: **P** (até 
 13. **Lição: passos interativos** (M): "Pense como a máquina" (rastreio de variáveis) e playground de busca binária, cada um com seu ViewModel.
 14. **Conclusão e sem corações** (M): tela de conclusão com confete, marco de streak e bottom sheet sem corações.
 15. **Revisão + agenda em Views** (M): tela de revisão em Compose e agenda em `RecyclerView` com `ListAdapter`/`DiffUtil`, layout em código, estado vazio, dentro do Compose com `AndroidView`. A montagem das seções é uma função pura e testada.
-16. **Onboarding** (G): conversa em 7 passos com o Brix, nome (até 40 caracteres), experiência, objetivo, meta diária e permissão de notificação no passo certo.
+16. **Onboarding** (G): 8 passos com o Brix (boas-vindas, fundamentos, nome até 40 caracteres, nível, objetivo, mini quiz, meta diária e tudo pronto) e permissão de notificação no passo certo.
 17. **Conquistas e mochila** (M).
 
 ### Fase 5: Nuvem e conta

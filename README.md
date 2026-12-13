@@ -105,7 +105,7 @@ bryqo-android-app/
 │   ├── designsystem/     # BryqoTheme (só escuro), botão 3D, cartão, pílula, barra, Brix
 │   └── testing/          # Fakes dos repositórios, relógio controlável, MainDispatcherRule
 └── feature/
-    ├── onboarding/       # Nome e meta diária
+    ├── onboarding/       # 8 passos com o Brix: nome, nível, objetivo, quiz e meta
     ├── valley/           # Vale do progresso
     ├── learn/            # Trilha (grafo de navegação que contém lição e revisão)
     ├── lesson/           # Lição e conclusão
@@ -164,7 +164,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**57 testes**, rodando na JVM, sem emulador.
+**63 testes**, rodando na JVM, sem emulador.
 
 | Suíte | Cobre |
 |---|---|
@@ -178,6 +178,7 @@ feature/learn/
 | `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
 | `LearnViewModelTest` | Estado das lições na trilha e desbloqueio da unidade seguinte |
+| `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
 
 ```bash
@@ -215,7 +216,7 @@ adb shell am start -a android.intent.action.VIEW -d "bryqo://review"
 O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
 
 - [x] **Fundação:** build multimódulo, CI, domínio portado com testes, Room, DataStore, catálogo remoto, design system e navegação
-- [ ] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 7 passos
+- [ ] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 8 passos
 - [ ] **Nuvem e conta:** Firebase Auth, sincronização com o Firestore, login com Google e Apple, excluir conta
 - [ ] **Fora do app:** lembrete diário com WorkManager e widget com Glance
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
