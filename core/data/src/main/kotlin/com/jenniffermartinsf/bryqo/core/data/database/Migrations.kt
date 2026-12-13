@@ -28,7 +28,29 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /**
+     * Versão 3: XP de cada dia, para o ranking semanal. Antes só havia o XP do último dia de estudo
+     * (`dailyXpEarned`), então é só ele que entra no histórico.
+     */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `user_state` ADD COLUMN `xpByDate` TEXT NOT NULL DEFAULT '{}'")
+            val converters = Converters()
+            val seeds = mutableListOf<Pair<Int, String>>()
+            db.query("SELECT `id`, `lastActivityDate`, `dailyXpEarned` FROM `user_state`").use { cursor ->
+                while (cursor.moveToNext()) {
+                    if (cursor.isNull(1) || cursor.getInt(2) <= 0) continue
+                    val day = LocalDate.parse(cursor.getString(1))
+                    seeds += cursor.getInt(0) to converters.dateMapToJson(mapOf(day to cursor.getInt(2)))
+                }
+            }
+            seeds.forEach { (id, json) ->
+                db.execSQL("UPDATE `user_state` SET `xpByDate` = ? WHERE `id` = ?", arrayOf<Any>(json, id))
+            }
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }
 
 /** Os [streakDays] dias terminando em [lastActivityDate]; vazio sem sequência. */

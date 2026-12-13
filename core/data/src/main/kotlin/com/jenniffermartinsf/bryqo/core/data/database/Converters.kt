@@ -37,4 +37,12 @@ class Converters {
     @TypeConverter
     fun jsonToDateSet(value: String): Set<LocalDate> =
         Json.decodeFromString<List<String>>(value).map(LocalDate::parse).toSet()
+
+    @TypeConverter
+    fun dateMapToJson(value: Map<LocalDate, Int>): String =
+        Json.encodeToString(value.toSortedMap().mapKeys { (date, _) -> date.toString() })
+
+    @TypeConverter
+    fun jsonToDateMap(value: String): Map<LocalDate, Int> =
+        Json.decodeFromString<Map<String, Int>>(value).mapKeys { (date, _) -> LocalDate.parse(date) }
 }

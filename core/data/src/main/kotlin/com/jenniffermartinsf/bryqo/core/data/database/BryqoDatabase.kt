@@ -14,7 +14,7 @@ import com.jenniffermartinsf.bryqo.core.data.database.model.UserStateEntity
  */
 @Database(
     entities = [UserStateEntity::class, LessonReviewEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

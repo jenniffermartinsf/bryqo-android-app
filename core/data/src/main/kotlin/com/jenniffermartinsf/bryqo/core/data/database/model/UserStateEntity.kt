@@ -31,6 +31,8 @@ data class UserStateEntity(
     val dailyXpEarned: Int,
     // Histórico de dias de estudo (versão 2)
     @ColumnInfo(defaultValue = "[]") val activityDates: Set<LocalDate>,
+    // XP de cada dia, para o ranking semanal (versão 3)
+    @ColumnInfo(defaultValue = "{}") val xpByDate: Map<LocalDate, Int>,
 ) {
     companion object {
         const val SINGLE_ROW_ID = 0
