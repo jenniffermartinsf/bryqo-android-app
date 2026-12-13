@@ -1,8 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
-    <string name="feature_onboarding_title">Oi! Eu sou o Brix.</string>
-    <string name="feature_onboarding_description">Vou te ensinar a pensar como programador, um conceito por vez. A conversa completa em 7 passos entra na Fase 4.</string>
-    <string name="feature_onboarding_name">Como posso te chamar?</string>
-    <string name="feature_onboarding_daily_goal">Meta diária</string>
-    <string name="feature_onboarding_start">Começar</string>
+    <!-- Navegação -->
+    <string name="feature_onboarding_skip">Pular</string>
+    <string name="feature_onboarding_back">Voltar</string>
+    <string name="feature_onboarding_progress">%1$d/%2$d</string>
+    <string name="feature_onboarding_progress_description">Passo %1$d de %2$d</string>
+    <string name="feature_onboarding_continue">Continuar</string>
+
+    <!-- 1. Boas-vindas -->
+    <string name="feature_onboarding_welcome_greeting">Olá, eu sou o Brix!</string>
+    <string name="feature_onboarding_welcome_topic_logic">Lógica</string>
+    <string name="feature_onboarding_welcome_topic_algorithms">Algoritmos</string>
+    <string name="feature_onboarding_welcome_topic_big_o" translatable="false">Big O</string>
+    <string name="feature_onboarding_welcome_title">Aprenda a pensar como programador.</string>
+    <string name="feature_onboarding_welcome_description">Vamos aprender os fundamentos da computação construindo, juntos, um vale inteiro.</string>
+    <string name="feature_onboarding_welcome_start">Vamos construir</string>
+    <string name="feature_onboarding_logo_description">Brix, o castor do Bryqo, entre chaves de código</string>
+
+    <!-- 2. Fundamentos -->
+    <string name="feature_onboarding_fundamentals_title">Fundamentos antes de frameworks.</string>
+    <string name="feature_onboarding_fundamentals_description">Aqui você aprende o que realmente fica.</string>
+    <string name="feature_onboarding_fundamentals_short_title">Lições de 5 minutos</string>
+    <string name="feature_onboarding_fundamentals_short_description">Aprenda um conceito por vez, no seu ritmo, sem pressão.</string>
+    <string name="feature_onboarding_fundamentals_progress_title">XP, streaks e conquistas</string>
+    <string name="feature_onboarding_fundamentals_progress_description">Cada lição te faz crescer e você vê o progresso acontecer.</string>
+    <string name="feature_onboarding_fundamentals_solid_title">Do zero ao sólido, sem enrolação</string>
+    <string name="feature_onboarding_fundamentals_solid_description">Fundamentos reais que ficam para sempre na sua cabeça.</string>
+
+    <!-- 3. Nome -->
+    <string name="feature_onboarding_name_title">Como podemos te chamar?</string>
+    <string name="feature_onboarding_name_description">Seu progresso fica salvo neste dispositivo.</string>
+    <string name="feature_onboarding_name_label">Seu nome</string>
+    <string name="feature_onboarding_name_greeting">Prazer, %1$s! Vamos construir seu vale.</string>
+
+    <!-- 4. Nível -->
+    <string name="feature_onboarding_experience_tag">Experiência</string>
+    <string name="feature_onboarding_experience_title">Qual é o seu nível hoje?</string>
+    <string name="feature_onboarding_experience_never_title">Nunca programei</string>
+    <string name="feature_onboarding_experience_never_description">Começando do zero, do jeito certo</string>
+    <string name="feature_onboarding_experience_learning_title">Estou aprendendo</string>
+    <string name="feature_onboarding_experience_learning_description">Já vi algo, mas quero uma base sólida</string>
+    <string name="feature_onboarding_experience_basics_title">Sei o básico</string>
+    <string name="feature_onboarding_experience_basics_description">Quero preencher lacunas e aprofundar</string>
+    <string name="feature_onboarding_experience_work_title">Trabalho com dev</string>
+    <string name="feature_onboarding_experience_work_description">Revisando fundamentos</string>
+
+    <!-- 5. Objetivo -->
+    <string name="feature_onboarding_goal_tag">Direção</string>
+    <string name="feature_onboarding_goal_title">Qual é o seu objetivo?</string>
+    <string name="feature_onboarding_goal_foundation_title">Construir uma base sólida</string>
+    <string name="feature_onboarding_goal_foundation_description">Aprender do zero de forma consistente</string>
+    <string name="feature_onboarding_goal_interviews_title">Preparar para entrevistas</string>
+    <string name="feature_onboarding_goal_interviews_description">Algoritmos, lógica e estruturas de dados</string>
+    <string name="feature_onboarding_goal_gaps_title">Preencher lacunas</string>
+    <string name="feature_onboarding_goal_gaps_description">Reforçar conceitos que ficaram soltos</string>
+    <string name="feature_onboarding_goal_review_title">Revisar fundamentos</string>
+    <string name="feature_onboarding_goal_review_description">Consolidar o que já sei</string>
+
+    <!-- 6. Mini quiz -->
+    <string name="feature_onboarding_quiz_tag">Aquecimento</string>
+    <string name="feature_onboarding_quiz_title">Um gostinho do que vem por aí</string>
+    <string name="feature_onboarding_quiz_description">Não tem nota, somente um aquecimento.</string>
+    <string name="feature_onboarding_quiz_question">Você está ensinando um robô a fazer um sanduíche, passo a passo. O que você está criando?</string>
+    <string name="feature_onboarding_quiz_algorithm">Um Algoritmo</string>
+    <string name="feature_onboarding_quiz_virus">Um Vírus</string>
+    <string name="feature_onboarding_quiz_ram">Uma RAM</string>
+    <string name="feature_onboarding_quiz_pixel">Um Pixel</string>
+    <string name="feature_onboarding_quiz_correct">Isso! Passos em ordem para chegar a um resultado formam um algoritmo.</string>
+    <string name="feature_onboarding_quiz_wrong">Quase! Uma sequência de passos para resolver algo se chama algoritmo.</string>
+
+    <!-- 7. Meta diária -->
+    <string name="feature_onboarding_daily_goal_tag">Ritmo</string>
+    <string name="feature_onboarding_daily_goal_title">Qual é a sua meta diária?</string>
+    <string name="feature_onboarding_daily_goal_description">Você pode mudar isso a qualquer momento.</string>
+    <string name="feature_onboarding_daily_goal_casual">Aprendo quando tenho tempo</string>
+    <string name="feature_onboarding_daily_goal_regular">Um hábito leve todo dia</string>
+    <string name="feature_onboarding_daily_goal_serious">Comprometido com o progresso</string>
+    <string name="feature_onboarding_daily_goal_intense">Foco total no aprendizado</string>
+    <string name="feature_onboarding_minutes">%1$d min</string>
+
+    <!-- 8. Tudo pronto -->
+    <string name="feature_onboarding_ready_tag">Vale desbloqueado</string>
+    <string name="feature_onboarding_ready_title">Tudo pronto, %1$s!</string>
+    <string name="feature_onboarding_ready_description">Seu vale já está preparado para você construir um conceito por dia.</string>
+    <string name="feature_onboarding_ready_goal_label">Meta escolhida</string>
+    <string name="feature_onboarding_ready_goal_value">%1$s · %2$d min/dia</string>
+    <string name="feature_onboarding_ready_xp">%1$d XP</string>
+    <string name="feature_onboarding_ready_start">Ir para o vale</string>
 </resources>
