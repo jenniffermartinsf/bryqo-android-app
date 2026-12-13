@@ -25,9 +25,12 @@ import androidx.compose.ui.unit.dp
 import com.jenniffermartinsf.bryqo.core.designsystem.R
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 
+/** As reações do Brix: comemorar um acerto, pensar junto num erro, consolar quando algo dá errado. */
 enum class BrixMood(internal val drawable: Int) {
     NEUTRAL(R.drawable.brix_neutral),
     HAPPY(R.drawable.brix_happy),
+    THINKING(R.drawable.brix_thinking),
+    SAD(R.drawable.brix_sad),
 }
 
 /** O mascote Brix. Decorativo: o leitor de tela ignora a imagem. */
