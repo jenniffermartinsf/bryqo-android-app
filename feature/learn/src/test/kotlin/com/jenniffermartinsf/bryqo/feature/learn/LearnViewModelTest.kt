@@ -44,7 +44,28 @@ class LearnViewModelTest {
         viewModel().uiState.test {
             val state = awaitReady()
             assertEquals(LessonStatus.AVAILABLE, state.units[1].lessons.single().status)
-            assertEquals(40, state.xp)
+            assertEquals(listOf(UnitStatus.COMPLETED, UnitStatus.ACTIVE), state.units.map { it.status })
+        }
+    }
+
+    @Test
+    fun `units are numbered and locked until the previous one is done`() = runTest {
+        viewModel().uiState.test {
+            val units = awaitReady().units
+            assertEquals(listOf(1, 2), units.map { it.number })
+            assertEquals(listOf(UnitStatus.ACTIVE, UnitStatus.LOCKED), units.map { it.status })
+        }
+    }
+
+    @Test
+    fun `the current lesson is the first one available, with progress counted per unit`() = runTest {
+        progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1")))
+        viewModel().uiState.test {
+            val unit = awaitReady().units.first()
+            assertEquals("l2", unit.currentLessonId)
+            assertEquals(1, unit.completedLessons)
+            assertEquals(0.5f, unit.progress)
+            assertEquals(20, unit.lessons.first().xpReward)
         }
     }
 
