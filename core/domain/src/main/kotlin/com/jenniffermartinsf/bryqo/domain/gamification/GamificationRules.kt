@@ -97,7 +97,7 @@ object GamificationRules {
         }
 
         val streak = updateStreak(next, today)
-        next = streak.progress
+        next = streak.progress.let { it.copy(activityDates = it.activityDates + today) }
         next = next.copy(dailyXpEarned = next.dailyXpEarned + lesson.xpReward)
         next = evaluateAchievements(next)
         return LessonOutcome(next, streak.milestone)

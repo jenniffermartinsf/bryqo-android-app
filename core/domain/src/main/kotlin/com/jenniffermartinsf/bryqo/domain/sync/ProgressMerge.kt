@@ -23,6 +23,7 @@ object ProgressMerge {
             hearts = r.hearts.coerceIn(0, MAX_HEARTS),
             heartsUpdatedAt = r.heartsUpdatedAt,
             lastActivityDate = lastActivity,
+            activityDates = l.activityDates + r.activityDates,
             earnedAchievementIds = l.earnedAchievementIds + r.earnedAchievementIds,
             perfectLessonCount = maxOf(l.perfectLessonCount, r.perfectLessonCount),
             streakFreezeCount = maxOf(l.streakFreezeCount, r.streakFreezeCount),

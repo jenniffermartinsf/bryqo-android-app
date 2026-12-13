@@ -32,6 +32,8 @@ data class UserProgress(
     val dailyXpEarned: Int = 0,
     /** Base da regeneração de corações: avança a cada coração recuperado. */
     val heartsUpdatedAt: Instant = Instant.EPOCH,
+    /** Dias em que a pessoa concluiu ao menos uma lição: o histórico por trás da sequência. */
+    val activityDates: Set<LocalDate> = emptySet(),
 ) {
     companion object {
         const val MAX_HEARTS = 5
