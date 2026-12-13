@@ -43,6 +43,23 @@ class GamificationRulesTest {
     }
 
     @Test
+    fun `each lesson day is kept in the study history`() {
+        val earlier = today.minusDays(4)
+        val progress = UserProgress(activityDates = setOf(earlier), lastActivityDate = earlier, streakDays = 1)
+        val first = GamificationRules.completeLesson(progress, lesson, 0, today, now).progress
+        assertEquals(setOf(earlier, today), first.activityDates)
+
+        val second = GamificationRules.completeLesson(first, TestContent.lesson("l2"), 0, today, now).progress
+        assertEquals(setOf(earlier, today), second.activityDates)
+    }
+
+    @Test
+    fun `a day covered by a freeze is not a study day`() {
+        val progress = UserProgress(streakDays = 5, streakFreezeCount = 1, lastActivityDate = today.minusDays(3))
+        assertEquals(emptySet<LocalDate>(), GamificationRules.applyStreakDecay(progress, today).activityDates)
+    }
+
+    @Test
     fun `a missed day uses a freeze instead of resetting`() {
         val progress = UserProgress(streakDays = 5, streakFreezeCount = 1, lastActivityDate = today.minusDays(3))
         val decayed = GamificationRules.applyStreakDecay(progress, today)

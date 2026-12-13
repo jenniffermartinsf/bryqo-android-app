@@ -24,6 +24,13 @@ class ProgressMergeTest {
     }
 
     @Test
+    fun `study history from both sides is joined`() {
+        val local = UserState(progress = UserProgress(activityDates = setOf(today)))
+        val remote = UserState(progress = UserProgress(activityDates = setOf(today.minusDays(2))))
+        assertEquals(setOf(today.minusDays(2), today), ProgressMerge.merge(local, remote, today).progress.activityDates)
+    }
+
+    @Test
     fun `hearts from the cloud are clamped`() {
         val remote = UserState(progress = UserProgress(hearts = 99))
         assertEquals(5, ProgressMerge.merge(UserState(), remote, today).progress.hearts)
