@@ -2,12 +2,14 @@ package com.jenniffermartinsf.bryqo.core.data.di
 
 import com.jenniffermartinsf.bryqo.core.data.cloud.LocalOnlyAuthRepository
 import com.jenniffermartinsf.bryqo.core.data.cloud.LocalOnlyCloudBackup
+import com.jenniffermartinsf.bryqo.core.data.profile.FileProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.data.reminder.WorkManagerReminderScheduler
 import com.jenniffermartinsf.bryqo.core.data.repository.DataStorePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstContentRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomProgressRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomReviewRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
@@ -42,6 +44,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindsAuthRepository(impl: LocalOnlyAuthRepository): AuthRepository
+
+    @Binds
+    abstract fun bindsProfilePhotoRepository(impl: FileProfilePhotoRepository): ProfilePhotoRepository
 
     @Binds
     abstract fun bindsReminderScheduler(impl: WorkManagerReminderScheduler): ReminderScheduler
