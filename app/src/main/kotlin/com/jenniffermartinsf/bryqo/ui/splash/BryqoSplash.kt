@@ -60,6 +60,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jenniffermartinsf.bryqo.R
+import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -255,7 +256,7 @@ private fun SplashLogo() {
                     .border(1.5.dp, SplashColors.Ring, CircleShape),
             ) {
                 Image(
-                    painter = painterResource(R.drawable.bryqo_splash_logo),
+                    painter = painterResource(DesignR.drawable.bryqo_logo),
                     contentDescription = stringResource(R.string.splash_logo_description),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
