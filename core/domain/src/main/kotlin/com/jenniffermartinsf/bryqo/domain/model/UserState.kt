@@ -34,6 +34,8 @@ data class UserProgress(
     val heartsUpdatedAt: Instant = Instant.EPOCH,
     /** Dias em que a pessoa concluiu ao menos uma lição: o histórico por trás da sequência. */
     val activityDates: Set<LocalDate> = emptySet(),
+    /** XP ganho em cada dia (lições e revisões): a base do ranking semanal. */
+    val xpByDate: Map<LocalDate, Int> = emptyMap(),
 ) {
     companion object {
         const val MAX_HEARTS = 5

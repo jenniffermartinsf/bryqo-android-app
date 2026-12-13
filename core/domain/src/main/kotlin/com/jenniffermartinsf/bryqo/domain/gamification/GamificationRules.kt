@@ -4,9 +4,11 @@ import com.jenniffermartinsf.bryqo.domain.model.Lesson
 import com.jenniffermartinsf.bryqo.domain.model.Level
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress.Companion.MAX_HEARTS
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 
 /**
  * Regras de XP, corações, sequência, meta diária e conquistas, portadas do `BryqoAppState` do iOS.
@@ -98,7 +100,7 @@ object GamificationRules {
 
         val streak = updateStreak(next, today)
         next = streak.progress.let { it.copy(activityDates = it.activityDates + today) }
-        next = next.copy(dailyXpEarned = next.dailyXpEarned + lesson.xpReward)
+        next = next.copy(dailyXpEarned = next.dailyXpEarned + lesson.xpReward).addXpOn(today, lesson.xpReward)
         next = evaluateAchievements(next)
         return LessonOutcome(next, streak.milestone)
     }
@@ -107,8 +109,22 @@ object GamificationRules {
     fun completeReview(progress: UserProgress, mistakeCount: Int, today: LocalDate): UserProgress {
         val started = startNewDayIfNeeded(progress, today)
         if (mistakeCount != 0) return started
-        return started.copy(xp = started.xp + REVIEW_XP, dailyXpEarned = started.dailyXpEarned + REVIEW_XP)
+        return started
+            .copy(xp = started.xp + REVIEW_XP, dailyXpEarned = started.dailyXpEarned + REVIEW_XP)
+            .addXpOn(today, REVIEW_XP)
     }
+
+    /** Segunda-feira da semana de [today]: o início da semana da liga. */
+    fun weekStart(today: LocalDate): LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+    /** XP ganho de segunda-feira até [today]. */
+    fun xpThisWeek(progress: UserProgress, today: LocalDate): Int {
+        val start = weekStart(today)
+        return progress.xpByDate.filterKeys { !it.isBefore(start) && !it.isAfter(today) }.values.sum()
+    }
+
+    private fun UserProgress.addXpOn(day: LocalDate, amount: Int): UserProgress =
+        copy(xpByDate = xpByDate + (day to (xpByDate[day] ?: 0) + amount))
 
     fun evaluateAchievements(progress: UserProgress): UserProgress {
         val count = progress.completedLessonIds.size

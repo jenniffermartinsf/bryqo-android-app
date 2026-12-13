@@ -24,6 +24,10 @@ object ProgressMerge {
             heartsUpdatedAt = r.heartsUpdatedAt,
             lastActivityDate = lastActivity,
             activityDates = l.activityDates + r.activityDates,
+            // O XP de um dia só cresce: o maior dos dois lados é o mais completo.
+            xpByDate = (l.xpByDate.keys + r.xpByDate.keys).associateWith {
+                maxOf(l.xpByDate[it] ?: 0, r.xpByDate[it] ?: 0)
+            },
             earnedAchievementIds = l.earnedAchievementIds + r.earnedAchievementIds,
             perfectLessonCount = maxOf(l.perfectLessonCount, r.perfectLessonCount),
             streakFreezeCount = maxOf(l.streakFreezeCount, r.streakFreezeCount),
