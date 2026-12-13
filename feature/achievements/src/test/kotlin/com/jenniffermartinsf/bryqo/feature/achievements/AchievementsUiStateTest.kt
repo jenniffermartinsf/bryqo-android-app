@@ -11,14 +11,18 @@ class AchievementsUiStateTest {
     private val today = LocalDate.of(2026, 11, 2)
 
     @Test
-    fun `activity covers 35 days ending today, marking the current streak`() {
-        val state = achievementsUiState(UserProgress(streakDays = 3, lastActivityDate = today.minusDays(1)), today)
+    fun `activity covers 35 days ending today, marking the days studied`() {
+        val history = setOf(today.minusDays(40), today.minusDays(20), today.minusDays(1))
+        val state = achievementsUiState(UserProgress(streakDays = 1, activityDates = history), today)
         assertEquals(35, state.activity.size)
         assertEquals(today, state.activity.last().date)
         assertTrue(state.activity.last().isToday)
+        // O dia de 40 dias atrás fica fora da janela; o resto aparece mesmo com a sequência quebrada.
         assertEquals(
-            listOf(today.minusDays(3), today.minusDays(2), today.minusDays(1)),
-            state.activity.filter { it.active }.map { it.date },
+            listOf(today.minusDays(20), today.minusDays(1)),
+            state.activity.filter {
+                it.active
+            }.map { it.date },
         )
     }
 

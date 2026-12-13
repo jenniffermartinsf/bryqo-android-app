@@ -43,7 +43,7 @@ data class ActivityDay(val date: LocalDate, val active: Boolean, val isToday: Bo
 data class AchievementUi(val achievement: Achievement, val earned: Boolean, val current: Int, val target: Int)
 
 internal fun achievementsUiState(progress: UserProgress, today: LocalDate): AchievementsUiState {
-    val activeDays = streakDays(progress, today)
+    val activeDays = progress.activityDates
     val activity = (AchievementsUiState.ACTIVITY_DAYS - 1 downTo 0).map { back ->
         val date = today.minusDays(back.toLong())
         ActivityDay(date, date in activeDays, back == 0)
@@ -67,16 +67,6 @@ internal fun achievementsUiState(progress: UserProgress, today: LocalDate): Achi
         activity = activity,
         achievements = achievements,
     )
-}
-
-/**
- * Dias de estudo que dá para afirmar: o app guarda a sequência e o último dia ativo, não um
- * histórico. Então são os dias da sequência atual, terminando no último dia de estudo.
- */
-private fun streakDays(progress: UserProgress, today: LocalDate): Set<LocalDate> {
-    val last = progress.lastActivityDate ?: return emptySet()
-    if (progress.streakDays <= 0 || last.isAfter(today)) return emptySet()
-    return (0 until progress.streakDays).map { last.minusDays(it.toLong()) }.toSet()
 }
 
 /** Quanto falta para cada conquista, com as mesmas metas de `GamificationRules.evaluateAchievements`. */
