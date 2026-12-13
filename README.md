@@ -108,7 +108,7 @@ bryqo-android-app/
     ├── onboarding/       # 8 passos com o Brix: nome, nível, objetivo, quiz e meta
     ├── auth/             # Login e cadastro (e-mail e Google)
     ├── valley/           # Vale: a obra da unidade atual, a próxima lição e a meta do dia
-    ├── learn/            # Trilha (grafo de navegação que contém lição e revisão)
+    ├── learn/            # Trilha em zigue-zague por unidade (grafo que contém lição e revisão)
     ├── lesson/           # Lição e conclusão
     ├── review/           # Revisões vencidas
     ├── backpack/         # Materiais colecionados
@@ -165,7 +165,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**79 testes**, rodando na JVM, sem emulador.
+**81 testes**, rodando na JVM, sem emulador.
 
 | Suíte | Cobre |
 |---|---|
@@ -179,7 +179,7 @@ feature/learn/
 | `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária e catálogo vazio |
-| `LearnViewModelTest` | Estado das lições na trilha e desbloqueio da unidade seguinte |
+| `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso e desbloqueio da unidade seguinte |
 | `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
 | `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
