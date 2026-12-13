@@ -102,10 +102,11 @@ bryqo-android-app/
 ├── core/
 │   ├── domain/           # Kotlin/JVM: modelos, regras, SM-2, busca binária, repositórios, casos de uso
 │   ├── data/             # Room, DataStore, Retrofit, mapeamento e validação do catálogo, Hilt
-│   ├── designsystem/     # BryqoTheme (só escuro), botão 3D, cartão, pílula, barra, Brix
+│   ├── designsystem/     # BryqoTheme (só escuro), botões, campo de texto, cartão, pílula, barra, Brix
 │   └── testing/          # Fakes dos repositórios, relógio controlável, MainDispatcherRule
 └── feature/
     ├── onboarding/       # 8 passos com o Brix: nome, nível, objetivo, quiz e meta
+    ├── auth/             # Login e cadastro (e-mail e Google)
     ├── valley/           # Vale do progresso
     ├── learn/            # Trilha (grafo de navegação que contém lição e revisão)
     ├── lesson/           # Lição e conclusão
@@ -164,7 +165,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**63 testes**, rodando na JVM, sem emulador.
+**74 testes**, rodando na JVM, sem emulador.
 
 | Suíte | Cobre |
 |---|---|
@@ -178,6 +179,7 @@ feature/learn/
 | `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
 | `LearnViewModelTest` | Estado das lições na trilha e desbloqueio da unidade seguinte |
+| `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
 | `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
 
