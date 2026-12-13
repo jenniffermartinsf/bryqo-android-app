@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
+    <string name="feature_auth_back">Voltar</string>
+    <string name="feature_auth_logo_description">Brix, o castor do Bryqo, entre chaves de código</string>
+    <string name="feature_auth_or">ou</string>
+    <string name="feature_auth_email">E-mail</string>
+    <string name="feature_auth_password">Senha</string>
+    <string name="feature_auth_name">Nome</string>
+
+    <!-- Login -->
+    <string name="feature_auth_login_command" translatable="false">conta.entrar()</string>
+    <string name="feature_auth_login_title">Bem-vindo de volta</string>
+    <string name="feature_auth_login_description">Sincronize seu vale, XP e sequência na nuvem.</string>
+    <string name="feature_auth_login_google">Continuar com Google</string>
+    <string name="feature_auth_login_email_placeholder">voce@exemplo.com</string>
+    <string name="feature_auth_login_forgot">Esqueci a senha</string>
+    <string name="feature_auth_login_submit">Entrar no vale</string>
+    <string name="feature_auth_login_footer">Ainda não tem conta?</string>
+    <string name="feature_auth_login_footer_action">Cadastre-se</string>
+
+    <!-- Cadastro -->
+    <string name="feature_auth_signup_command" translatable="false">conta.criar()</string>
+    <string name="feature_auth_signup_title">Crie sua conta</string>
+    <string name="feature_auth_signup_description">Salve seu progresso entre dispositivos Android.</string>
+    <string name="feature_auth_signup_google">Cadastrar com Google</string>
+    <string name="feature_auth_signup_name_placeholder">Como podemos te chamar</string>
+    <string name="feature_auth_signup_password_placeholder">Mínimo 8 caracteres</string>
+    <string name="feature_auth_signup_submit">Criar conta e começar</string>
+    <string name="feature_auth_signup_footer">Já tem conta?</string>
+    <string name="feature_auth_signup_footer_action">Entrar</string>
+
+    <!-- Erros dos campos -->
+    <string name="feature_auth_error_name_required">Digite seu nome.</string>
+    <string name="feature_auth_error_email_required">Digite seu e-mail.</string>
+    <string name="feature_auth_error_email_invalid">Esse e-mail não parece certo.</string>
+    <string name="feature_auth_error_password_required">Digite sua senha.</string>
+    <string name="feature_auth_error_password_short">A senha precisa de pelo menos %1$d caracteres.</string>
+
+    <!-- Respostas da nuvem -->
+    <string name="feature_auth_message_unavailable">O login na nuvem chega em breve. Seu progresso continua salvo neste aparelho.</string>
+    <string name="feature_auth_message_invalid_credentials">E-mail ou senha não conferem.</string>
+    <string name="feature_auth_message_email_in_use">Já existe uma conta com esse e-mail. Que tal entrar?</string>
+    <string name="feature_auth_message_weak_password">Escolha uma senha mais forte.</string>
+    <string name="feature_auth_message_network">Sem conexão. Confira a internet e tente de novo.</string>
+    <string name="feature_auth_message_unknown">Algo deu errado. Tente de novo.</string>
+    <string name="feature_auth_message_reset_sent">Enviamos um link para redefinir a senha no seu e-mail.</string>
+</resources>
