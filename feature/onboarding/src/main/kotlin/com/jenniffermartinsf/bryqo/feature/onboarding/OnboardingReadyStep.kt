@@ -18,16 +18,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
-
-private val ReadyRingGap = Color(0xFF111512)
 
 @Composable
 internal fun ReadyStep(displayName: String, dailyGoal: DailyGoal) {
@@ -39,7 +38,16 @@ internal fun ReadyStep(displayName: String, dailyGoal: DailyGoal) {
                 .size(180.dp)
                 .border(1.5.dp, OnboardingColors.OuterRing, CircleShape),
         ) {
-            LogoBadge(size = 156.dp, ringColor = OnboardingColors.GoldRing, gapColor = ReadyRingGap)
+            // O Brix comemora com a pessoa: o vale está pronto.
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(156.dp)
+                    .background(colors.selectedSurface, CircleShape)
+                    .border(2.dp, OnboardingColors.GoldRing, CircleShape),
+            ) {
+                BrixAvatar(mood = BrixMood.HAPPY, size = 128.dp)
+            }
         }
         Spacer(Modifier.height(18.dp))
         StepTag(stringResource(R.string.feature_onboarding_ready_tag), color = OnboardingColors.Amber)
