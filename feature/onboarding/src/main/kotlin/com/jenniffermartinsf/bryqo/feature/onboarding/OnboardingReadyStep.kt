@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
@@ -39,15 +38,7 @@ internal fun ReadyStep(displayName: String, dailyGoal: DailyGoal) {
                 .border(1.5.dp, OnboardingColors.OuterRing, CircleShape),
         ) {
             // O Brix comemora com a pessoa: o vale está pronto.
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(156.dp)
-                    .background(colors.selectedSurface, CircleShape)
-                    .border(2.dp, OnboardingColors.GoldRing, CircleShape),
-            ) {
-                BrixAvatar(mood = BrixMood.HAPPY, size = 128.dp)
-            }
+            BrixBadge(mood = BrixMood.HAPPY, ringColor = OnboardingColors.GoldRing)
         }
         Spacer(Modifier.height(18.dp))
         StepTag(stringResource(R.string.feature_onboarding_ready_tag), color = OnboardingColors.Amber)

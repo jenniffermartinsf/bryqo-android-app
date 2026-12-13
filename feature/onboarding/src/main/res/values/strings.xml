@@ -15,7 +15,6 @@
     <string name="feature_onboarding_welcome_title">Aprenda a pensar como programador.</string>
     <string name="feature_onboarding_welcome_description">Vamos aprender os fundamentos da computação construindo, juntos, um vale inteiro.</string>
     <string name="feature_onboarding_welcome_start">Vamos construir</string>
-    <string name="feature_onboarding_logo_description">Brix, o castor do Bryqo, entre chaves de código</string>
 
     <!-- 2. Fundamentos -->
     <string name="feature_onboarding_fundamentals_title">Fundamentos antes de frameworks.</string>

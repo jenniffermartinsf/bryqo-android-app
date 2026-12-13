@@ -69,6 +69,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
 
@@ -79,7 +81,6 @@ private object HeroColors {
     val PillBackground = Color(0xFF111512)
     val ChipBackground = Color(0xFF131C19)
     val ChipBorder = Color(0xFF2D3532)
-    val RingGap = Color(0xFF1D221E)
 }
 
 @Composable
@@ -118,7 +119,7 @@ private fun WelcomeHero() {
         ) {
             GreetingPill()
             Spacer(Modifier.weight(1f))
-            LogoBadge(size = 150.dp, ringColor = OnboardingColors.Ring, gapColor = HeroColors.RingGap)
+            BrixBadge(mood = BrixMood.NEUTRAL, ringColor = OnboardingColors.Ring, size = 150.dp)
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TopicChip(stringResource(R.string.feature_onboarding_welcome_topic_logic))
@@ -163,26 +164,17 @@ private fun TopicChip(text: String) {
 
 private val HeroMono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp)
 
-/** O logo do Bryqo num círculo, com um anel em volta. Usado na boas-vindas e na tela final. */
+/** O Brix num círculo esverdeado, com um anel em volta. Usado na boas-vindas e na tela final. */
 @Composable
-internal fun LogoBadge(size: Dp, ringColor: Color, gapColor: Color, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.feature_onboarding_logo_description)
+internal fun BrixBadge(mood: BrixMood, ringColor: Color, modifier: Modifier = Modifier, size: Dp = 156.dp) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
-            .background(gapColor, CircleShape)
-            .border(2.dp, ringColor, CircleShape)
-            .semantics { contentDescription = description },
+            .background(BryqoTheme.colors.selectedSurface, CircleShape)
+            .border(2.dp, ringColor, CircleShape),
     ) {
-        Image(
-            painter = painterResource(DesignR.drawable.bryqo_logo),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(size - 14.dp)
-                .clip(CircleShape),
-        )
+        BrixAvatar(mood = mood, size = size * 0.82f)
     }
 }
 
