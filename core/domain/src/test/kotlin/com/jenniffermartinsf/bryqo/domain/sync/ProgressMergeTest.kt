@@ -31,6 +31,14 @@ class ProgressMergeTest {
     }
 
     @Test
+    fun `xp per day keeps the highest value of each side`() {
+        val yesterday = today.minusDays(1)
+        val local = UserState(progress = UserProgress(xpByDate = mapOf(today to 30, yesterday to 5)))
+        val remote = UserState(progress = UserProgress(xpByDate = mapOf(today to 20, yesterday to 15)))
+        assertEquals(mapOf(today to 30, yesterday to 15), ProgressMerge.merge(local, remote, today).progress.xpByDate)
+    }
+
+    @Test
     fun `hearts from the cloud are clamped`() {
         val remote = UserState(progress = UserProgress(hearts = 99))
         assertEquals(5, ProgressMerge.merge(UserState(), remote, today).progress.hearts)
