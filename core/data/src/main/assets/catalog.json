@@ -372,7 +372,7 @@
               "title" : "Divisão e conquista"
             },
             {
-              "body" : "Toque nas opcoes na ordem correta.",
+              "body" : "Toque nas opções na ordem correta.",
               "exercise" : {
                 "correctOptionIds" : [
                   "a",
@@ -631,7 +631,7 @@
               "title" : "Quadrático e Exponencial"
             },
             {
-              "body" : "Toque nas opcoes na ordem correta.",
+              "body" : "Toque nas opções na ordem correta.",
               "exercise" : {
                 "correctOptionIds" : [
                   "a",
@@ -1279,7 +1279,7 @@
               "title" : "Hierarquia de memória"
             },
             {
-              "body" : "Toque nas opcoes na ordem correta.",
+              "body" : "Toque nas opções na ordem correta.",
               "exercise" : {
                 "correctOptionIds" : [
                   "a",
@@ -1617,13 +1617,13 @@
               "body" : "O app precisa buscar seus dados. Ele faz um pedido para outro computador preparado para responder.",
               "id" : "client-server-story",
               "kind" : "story",
-              "title" : "Voce toca em Entrar"
+              "title" : "Você toca em Entrar"
             },
             {
-              "body" : "Cliente e quem inicia o pedido. Servidor e quem recebe, processa e devolve uma resposta.",
+              "body" : "Cliente é quem inicia o pedido. Servidor é quem recebe, processa e devolve uma resposta.",
               "id" : "client-server-concept",
               "kind" : "concept",
-              "title" : "Dois papeis"
+              "title" : "Dois papéis"
             },
             {
               "body" : "",
@@ -1631,7 +1631,7 @@
                 "correctOptionIds" : [
                   "a"
                 ],
-                "explanation" : "O navegador inicia a requisicao, entao atua como cliente.",
+                "explanation" : "O navegador inicia a requisição, então atua como cliente.",
                 "options" : [
                   {
                     "id" : "a",
@@ -1646,7 +1646,7 @@
                     "text" : "Banco de dados"
                   }
                 ],
-                "prompt" : "Quando o navegador pede uma pagina, qual papel ele exerce?"
+                "prompt" : "Quando o navegador pede uma página, qual papel ele exerce?"
               },
               "id" : "client-server-exercise",
               "kind" : "singleChoice",
@@ -1675,10 +1675,10 @@
               "title" : "A ponte precisa de destino"
             },
             {
-              "body" : "Um endereco IP identifica um dispositivo ou ponto de rede para que pacotes encontrem o caminho correto.",
+              "body" : "Um endereço IP identifica um dispositivo ou ponto de rede para que pacotes encontrem o caminho correto.",
               "id" : "ip-concept",
               "kind" : "concept",
-              "title" : "Um endereco na rede"
+              "title" : "Um endereço na rede"
             },
             {
               "body" : "",
@@ -1686,7 +1686,7 @@
                 "correctOptionIds" : [
                   "true"
                 ],
-                "explanation" : "Sim. O IP funciona como uma referencia de destino para os pacotes.",
+                "explanation" : "Sim. O IP funciona como uma referência de destino para os pacotes.",
                 "options" : [
                   {
                     "id" : "true",
@@ -1697,21 +1697,21 @@
                     "text" : "Falso"
                   }
                 ],
-                "prompt" : "Um endereco IP ajuda a rede a encaminhar dados ate um destino."
+                "prompt" : "Um endereço IP ajuda a rede a encaminhar dados até um destino."
               },
               "id" : "ip-exercise",
               "kind" : "trueFalse",
               "title" : "Verdadeiro ou falso"
             },
             {
-              "body" : "Sem endereco, a rede nao sabe para onde levar os pacotes.",
+              "body" : "Sem endereço, a rede não sabe para onde levar os pacotes.",
               "id" : "ip-summary",
               "kind" : "summary",
               "title" : "Destino definido"
             }
           ],
           "subtitle" : "Como encontrar um dispositivo na rede.",
-          "title" : "Endereco IP",
+          "title" : "Endereço IP",
           "xpReward" : 20
         },
         {
@@ -1720,19 +1720,19 @@
           "materialReward" : "Galhos",
           "steps" : [
             {
-              "body" : "E mais facil digitar um dominio do que memorizar um endereco numerico.",
+              "body" : "É mais fácil digitar um domínio do que memorizar um endereço numérico.",
               "id" : "dns-story",
               "kind" : "story",
-              "title" : "Voce lembra nomes, a rede usa numeros"
+              "title" : "Você lembra nomes, a rede usa números"
             },
             {
-              "body" : "DNS traduz nomes de dominio, como exemplo.com, para enderecos que a rede consegue usar.",
+              "body" : "DNS traduz nomes de domínio, como exemplo.com, para endereços que a rede consegue usar.",
               "id" : "dns-concept",
               "kind" : "concept",
               "title" : "A agenda da internet"
             },
             {
-              "body" : "Toque nas opcoes na ordem correta.",
+              "body" : "Toque nas opções na ordem correta.",
               "exercise" : {
                 "correctOptionIds" : [
                   "type",
@@ -1740,11 +1740,11 @@
                   "ip",
                   "connect"
                 ],
-                "explanation" : "Primeiro vem o nome, depois a consulta, o endereco e a conexao.",
+                "explanation" : "Primeiro vem o nome, depois a consulta, o endereço e a conexão.",
                 "options" : [
                   {
                     "id" : "type",
-                    "text" : "Voce digita o dominio"
+                    "text" : "Você digita o domínio"
                   },
                   {
                     "id" : "ask",
@@ -1752,27 +1752,27 @@
                   },
                   {
                     "id" : "ip",
-                    "text" : "O DNS retorna um endereco IP"
+                    "text" : "O DNS retorna um endereço IP"
                   },
                   {
                     "id" : "connect",
                     "text" : "O cliente usa o IP para se conectar"
                   }
                 ],
-                "prompt" : "Ordene o que acontece quando voce acessa um dominio."
+                "prompt" : "Ordene o que acontece quando você acessa um domínio."
               },
               "id" : "dns-exercise",
               "kind" : "ordering",
-              "title" : "Monte a sequencia"
+              "title" : "Monte a sequência"
             },
             {
-              "body" : "DNS conecta nomes amigaveis aos enderecos usados pela rede.",
+              "body" : "DNS conecta nomes amigáveis aos endereços usados pela rede.",
               "id" : "dns-summary",
               "kind" : "summary",
               "title" : "Nome encontrado"
             }
           ],
-          "subtitle" : "Como nomes viram enderecos.",
+          "subtitle" : "Como nomes viram endereços.",
           "title" : "DNS",
           "xpReward" : 25
         },
@@ -1782,13 +1782,13 @@
           "materialReward" : "Blocos",
           "steps" : [
             {
-              "body" : "O cliente envia uma requisicao. O servidor avalia o pedido e devolve uma resposta.",
+              "body" : "O cliente envia uma requisição. O servidor avalia o pedido e devolve uma resposta.",
               "id" : "request-response-story",
               "kind" : "story",
               "title" : "Um pedido atravessa o rio"
             },
             {
-              "body" : "A requisicao descreve o que o cliente quer. A resposta carrega o resultado, como uma pagina, dados ou erro.",
+              "body" : "A requisição descreve o que o cliente quer. A resposta carrega o resultado, como uma página, dados ou erro.",
               "id" : "request-response-concept",
               "kind" : "concept",
               "title" : "Causa e efeito"
@@ -1799,7 +1799,7 @@
                 "correctOptionIds" : [
                   "b"
                 ],
-                "explanation" : "A resposta e o retorno do servidor para uma requisicao.",
+                "explanation" : "A resposta é o retorno do servidor para uma requisição.",
                 "options" : [
                   {
                     "id" : "a",
@@ -1811,14 +1811,14 @@
                   },
                   {
                     "id" : "c",
-                    "text" : "O nome publico de um site"
+                    "text" : "O nome público de um site"
                   }
                 ],
                 "prompt" : "Qual frase descreve melhor uma resposta?"
               },
               "id" : "request-response-exercise",
               "kind" : "singleChoice",
-              "title" : "Escolha a melhor explicacao"
+              "title" : "Escolha a melhor explicação"
             },
             {
               "body" : "A web funciona por muitos ciclos de pedido e retorno.",
@@ -1827,8 +1827,8 @@
               "title" : "Fluxo completo"
             }
           ],
-          "subtitle" : "O ciclo basico da web.",
-          "title" : "Requisicao e Resposta",
+          "subtitle" : "O ciclo básico da web.",
+          "title" : "Requisição e Resposta",
           "xpReward" : 25
         },
         {
@@ -1843,7 +1843,7 @@
               "title" : "A conversa precisa de regras"
             },
             {
-              "body" : "HTTP define como mensagens da web sao estruturadas. HTTPS usa protecao criptografada nessa comunicacao.",
+              "body" : "HTTP define como mensagens da web são estruturadas. HTTPS usa proteção criptografada nessa comunicação.",
               "id" : "http-concept",
               "kind" : "concept",
               "title" : "Protocolo da web"
@@ -1854,7 +1854,7 @@
                 "correctOptionIds" : [
                   "true"
                 ],
-                "explanation" : "HTTPS adiciona uma camada de protecao para reduzir exposicao e adulteracao dos dados em transito.",
+                "explanation" : "HTTPS adiciona uma camada de proteção para reduzir exposição e adulteração dos dados em trânsito.",
                 "options" : [
                   {
                     "id" : "true",
@@ -1865,17 +1865,17 @@
                     "text" : "Falso"
                   }
                 ],
-                "prompt" : "HTTPS e uma versao protegida da comunicacao HTTP."
+                "prompt" : "HTTPS é uma versão protegida da comunicação HTTP."
               },
               "id" : "http-exercise",
               "kind" : "trueFalse",
-              "title" : "Seguranca"
+              "title" : "Segurança"
             },
             {
               "body" : "HTTP organiza a conversa. HTTPS protege essa conversa durante o caminho.",
               "id" : "http-summary",
               "kind" : "summary",
-              "title" : "Barragem reforcada"
+              "title" : "Barragem reforçada"
             }
           ],
           "subtitle" : "As regras da conversa na web.",
@@ -1907,7 +1907,7 @@
               "title" : "TCP/IP em 4 camadas"
             },
             {
-              "body" : "Toque nas opcoes na ordem correta.",
+              "body" : "Toque nas opções na ordem correta.",
               "exercise" : {
                 "correctOptionIds" : [
                   "a",
@@ -2372,7 +2372,7 @@
               "title" : "Commits, branches e merges"
             },
             {
-              "body" : "Toque nas opcoes na ordem correta.",
+              "body" : "Toque nas opções na ordem correta.",
               "exercise" : {
                 "correctOptionIds" : [
                   "a",
@@ -2472,5 +2472,5 @@
       "title" : "Engenharia de Software"
     }
   ],
-  "version" : 1
+  "version" : 2
 }
