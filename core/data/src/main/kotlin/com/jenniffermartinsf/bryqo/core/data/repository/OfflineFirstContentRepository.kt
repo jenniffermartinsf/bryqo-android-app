@@ -69,7 +69,9 @@ class OfflineFirstContentRepository @Inject constructor(
             if (current.value != null) return
             withContext(ioDispatcher) {
                 val cached = local.cachedCatalog()?.let(::decode)?.takeIf { it.units.isNotEmpty() }
-                current.value = cached ?: requireNotNull(decode(local.bundledCatalog())) { "Catálogo do APK inválido" }
+                val bundled = requireNotNull(decode(local.bundledCatalog())) { "Catálogo do APK inválido" }
+                // Um APK novo pode trazer conteúdo mais recente que o último download.
+                current.value = cached?.takeIf { it.version >= bundled.version } ?: bundled
             }
         }
     }
