@@ -53,6 +53,7 @@ Esta é a versão Android, escrita do zero em Kotlin e Jetpack Compose, com as m
 |---|---|
 | **Catálogo de lições** ([`catalog.json`](core/data/src/main/assets/catalog.json)) | Mesmo formato do iOS, mas a fonte agora é este repositório: o app baixa o arquivo pelo GitHub e leva uma cópia no APK para abrir sem internet. Um push na `main` atualiza o conteúdo de quem já tem o app. |
 | **Regras de negócio** | SM-2, busca binária, níveis, corações, sequência, meta diária e conquistas, portados para o módulo [`core:domain`](core/domain) com os mesmos casos de teste. |
+| **Conta** | O mesmo projeto Firebase (`bryqo-app`): e-mail e senha ou conta Google pelo Credential Manager ([`FirebaseAuthRepository`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirebaseAuthRepository.kt)). Quem pulou o login no começo entra depois pelo Perfil. |
 | **Backup na nuvem** (Fase 5) | O mesmo projeto Firebase e o mesmo documento `users/{uid}`: com a mesma conta, o progresso é o mesmo no iPhone e no Android. Até lá, o app usa um backup local ([`LocalOnlyCloudBackup`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/LocalOnlyCloudBackup.kt)). |
 
 ---
@@ -142,6 +143,7 @@ feature/learn/
 | **Navegação tipada com grafo por aba** | A pilha da aba Aprender (trilha → lição) sobrevive à troca de aba com `saveState`/`restoreState`; as rotas são classes `@Serializable` | Lição e revisão são registradas pelo `app` dentro do grafo da trilha |
 | **`NavigationSuiteScaffold`** | Barra inferior no celular e lateral no tablet, como a `TabView` com `.sidebarAdaptable` do iOS; a barra some com animação durante a lição | O visual da barra segue o Material 3 |
 | **Catálogo offline-first com ETag** | Abre com o cache ou o catálogo do APK; `304` não baixa nada; um catálogo mais antigo, vazio ou inválido nunca substitui o atual | Cache em arquivo, com troca atômica |
+| **Login com Google sem Activity no ViewModel** | O Credential Manager precisa de uma tela para mostrar a escolha da conta; o repositório pega a tela aberta por um [`ForegroundActivity`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/ForegroundActivity.kt) com referência fraca, e telas e ViewModels continuam sem `Context` | A `Application` precisa criá-lo antes da primeira tela |
 | **Falhas de rede tipadas** | [`NetworkFailure`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/content/NetworkFailure.kt) decide o que tenta de novo (5xx, 408, 429 com `Retry-After`, timeout) e o que vale reportar, com espera crescente | Mais tipos do que um "erro genérico" |
 | **Nome limitado por code points, sem cortar emoji** | As regras do Firestore contam code points. O `BreakIterator` do JDK 17 separa emojis com ZWJ (👩‍💻), o que o teste pegou; a segmentação ficou no domínio, igual em qualquer JVM | Uma função de segmentação para manter |
 
@@ -166,7 +168,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**125 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**130 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -189,6 +191,7 @@ feature/learn/
 | `LessonFlowTest` · `LessonViewModelTest` | Verificar só com resposta, erro custa um coração na hora, ordem exata na ordenação, rastreio que revela o valor certo e cobra os erros no fim, busca binária que estreita a janela, retorno legível com o último coração, lição e revisão salvas no fim |
 | `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso e desbloqueio da unidade seguinte |
 | `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
+| `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, janela do Google fechada |
 | `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
 
@@ -200,13 +203,15 @@ feature/learn/
 
 ## 🚦 CI
 
-O [workflow](.github/workflows/ci.yml) roda a cada push na `main` e em todo pull request: `ktlintCheck`, `lintDebug`, os testes unitários e o `assembleDebug`. Os relatórios ficam como artefato de cada execução.
+O [workflow](.github/workflows/ci.yml) roda a cada push na `main` e em todo pull request: `ktlintCheck`, `lintDebug`, os testes unitários e o `assembleDebug`. Os relatórios ficam como artefato de cada execução. O `google-services.json` real não vai para o repositório: o CI compila com o de exemplo em [`ci/`](ci/google-services.json).
 
 ---
 
 ## 🚀 Como rodar
 
 **Pré-requisitos:** Android Studio recente, JDK 17 e o Android SDK com a plataforma 37.2 (o Gradle baixa o que faltar).
+
+O app precisa de um `app/google-services.json`. Para só compilar, copie o de exemplo (`cp ci/google-services.json app/`); para entrar de verdade, baixe o do seu projeto Firebase e cadastre a SHA-1 da sua chave de debug.
 
 ```bash
 git clone https://github.com/jenniffermartinsf/bryqo-android-app.git
@@ -228,7 +233,7 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 
 - [x] **Fundação:** build multimódulo, CI, domínio portado com testes, Room, DataStore, catálogo remoto, design system e navegação
 - [ ] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 8 passos
-- [ ] **Nuvem e conta:** Firebase Auth, sincronização com o Firestore, login com Google e Apple, excluir conta
+- [ ] **Nuvem e conta:** ~~Firebase Auth e login com Google~~ (feito), sincronização com o Firestore, login com Apple, excluir conta
 - [ ] **Fora do app:** ~~lembrete diário com WorkManager~~ (feito) e widget com Glance
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
 
