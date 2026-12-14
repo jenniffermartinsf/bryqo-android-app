@@ -51,7 +51,7 @@ Esta é a versão Android, escrita do zero em Kotlin e Jetpack Compose, com as m
 
 | Ativo | Como o Android usa |
 |---|---|
-| **Catálogo de lições** ([`catalog.json`](https://github.com/jenniffermartinsf/bryqo-app/blob/main/content/catalog.json)) | Mesmo endpoint e mesmo formato. Uma cópia vai dentro do APK ([`core/data/src/main/assets`](core/data/src/main/assets/catalog.json)) para o app abrir sem internet. |
+| **Catálogo de lições** ([`catalog.json`](core/data/src/main/assets/catalog.json)) | Mesmo formato do iOS, mas a fonte agora é este repositório: o app baixa o arquivo pelo GitHub e leva uma cópia no APK para abrir sem internet. Um push na `main` atualiza o conteúdo de quem já tem o app. |
 | **Regras de negócio** | SM-2, busca binária, níveis, corações, sequência, meta diária e conquistas, portados para o módulo [`core:domain`](core/domain) com os mesmos casos de teste. |
 | **Backup na nuvem** (Fase 5) | O mesmo projeto Firebase e o mesmo documento `users/{uid}`: com a mesma conta, o progresso é o mesmo no iPhone e no Android. Até lá, o app usa um backup local ([`LocalOnlyCloudBackup`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/LocalOnlyCloudBackup.kt)). |
 
