@@ -1,0 +1,80 @@
+package com.jenniffermartinsf.bryqo.core.data.cloud
+
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.userProfileChangeRequest
+import com.jenniffermartinsf.bryqo.domain.auth.Account
+import com.jenniffermartinsf.bryqo.domain.auth.AuthError
+import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
+import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.tasks.await
+
+/** Conta no Firebase Auth, o mesmo projeto do app iOS: e-mail e senha ou conta Google. */
+class FirebaseAuthRepository @Inject constructor(
+    private val auth: FirebaseAuth,
+    private val foregroundActivity: ForegroundActivity,
+    @param:GoogleWebClientId private val googleWebClientId: String,
+) : AuthRepository {
+
+    override val account: Flow<Account?> = callbackFlow {
+        val listener = FirebaseAuth.AuthStateListener { trySend(it.currentUser?.toAccount()) }
+        auth.addAuthStateListener(listener)
+        awaitClose { auth.removeAuthStateListener(listener) }
+    }.distinctUntilChanged()
+
+    override suspend fun signInWithEmail(email: String, password: String): AuthResult = attempt {
+        auth.signInWithEmailAndPassword(email, password).await()
+    }
+
+    override suspend fun signUpWithEmail(name: String, email: String, password: String): AuthResult = attempt {
+        val user = checkNotNull(auth.createUserWithEmailAndPassword(email, password).await().user)
+        // A conta já existe neste ponto: se o nome ou o e-mail de confirmação falharem, o
+        // cadastro continua valendo e não deve aparecer como erro.
+        runCatching { user.updateProfile(userProfileChangeRequest { displayName = name }).await() }
+        runCatching { user.sendEmailVerification().await() }
+    }
+
+    override suspend fun signInWithGoogle(): AuthResult {
+        val activity = foregroundActivity.activity ?: return AuthResult.Failure(AuthError.UNAVAILABLE)
+        return attempt {
+            val request = GetCredentialRequest.Builder()
+                .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId = googleWebClientId).build())
+                .build()
+            val credential = CredentialManager.create(activity).getCredential(activity, request).credential
+            check(
+                credential is CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL,
+            )
+            val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
+            auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
+        }
+    }
+
+    override suspend fun sendPasswordReset(email: String): AuthResult = attempt {
+        auth.sendPasswordResetEmail(email).await()
+    }
+
+    private suspend fun attempt(call: suspend () -> Unit): AuthResult = try {
+        call()
+        AuthResult.Success
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        AuthResult.Failure(e.toAuthError())
+    }
+}
+
+/** Sem e-mail (uma conta anônima, por exemplo) o progresso conta como só deste aparelho. */
+private fun FirebaseUser.toAccount(): Account? = email?.let { Account(email = it, isEmailVerified = isEmailVerified) }

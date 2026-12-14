@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.core.data.di
 
-import com.jenniffermartinsf.bryqo.core.data.cloud.LocalOnlyAuthRepository
+import com.google.firebase.auth.FirebaseAuth
+import com.jenniffermartinsf.bryqo.core.data.cloud.FirebaseAuthRepository
 import com.jenniffermartinsf.bryqo.core.data.cloud.LocalOnlyCloudBackup
 import com.jenniffermartinsf.bryqo.core.data.profile.FileProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.data.reminder.WorkManagerReminderScheduler
@@ -43,7 +44,7 @@ abstract class DataModule {
     abstract fun bindsCloudBackup(impl: LocalOnlyCloudBackup): CloudBackup
 
     @Binds
-    abstract fun bindsAuthRepository(impl: LocalOnlyAuthRepository): AuthRepository
+    abstract fun bindsAuthRepository(impl: FirebaseAuthRepository): AuthRepository
 
     @Binds
     abstract fun bindsProfilePhotoRepository(impl: FileProfilePhotoRepository): ProfilePhotoRepository
@@ -55,5 +56,8 @@ abstract class DataModule {
         /** O relógio do sistema, no fuso do aparelho. Os testes passam um relógio próprio. */
         @Provides
         fun providesClock(): Clock = Clock.systemDefaultZone()
+
+        @Provides
+        fun providesFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
     }
 }
