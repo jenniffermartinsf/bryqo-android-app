@@ -37,7 +37,7 @@
     <string name="feature_auth_error_password_short">A senha precisa de pelo menos %1$d caracteres.</string>
 
     <!-- Respostas da nuvem -->
-    <string name="feature_auth_message_unavailable">O login na nuvem chega em breve. Seu progresso continua salvo neste aparelho.</string>
+    <string name="feature_auth_message_unavailable">Esse jeito de entrar ainda não está disponível. Seu progresso continua salvo neste aparelho.</string>
     <string name="feature_auth_message_invalid_credentials">E-mail ou senha não conferem.</string>
     <string name="feature_auth_message_email_in_use">Já existe uma conta com esse e-mail. Que tal entrar?</string>
     <string name="feature_auth_message_weak_password">Escolha uma senha mais forte.</string>
