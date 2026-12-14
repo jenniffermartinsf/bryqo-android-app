@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.bryqo.android.application)
     alias(libs.plugins.bryqo.hilt)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.services)
 }
 
 android {

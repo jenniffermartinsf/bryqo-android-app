@@ -9,4 +9,4 @@ build/
 .cxx
 .kotlin/
 # Firebase: o arquivo real fica só na máquina (o CI usa um exemplo em ci/)
-google-services.json
+/app/google-services.json

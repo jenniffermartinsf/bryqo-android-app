@@ -25,6 +25,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # O arquivo real do Firebase não vai para o repositório: o build usa um de exemplo.
+      - name: google-services.json de exemplo
+        run: cp ci/google-services.json app/google-services.json
+
       - name: ktlint, Android Lint, testes unitários e APK de debug
         run: ./gradlew ktlintCheck lintDebug testDebugUnitTest :core:domain:test :core:testing:test assembleDebug --continue
 
