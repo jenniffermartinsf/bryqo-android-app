@@ -2,12 +2,62 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_lesson_not_found">Lição não encontrada</string>
     <string name="feature_lesson_not_found_description">Ela pode ter saído do catálogo. Volte para a trilha e escolha outra.</string>
-    <plurals name="feature_lesson_description">
-        <item quantity="one">%1$d passo · %2$d min · %3$d XP. Os passos da lição entram na Fase 4.</item>
-        <item quantity="many">%1$d passos · %2$d min · %3$d XP. Os passos da lição entram na Fase 4.</item>
-        <item quantity="other">%1$d passos · %2$d min · %3$d XP. Os passos da lição entram na Fase 4.</item>
-    </plurals>
-    <string name="feature_lesson_complete">Concluir lição</string>
     <string name="feature_lesson_close">Voltar para a trilha</string>
     <string name="feature_lesson_completed">Lição concluída! +%1$d XP</string>
+    <string name="feature_lesson_completed_score">%1$d de %2$d exercícios certos</string>
+
+    <!-- Barra de cima -->
+    <string name="feature_lesson_exit">Sair da lição</string>
+    <string name="feature_lesson_progress_a11y">Passo %1$d de %2$d</string>
+    <string name="feature_lesson_hearts_a11y">Vidas: %1$d de %2$d</string>
+    <string name="feature_lesson_exit_title">Sair da lição?</string>
+    <string name="feature_lesson_exit_message">O que você fez nesta lição não fica salvo. Os corações perdidos não voltam.</string>
+    <string name="feature_lesson_exit_confirm">Sair</string>
+    <string name="feature_lesson_exit_stay">Continuar a lição</string>
+
+    <!-- Tipos de passo -->
+    <string name="feature_lesson_kind_story">CONTEXTO</string>
+    <string name="feature_lesson_kind_concept">CONCEITO</string>
+    <string name="feature_lesson_kind_summary">RESUMO</string>
+    <string name="feature_lesson_kind_choice">ESCOLHA</string>
+    <string name="feature_lesson_kind_true_false">VERDADEIRO OU FALSO</string>
+    <string name="feature_lesson_kind_ordering">ORDENAR</string>
+    <string name="feature_lesson_kind_code">COMPLETAR</string>
+    <string name="feature_lesson_kind_trace">PENSE COMO A MÁQUINA</string>
+    <string name="feature_lesson_kind_search">VISUALIZAR</string>
+
+    <!-- Botões e retorno -->
+    <string name="feature_lesson_verify">VERIFICAR</string>
+    <string name="feature_lesson_continue">CONTINUAR</string>
+    <string name="feature_lesson_finish">CONCLUIR LIÇÃO</string>
+    <string name="feature_lesson_correct">Correto!</string>
+    <string name="feature_lesson_wrong">Ops! Quase lá.</string>
+    <string name="feature_lesson_option_correct">resposta certa</string>
+    <string name="feature_lesson_option_wrong">resposta errada</string>
+    <string name="feature_lesson_correct_order">A ordem certa:\n%1$s</string>
+
+    <!-- Pense como a máquina -->
+    <string name="feature_lesson_trace_counter">LINHA %1$d DE %2$d</string>
+    <string name="feature_lesson_trace_state">ESTADO DA MÁQUINA</string>
+
+    <!-- Busca binária -->
+    <string name="feature_lesson_search_target">Alvo: %1$d</string>
+    <string name="feature_lesson_search_list_a11y">Números ainda na busca: %1$s</string>
+    <string name="feature_lesson_search_question">O alvo %1$d é menor, igual ou maior que %2$d, o valor do meio?</string>
+    <string name="feature_lesson_search_wrong">Ainda não. Compare %1$d com %2$d de novo.</string>
+    <string name="feature_lesson_search_missing">O alvo não está na lista.</string>
+    <plurals name="feature_lesson_search_found">
+        <item quantity="one">Achou em %1$d passo! Uma busca linear poderia levar até %2$d.</item>
+        <item quantity="many">Achou em %1$d passos! Uma busca linear poderia levar até %2$d.</item>
+        <item quantity="other">Achou em %1$d passos! Uma busca linear poderia levar até %2$d.</item>
+    </plurals>
+    <string name="feature_lesson_search_lower">Menor</string>
+    <string name="feature_lesson_search_equal">Igual</string>
+    <string name="feature_lesson_search_higher">Maior</string>
+
+    <!-- Sem corações -->
+    <string name="feature_lesson_no_hearts_title">Sem corações!</string>
+    <string name="feature_lesson_no_hearts_message">Você ficou sem corações nesta lição. Eles voltam com o tempo: um a cada 30 minutos.</string>
+    <string name="feature_lesson_next_heart">PRÓXIMO CORAÇÃO EM</string>
+    <string name="feature_lesson_leave">SAIR DA LIÇÃO</string>
 </resources>

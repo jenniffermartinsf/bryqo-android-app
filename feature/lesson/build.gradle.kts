@@ -5,3 +5,8 @@ plugins {
 android {
     namespace = "com.jenniffermartinsf.bryqo.feature.lesson"
 }
+
+dependencies {
+    // BackHandler: confirma antes de sair no meio da lição
+    implementation(libs.androidx.activity.compose)
+}
