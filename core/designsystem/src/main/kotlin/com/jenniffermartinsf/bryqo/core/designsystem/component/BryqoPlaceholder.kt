@@ -24,6 +24,7 @@ fun BryqoPlaceholder(
     title: String,
     description: String,
     modifier: Modifier = Modifier,
+    mood: BrixMood = BrixMood.NEUTRAL,
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
@@ -33,7 +34,7 @@ fun BryqoPlaceholder(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(BryqoTheme.spacing.lg),
     ) {
-        BrixAvatar()
+        BrixAvatar(mood = mood)
         Text(
             title,
             style = MaterialTheme.typography.headlineSmall,
