@@ -1,0 +1,115 @@
+package com.jenniffermartinsf.bryqo.domain.usecase
+
+import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
+import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
+import com.jenniffermartinsf.bryqo.core.testing.MutableClock
+import com.jenniffermartinsf.bryqo.domain.auth.Account
+import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
+import com.jenniffermartinsf.bryqo.domain.model.UserProgress
+import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
+import java.time.Instant
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SyncProgressUseCaseTest {
+    private val profile =
+        OnboardingProfile("Jenni", "learning", "interviews", 10, Instant.parse("2026-11-20T12:00:00Z"))
+    private val auth = FakeAuthRepository()
+    private val progress = FakeProgressRepository(
+        UserState(profile = profile, progress = UserProgress(xp = 100, completedLessonIds = setOf("l1"))),
+    )
+    private val reviews = FakeReviewRepository()
+    private val preferences = FakePreferencesRepository()
+    private val cloud = FakeCloudBackup()
+    private val sync = SyncProgressUseCase(
+        authRepository = auth,
+        progressRepository = progress,
+        reviewRepository = reviews,
+        preferencesRepository = preferences,
+        cloudBackup = cloud,
+        clock = MutableClock.at("2026-12-15T10:00:00"),
+    )
+
+    private fun signIn(uid: String) {
+        auth.accountState.value = Account(uid, "$uid@bryqo.app", isEmailVerified = true)
+    }
+
+    private fun remote(xp: Int, lessons: Set<String>, name: String? = "Nuvem") = CloudLoadResult.Found(
+        UserState(
+            profile = name?.let { profile.copy(displayName = it) },
+            progress = UserProgress(xp = xp, completedLessonIds = lessons),
+        ),
+    )
+
+    @Test
+    fun `without an account nothing is read or written`() = runTest {
+        assertEquals(SyncResult.SIGNED_OUT, sync())
+        assertTrue(cloud.reconciled.isEmpty())
+    }
+
+    @Test
+    fun `an unreachable cloud changes nothing and writes nothing`() = runTest {
+        signIn("a")
+        cloud.loadResult = CloudLoadResult.Unavailable
+        assertEquals(SyncResult.UNAVAILABLE, sync())
+        assertEquals(100, progress.state.value.progress.xp)
+        assertTrue(cloud.reconciled.isEmpty())
+        assertEquals(null, preferences.syncedAccount.value)
+    }
+
+    @Test
+    fun `the same account adds both sides and becomes the owner`() = runTest {
+        signIn("a")
+        cloud.loadResult = remote(xp = 250, lessons = setOf("l2"))
+        assertEquals(SyncResult.SYNCED, sync())
+        val merged = progress.state.value
+        assertEquals(250, merged.progress.xp)
+        assertEquals(setOf("l1", "l2"), merged.progress.completedLessonIds)
+        // O nome do aparelho vale mais que o da nuvem.
+        assertEquals("Jenni", merged.profile?.displayName)
+        assertEquals(listOf(merged), cloud.reconciled)
+        assertEquals("a", preferences.syncedAccount.value)
+    }
+
+    @Test
+    fun `a first backup uploads what the device has`() = runTest {
+        signIn("a")
+        cloud.loadResult = CloudLoadResult.NotFound
+        sync()
+        assertEquals(100, cloud.reconciled.single().progress.xp)
+    }
+
+    @Test
+    fun `another account never receives the progress of who signed out`() = runTest {
+        preferences.syncedAccount.value = "a"
+        reviews.upsert(ReviewState(lessonId = "l1", lastReviewedAt = Instant.EPOCH, nextReviewAt = Instant.EPOCH))
+        signIn("b")
+        cloud.loadResult = remote(xp = 30, lessons = setOf("l9"), name = "Bia")
+        sync()
+        val state = progress.state.value
+        assertEquals(30, state.progress.xp)
+        assertEquals(setOf("l9"), state.progress.completedLessonIds)
+        assertEquals("Bia", state.profile?.displayName)
+        assertTrue(reviews.state.value.isEmpty())
+        assertEquals("b", preferences.syncedAccount.value)
+    }
+
+    @Test
+    fun `another account without a backup starts from zero and keeps the device profile`() = runTest {
+        preferences.syncedAccount.value = "a"
+        signIn("b")
+        cloud.loadResult = CloudLoadResult.NotFound
+        sync()
+        val state = progress.state.value
+        assertEquals(0, state.progress.xp)
+        assertTrue(state.progress.completedLessonIds.isEmpty())
+        assertEquals("Jenni", state.profile?.displayName)
+    }
+}

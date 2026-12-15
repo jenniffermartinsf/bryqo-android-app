@@ -1,0 +1,47 @@
+package com.jenniffermartinsf.bryqo.core.data.cloud
+
+import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
+import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.usecase.SyncProgressUseCase
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/**
+ * Mantém a nuvem em dia enquanto o app roda: sincroniza quando uma conta entra e espelha cada
+ * mudança do progresso (lição, revisão, nome, corações). O espelho só grava depois da
+ * sincronização, quem garante é o [CloudBackup].
+ */
+@Singleton
+class CloudSync @Inject constructor(
+    private val authRepository: AuthRepository,
+    private val progressRepository: ProgressRepository,
+    private val cloudBackup: CloudBackup,
+    private val syncProgress: SyncProgressUseCase,
+) {
+    @OptIn(FlowPreview::class)
+    fun start(scope: CoroutineScope) {
+        scope.launch {
+            authRepository.account.map { it?.uid }.distinctUntilChanged().filterNotNull().collect { syncProgress() }
+        }
+        scope.launch {
+            progressRepository.userState
+                .drop(1)
+                // Uma lição muda o progresso várias vezes seguidas: uma gravação basta.
+                .debounce(MIRROR_DELAY_MILLIS)
+                .collect { cloudBackup.save(it) }
+        }
+    }
+
+    private companion object {
+        const val MIRROR_DELAY_MILLIS = 1_500L
+    }
+}

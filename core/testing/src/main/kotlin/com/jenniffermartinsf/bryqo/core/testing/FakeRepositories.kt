@@ -67,6 +67,14 @@ class FakePreferencesRepository : PreferencesRepository {
     override suspend fun setDailyReminderEnabled(enabled: Boolean) {
         reminderState.value = enabled
     }
+
+    val syncedAccount = MutableStateFlow<String?>(null)
+
+    override val syncedAccountId: Flow<String?> = syncedAccount
+
+    override suspend fun setSyncedAccountId(uid: String?) {
+        syncedAccount.value = uid
+    }
 }
 
 class FakeCloudBackup : CloudBackup {
@@ -76,8 +84,15 @@ class FakeCloudBackup : CloudBackup {
 
     override suspend fun load(): CloudLoadResult = loadResult
 
+    /** O que a sincronização gravou depois de juntar os dois lados. */
+    val reconciled = mutableListOf<UserState>()
+
     override suspend fun save(state: UserState) {
         saved += state
+    }
+
+    override suspend fun saveReconciled(state: UserState) {
+        reconciled += state
     }
 
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {

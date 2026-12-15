@@ -3,12 +3,17 @@ package com.jenniffermartinsf.bryqo.domain.repository
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 
 /**
- * Backup na nuvem (Firestore, no mesmo documento `users/{uid}` do app iOS).
- * A implementação com Firebase entra na Fase 5 do planejamento; até lá o app usa uma que não faz nada.
+ * Backup na nuvem (Firestore, no mesmo documento `users/{uid}` do app iOS), sempre da conta
+ * conectada. Nada é gravado antes de [saveReconciled]: um aparelho com progresso antigo nunca
+ * sobrescreve a nuvem antes de juntar os dois lados.
  */
 interface CloudBackup {
     suspend fun load(): CloudLoadResult
 
+    /** Grava o resultado da sincronização e libera as gravações seguintes desta conta. */
+    suspend fun saveReconciled(state: UserState)
+
+    /** Espelha uma mudança local; não faz nada enquanto a conta não foi sincronizada. */
     suspend fun save(state: UserState)
 
     suspend fun saveLessonProgress(lessonId: String, mistakes: Int)

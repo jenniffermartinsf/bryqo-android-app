@@ -1,8 +1,9 @@
 package com.jenniffermartinsf.bryqo.core.data.di
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import com.jenniffermartinsf.bryqo.core.data.cloud.FirebaseAuthRepository
-import com.jenniffermartinsf.bryqo.core.data.cloud.LocalOnlyCloudBackup
+import com.jenniffermartinsf.bryqo.core.data.cloud.FirestoreCloudBackup
 import com.jenniffermartinsf.bryqo.core.data.profile.FileProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.data.reminder.WorkManagerReminderScheduler
 import com.jenniffermartinsf.bryqo.core.data.repository.DataStorePreferencesRepository
@@ -41,7 +42,7 @@ abstract class DataModule {
     abstract fun bindsPreferencesRepository(impl: DataStorePreferencesRepository): PreferencesRepository
 
     @Binds
-    abstract fun bindsCloudBackup(impl: LocalOnlyCloudBackup): CloudBackup
+    abstract fun bindsCloudBackup(impl: FirestoreCloudBackup): CloudBackup
 
     @Binds
     abstract fun bindsAuthRepository(impl: FirebaseAuthRepository): AuthRepository
@@ -59,5 +60,8 @@ abstract class DataModule {
 
         @Provides
         fun providesFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+
+        @Provides
+        fun providesFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
     }
 }

@@ -7,4 +7,12 @@ interface PreferencesRepository {
     val dailyReminderEnabled: Flow<Boolean>
 
     suspend fun setDailyReminderEnabled(enabled: Boolean)
+
+    /**
+     * A conta dona do progresso salvo no aparelho, gravada na primeira sincronização. Com outra
+     * conta entrando, o progresso de quem saiu não vai para a nuvem dela.
+     */
+    val syncedAccountId: Flow<String?>
+
+    suspend fun setSyncedAccountId(uid: String?)
 }
