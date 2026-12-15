@@ -54,7 +54,7 @@ Esta é a versão Android, escrita do zero em Kotlin e Jetpack Compose, com as m
 | **Catálogo de lições** ([`catalog.json`](core/data/src/main/assets/catalog.json)) | Mesmo formato do iOS, mas a fonte agora é este repositório: o app baixa o arquivo pelo GitHub e leva uma cópia no APK para abrir sem internet. Um push na `main` atualiza o conteúdo de quem já tem o app. |
 | **Regras de negócio** | SM-2, busca binária, níveis, corações, sequência, meta diária e conquistas, portados para o módulo [`core:domain`](core/domain) com os mesmos casos de teste. |
 | **Conta** | O mesmo projeto Firebase (`bryqo-app`): e-mail e senha ou conta Google pelo Credential Manager ([`FirebaseAuthRepository`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirebaseAuthRepository.kt)). A conta é obrigatória: depois do onboarding vem o cadastro, e o Perfil tem a opção de sair. |
-| **Backup na nuvem** | O mesmo documento `users/{uid}` do Firestore, com os mesmos campos e as mesmas regras de segurança ([`FirestoreCloudBackup`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirestoreCloudBackup.kt)): com a mesma conta, o progresso é o mesmo no iPhone e no Android. As revisões agendadas e o histórico por dia ficam só no aparelho. |
+| **Backup na nuvem** | O mesmo documento `users/{uid}` do Firestore, com os mesmos campos e as mesmas regras de segurança ([`FirestoreCloudBackup`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirestoreCloudBackup.kt)): com a mesma conta, o progresso é o mesmo no iPhone e no Android. As revisões agendadas e o histórico por dia também vão; o iOS ignora esses campos e os preserva. As regras ficam em [`firestore.rules`](firestore.rules): campo novo é publicado nelas antes de o app gravar. |
 
 ---
 
@@ -169,7 +169,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**158 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**162 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -180,8 +180,8 @@ feature/learn/
 | `LessonUnlockTest` | Próxima lição da unidade, primeira da unidade seguinte, repetição não libera nada |
 | `ProgressMergeTest` | Maior valor nos números, união nas coleções (histórico de estudo incluído), maior XP de cada dia, corações da nuvem limitados, meta só do mesmo dia |
 | `CompleteLessonUseCaseTest` | Conclusão atualiza progresso, agenda a revisão e libera a próxima; repetir não rende nada |
-| `SyncProgressUseCaseTest` | Nuvem fora do ar não muda nem grava nada, mesma conta soma os dois lados, primeiro backup, progresso de quem saiu nunca vai para outra conta |
-| `UserDocumentTest` | Só campos que as regras do Firestore aceitam, ida e volta sem perda, dia de estudo igual em outro fuso, limites das regras, tipos errados viram o padrão |
+| `SyncProgressUseCaseTest` | Nuvem fora do ar não muda nem grava nada, mesma conta soma os dois lados, primeiro backup, progresso de quem saiu nunca vai para outra conta, de cada lição vale a última revisão feita |
+| `UserDocumentTest` | Só campos que as regras do Firestore aceitam, ida e volta sem perda, dia de estudo igual em outro fuso, limites das regras, tipos errados viram o padrão, revisões e dias inválidos ficam de fora |
 | `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
 | `AchievementsUiStateTest` | Janela de 35 dias a partir do histórico, ordem dos marcos e progresso limitado à meta |
