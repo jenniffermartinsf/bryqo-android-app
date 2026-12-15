@@ -115,7 +115,7 @@ bryqo-android-app/
     ├── backpack/         # Mochila: revisões agendadas (SM-2) e notas offline das lições
     ├── achievements/     # Conquistas: nível, números, últimos 35 dias, marcos e ranking semanal
     └── profile/          # Perfil: foto, nome, números da conta e lembrete diário
-widget/                   # Glance: sequência, meta do dia e revisões na tela inicial
+widget/                   # Glance: uma janela para o vale, com o Brix subindo na barragem conforme o XP do dia
 ```
 
 **Regras de dependência:** `feature → core:domain, core:designsystem`; `core:data → core:domain`; `app → tudo`. Nenhuma feature depende de outra: a trilha recebe as telas de lição e revisão como parâmetro, e quem as liga é o [`BryqoNavHost`](app/src/main/kotlin/com/jenniffermartinsf/bryqo/navigation/BryqoNavHost.kt).
@@ -169,7 +169,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**152 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**158 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -197,7 +197,8 @@ feature/learn/
 | `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, tentativas demais, janela do Google fechada |
 | `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
 | `StartDestinationTest` | Onboarding primeiro (com ou sem conta), login para quem está sem conta, trilha com os dois prontos |
-| `WidgetStateTest` | Nada antes do onboarding, meta zerada e sequência em risco na virada do dia antes de abrir o app, sequência perdida sem proteção, toque que abre a revisão só quando há uma |
+| `WidgetStateTest` | Nada antes do onboarding, meta zerada e sequência em risco na virada do dia antes de abrir o app, sequência perdida sem proteção |
+| `ValleyMomentTest` | Um tronco com qualquer XP e o último só com a meta, número vazado até garantir o dia, aviso da noite antes das revisões, toque que abre o que a frase pede |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
 
 ```bash
