@@ -29,7 +29,7 @@ object Migrations {
     }
 
     /**
-     * Versão 3: XP de cada dia, para o ranking semanal. Antes só havia o XP do último dia de estudo
+     * Versão 3: XP de cada dia. Antes só havia o XP do último dia de estudo
      * (`dailyXpEarned`), então é só ele que entra no histórico.
      */
     val MIGRATION_2_3 = object : Migration(2, 3) {

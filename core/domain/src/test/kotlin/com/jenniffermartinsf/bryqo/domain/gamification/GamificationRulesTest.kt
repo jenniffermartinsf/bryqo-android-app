@@ -176,20 +176,6 @@ class GamificationRulesTest {
     }
 
     @Test
-    fun `weekly xp counts from monday to today`() {
-        val progress = UserProgress(
-            xpByDate = mapOf(
-                LocalDate.of(2026, 12, 6) to 40,
-                LocalDate.of(2026, 12, 7) to 10,
-                today to 20,
-            ),
-        )
-        assertEquals(LocalDate.of(2026, 12, 7), GamificationRules.weekStart(today))
-        assertEquals(30, GamificationRules.xpThisWeek(progress, today))
-        assertEquals(0, GamificationRules.xpThisWeek(progress, LocalDate.of(2026, 12, 14)))
-    }
-
-    @Test
     fun `levels follow the thresholds`() {
         assertEquals(1, Level.forXp(0).number)
         assertEquals(2, Level.forXp(100).number)
