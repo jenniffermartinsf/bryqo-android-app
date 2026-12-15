@@ -8,7 +8,7 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 
 <br/>
 
-> **Status:** fundação pronta. Arquitetura, módulos, domínio, dados, design system e navegação estão prontos e testados; as telas de cada feature são esqueletos ligados aos dados de verdade, prontos para receber o layout final. O roteiro completo está em [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
+> **Status:** em fase final. As telas principais, a conta, o backup na nuvem, o lembrete diário e o widget estão prontos e testados; faltam os preparativos para a Play Store. O roteiro completo está em [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
 
 <br/>
 
@@ -25,6 +25,7 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 
 ## 📑 Índice
 
+- [Telas](#-telas)
 - [Sobre o projeto](#-sobre-o-projeto)
 - [O que vem do app iOS](#-o-que-vem-do-app-ios)
 - [Arquitetura](#-arquitetura)
@@ -36,6 +37,41 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 - [Como rodar](#-como-rodar)
 - [Roadmap](#-roadmap)
 - [Autoria](#-autoria)
+
+---
+
+## 📱 Telas
+
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/onboarding.webp" width="200" alt="Boas-vindas: o Brix se apresenta em frente ao vale" /></td>
+<td align="center"><img src="docs/screenshots/vale.webp" width="200" alt="Vale em construção, próxima lição e meta do dia" /></td>
+<td align="center"><img src="docs/screenshots/aprender.webp" width="200" alt="Trilha de lições da unidade de recursão" /></td>
+<td align="center"><img src="docs/screenshots/licao.webp" width="200" alt="Questão de múltipla escolha respondida numa lição" /></td>
+</tr>
+<tr>
+<td align="center"><b>Boas-vindas</b></td>
+<td align="center"><b>Vale</b></td>
+<td align="center"><b>Trilha</b></td>
+<td align="center"><b>Lição</b></td>
+</tr>
+</table>
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/revisoes.webp" width="200" alt="Três revisões para agora e a agenda por dia" /></td>
+<td align="center"><img src="docs/screenshots/mochila.webp" width="200" alt="Próximas revisões com a força da memória de cada lição" /></td>
+<td align="center"><img src="docs/screenshots/conquistas.webp" width="200" alt="Nível, números e os últimos 35 dias de estudo" /></td>
+<td align="center"><img src="widget/src/main/res/drawable-nodpi/widget_preview.png" width="200" alt="Widget da tela inicial com a paisagem do vale" /></td>
+</tr>
+<tr>
+<td align="center"><b>Revisões</b></td>
+<td align="center"><b>Mochila</b></td>
+<td align="center"><b>Conquistas</b></td>
+<td align="center"><b>Widget</b></td>
+</tr>
+</table>
+</div>
 
 ---
 
