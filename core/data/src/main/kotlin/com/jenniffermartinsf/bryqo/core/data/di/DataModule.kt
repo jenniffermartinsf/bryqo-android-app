@@ -59,7 +59,10 @@ abstract class DataModule {
         fun providesClock(): Clock = Clock.systemDefaultZone()
 
         @Provides
-        fun providesFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+        fun providesFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance().apply {
+            // Os e-mails de confirmação e de senha saem no idioma do app, não em inglês.
+            setLanguageCode("pt-BR")
+        }
 
         @Provides
         fun providesFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
