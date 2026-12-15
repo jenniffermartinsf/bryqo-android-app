@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Bryqo</string>
+    <string name="widget_description">Sua sequência, a meta do dia e as revisões que estão esperando.</string>
+    <plurals name="widget_streak">
+        <item quantity="one">%d dia</item>
+        <item quantity="many">%d dias</item>
+        <item quantity="other">%d dias</item>
+    </plurals>
+    <string name="widget_streak_label">de sequência</string>
+    <string name="widget_streak_at_risk">Estude hoje para manter</string>
+    <string name="widget_goal">%1$d de %2$d XP hoje</string>
+    <string name="widget_goal_reached">Meta do dia batida!</string>
+    <plurals name="widget_reviews">
+        <item quantity="one">%d revisão para hoje</item>
+        <item quantity="many">%d revisões para hoje</item>
+        <item quantity="other">%d revisões para hoje</item>
+    </plurals>
+    <string name="widget_continue">Continuar a trilha</string>
+    <string name="widget_start_title">Comece sua trilha</string>
+    <string name="widget_start_message">Abra o Bryqo e construa seu vale.</string>
+    <string name="widget_brix">Brix, o castor do Bryqo</string>
+</resources>

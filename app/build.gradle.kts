@@ -42,6 +42,7 @@ dependencies {
     implementation(projects.feature.backpack)
     implementation(projects.feature.achievements)
     implementation(projects.feature.profile)
+    implementation(projects.widget)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
