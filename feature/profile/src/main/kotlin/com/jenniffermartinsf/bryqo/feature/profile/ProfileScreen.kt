@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -65,6 +67,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -113,6 +116,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 
 private object ProfileColors {
@@ -132,6 +136,7 @@ private val MonoChip = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 1
 @Composable
 internal fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val deleteStatus by viewModel.deleteStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onPhotoPicked(uri?.toString())
@@ -148,6 +153,9 @@ internal fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             onRemovePhoto = viewModel::removePhoto,
             onRename = viewModel::rename,
             onSignOut = viewModel::signOut,
+            deleteStatus = deleteStatus,
+            onDeleteAccount = viewModel::deleteAccount,
+            onClearDeleteError = viewModel::clearDeleteError,
             onResendVerification = viewModel::resendVerification,
             onReminderChange = { enabled ->
                 val needsPermission = enabled &&
@@ -173,7 +181,11 @@ internal fun ProfileContent(
     onReminderChange: (Boolean) -> Unit,
     onSignOut: () -> Unit,
     onResendVerification: () -> Unit,
+    deleteStatus: DeleteStatus,
+    onDeleteAccount: (password: String?) -> Unit,
+    onClearDeleteError: () -> Unit,
 ) {
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var editingName by rememberSaveable { mutableStateOf(false) }
     var confirmingSignOut by rememberSaveable { mutableStateOf(false) }
     Box(
@@ -203,6 +215,7 @@ internal fun ProfileContent(
             SectionTitle(stringResource(R.string.feature_profile_notifications_section))
             ReminderCard(uiState, onReminderChange)
             SignOutButton(onClick = { confirmingSignOut = true })
+            if (uiState.account != null) DeleteAccountButton(onClick = { confirmingDelete = true })
         }
     }
     if (confirmingSignOut) {
@@ -222,6 +235,19 @@ internal fun ProfileContent(
                 }
             },
             containerColor = BryqoTheme.colors.surface,
+        )
+    }
+    val account = uiState.account
+    if (confirmingDelete && account != null) {
+        DeleteAccountDialog(
+            hasPassword = account.hasPassword,
+            status = deleteStatus,
+            onConfirm = onDeleteAccount,
+            onPasswordChange = onClearDeleteError,
+            onDismiss = {
+                confirmingDelete = false
+                onClearDeleteError()
+            },
         )
     }
     if (editingName) {
@@ -503,6 +529,88 @@ private fun SignOutButton(onClick: () -> Unit) {
             color = colors.error,
         )
     }
+}
+
+/** Discreto de propósito: existe para quem procura, sem disputar com o "Sair da conta". */
+@Composable
+private fun DeleteAccountButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.feature_profile_delete), color = BryqoTheme.colors.textSecondary)
+    }
+}
+
+/** Enquanto apaga, a janela não fecha: a pessoa precisa saber se deu certo. */
+@Composable
+private fun DeleteAccountDialog(
+    hasPassword: Boolean,
+    status: DeleteStatus,
+    onConfirm: (password: String?) -> Unit,
+    onPasswordChange: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = BryqoTheme.colors
+    val deleting = status == DeleteStatus.DELETING
+    // `remember`, e não `rememberTextFieldState`: a senha não pode ir para o estado salvo da tela.
+    val password = remember { TextFieldState() }
+    LaunchedEffect(password) { snapshotFlow { password.text.toString() }.drop(1).collect { onPasswordChange() } }
+    val canConfirm = !deleting && (!hasPassword || password.text.isNotEmpty())
+    val confirm = { onConfirm(if (hasPassword) password.text.toString() else null) }
+    val error = deleteError(status, hasPassword)?.let { stringResource(it) }
+    AlertDialog(
+        onDismissRequest = { if (!deleting) onDismiss() },
+        title = { Text(stringResource(R.string.feature_profile_delete_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.feature_profile_delete_message))
+                Spacer(Modifier.height(16.dp))
+                if (hasPassword) {
+                    BryqoTextField(
+                        state = password,
+                        label = stringResource(R.string.feature_profile_delete_password),
+                        isPassword = true,
+                        error = error,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        onKeyboardAction = { if (canConfirm) confirm() },
+                    )
+                } else {
+                    Text(
+                        error ?: stringResource(R.string.feature_profile_delete_google),
+                        color = if (error != null) colors.error else colors.textPrimary,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = confirm, enabled = canConfirm) {
+                Text(
+                    stringResource(
+                        if (deleting) R.string.feature_profile_deleting else R.string.feature_profile_delete_confirm,
+                    ),
+                    color = if (canConfirm) colors.error else colors.textSecondary,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !deleting) {
+                Text(stringResource(R.string.feature_profile_delete_cancel))
+            }
+        },
+        containerColor = colors.surface,
+    )
+}
+
+private fun deleteError(status: DeleteStatus, hasPassword: Boolean): Int? = when (status) {
+    DeleteStatus.IDLE, DeleteStatus.DELETING -> null
+    DeleteStatus.NOT_CONFIRMED ->
+        if (hasPassword) {
+            R.string.feature_profile_delete_wrong_password
+        } else {
+            R.string.feature_profile_delete_wrong_google
+        }
+    DeleteStatus.TOO_MANY -> R.string.feature_profile_delete_too_many
+    DeleteStatus.NETWORK -> R.string.feature_profile_delete_network
+    DeleteStatus.ERROR -> R.string.feature_profile_delete_error
 }
 
 @Composable
@@ -791,6 +899,9 @@ private fun ProfilePreview() {
             onRename = {},
             onReminderChange = {},
             onSignOut = {},
+            deleteStatus = DeleteStatus.IDLE,
+            onDeleteAccount = {},
+            onClearDeleteError = {},
             onResendVerification = {},
         )
     }

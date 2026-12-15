@@ -56,6 +56,23 @@
     <string name="feature_profile_sign_out_message">Seu progresso continua salvo neste aparelho. Para voltar a estudar, é só entrar de novo.</string>
     <string name="feature_profile_sign_out_confirm">Sair</string>
     <string name="feature_profile_sign_out_cancel">Continuar conectado</string>
+
+    <!-- Excluir conta -->
+    <string name="feature_profile_delete">Excluir conta</string>
+    <string name="feature_profile_delete_title">Excluir sua conta?</string>
+    <string name="feature_profile_delete_message">Sua conta, seu progresso, suas revisões e sua foto serão apagados para sempre, neste aparelho e na nuvem. Não dá para desfazer.</string>
+    <string name="feature_profile_delete_password">Digite sua senha para confirmar</string>
+    <string name="feature_profile_delete_google">Para confirmar, você vai escolher de novo a sua conta Google.</string>
+    <string name="feature_profile_delete_confirm">Excluir para sempre</string>
+    <string name="feature_profile_deleting">Excluindo…</string>
+    <string name="feature_profile_delete_cancel">Manter minha conta</string>
+    <string name="feature_profile_delete_wrong_password">A senha não confere. Nada foi apagado.</string>
+    <string name="feature_profile_delete_wrong_google">Essa não é a conta Google que você usa no Bryqo. Nada foi apagado.</string>
+    <string name="feature_profile_delete_too_many">Muitas tentativas seguidas. Espere alguns minutos e tente de novo.</string>
+    <string name="feature_profile_delete_network">Não deu para concluir. Sua conta continua ativa: confira a internet e tente de novo.</string>
+    <string name="feature_profile_delete_error">Não deu para excluir agora. Sua conta continua ativa: tente de novo em instantes.</string>
+
+    <!-- Confirmação do e-mail -->
     <string name="feature_profile_verify_resend">Reenviar o e-mail de confirmação</string>
     <string name="feature_profile_verify_hint">Confirme pelo link que enviamos para o seu e-mail. Não chegou? Procure no spam ou toque aqui para reenviar.</string>
     <string name="feature_profile_verify_sending">Enviando um novo link…</string>

@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -19,9 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavDestination.Companion.hasRoute
+import com.jenniffermartinsf.bryqo.R
 import com.jenniffermartinsf.bryqo.StartDestination
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
@@ -57,6 +60,17 @@ fun BryqoApp(
     LaunchedEffect(isSignedIn) {
         if (wasSignedIn && !isSignedIn) appState.navigateToSignIn()
         wasSignedIn = isSignedIn
+    }
+
+    // Só a exclusão da conta apaga o perfil: o app recomeça do zero, pelo onboarding.
+    var wasOnboarded by remember { mutableStateOf(hasCompletedOnboarding) }
+    val context = LocalContext.current
+    LaunchedEffect(hasCompletedOnboarding) {
+        if (wasOnboarded && !hasCompletedOnboarding) {
+            Toast.makeText(context, R.string.app_account_deleted, Toast.LENGTH_LONG).show()
+            appState.navigateToOnboarding()
+        }
+        wasOnboarded = hasCompletedOnboarding
     }
 
     // Entrou pelo "Já tenho conta" e a nuvem trouxe o perfil: o onboarding já foi feito em outro aparelho.

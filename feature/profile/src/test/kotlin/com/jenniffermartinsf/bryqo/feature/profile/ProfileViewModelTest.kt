@@ -2,10 +2,12 @@ package com.jenniffermartinsf.bryqo.feature.profile
 
 import app.cash.turbine.test
 import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReminderScheduler
+import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
 import com.jenniffermartinsf.bryqo.domain.auth.Account
@@ -14,6 +16,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.usecase.DeleteAccountUseCase
 import java.time.Instant
 import java.time.YearMonth
 import kotlinx.coroutines.flow.filterNotNull
@@ -49,6 +52,15 @@ class ProfileViewModelTest {
         preferencesRepository = preferences,
         reminderScheduler = scheduler,
         authRepository = auth,
+        deleteAccountUseCase = DeleteAccountUseCase(
+            authRepository = auth,
+            cloudBackup = FakeCloudBackup(),
+            progressRepository = progress,
+            reviewRepository = FakeReviewRepository(),
+            photoRepository = photos,
+            preferencesRepository = preferences,
+            reminderScheduler = scheduler,
+        ),
         clock = MutableClock.at("2026-12-13T10:00:00"),
     )
 
@@ -170,5 +182,33 @@ class ProfileViewModelTest {
         viewModel.resendVerification()
         assertEquals(VerificationStatus.ERROR, viewModel.uiState.filterNotNull().first().verificationStatus)
         assertEquals(3, auth.calls.count { it == "verify" })
+    }
+
+    @Test
+    fun `deleting the account explains each failure and keeps the progress`() = runTest {
+        auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true)
+        val viewModel = viewModel()
+        listOf(
+            AuthError.INVALID_CREDENTIALS to DeleteStatus.NOT_CONFIRMED,
+            AuthError.TOO_MANY_REQUESTS to DeleteStatus.TOO_MANY,
+            AuthError.NETWORK to DeleteStatus.NETWORK,
+            AuthError.CANCELLED to DeleteStatus.IDLE,
+            AuthError.UNKNOWN to DeleteStatus.ERROR,
+        ).forEach { (error, status) ->
+            auth.result = AuthResult.Failure(error)
+            viewModel.deleteAccount("errada")
+            assertEquals(status, viewModel.deleteStatus.value)
+        }
+        viewModel.clearDeleteError()
+        assertEquals(DeleteStatus.IDLE, viewModel.deleteStatus.value)
+        assertEquals(30, progress.state.value.progress.xp)
+    }
+
+    @Test
+    fun `deleting the account disconnects and clears the device`() = runTest {
+        auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true)
+        viewModel().deleteAccount("senha")
+        assertNull(auth.accountState.value)
+        assertEquals(UserState(), progress.state.value)
     }
 }

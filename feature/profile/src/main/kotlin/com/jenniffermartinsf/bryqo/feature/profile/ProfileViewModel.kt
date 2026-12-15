@@ -14,6 +14,7 @@ import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.usecase.DeleteAccountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.YearMonth
@@ -21,6 +22,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -33,6 +35,7 @@ class ProfileViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val reminderScheduler: ReminderScheduler,
     private val authRepository: AuthRepository,
+    private val deleteAccountUseCase: DeleteAccountUseCase,
     private val clock: Clock,
 ) : ViewModel() {
     private val photoStatus = MutableStateFlow(PhotoStatus.IDLE)
@@ -98,6 +101,21 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { authRepository.signOut() }
     }
 
+    private val _deleteStatus = MutableStateFlow(DeleteStatus.IDLE)
+    val deleteStatus: StateFlow<DeleteStatus> = _deleteStatus.asStateFlow()
+
+    /** Com [password] `null`, a confirmação é pela conta Google. O app volta sozinho para o começo. */
+    fun deleteAccount(password: String?) {
+        if (_deleteStatus.value == DeleteStatus.DELETING) return
+        _deleteStatus.value = DeleteStatus.DELETING
+        viewModelScope.launch { _deleteStatus.value = deleteAccountUseCase(password).toDeleteStatus() }
+    }
+
+    /** Fechou a confirmação ou voltou a digitar: o erro anterior não vale mais. */
+    fun clearDeleteError() {
+        if (_deleteStatus.value != DeleteStatus.DELETING) _deleteStatus.value = DeleteStatus.IDLE
+    }
+
     fun removePhoto() {
         photoStatus.value = PhotoStatus.IDLE
         viewModelScope.launch { photoRepository.remove() }
@@ -130,6 +148,21 @@ enum class PhotoStatus { IDLE, LOADING, ERROR }
 
 /** Reenvio do link de confirmação. [TOO_MANY]: o Firebase limita os envios seguidos. */
 enum class VerificationStatus { IDLE, SENDING, SENT, TOO_MANY, ERROR }
+
+/** Exclusão da conta. [NOT_CONFIRMED]: senha errada ou outra conta Google. */
+enum class DeleteStatus { IDLE, DELETING, NOT_CONFIRMED, TOO_MANY, NETWORK, ERROR }
+
+private fun AuthResult.toDeleteStatus(): DeleteStatus = when (this) {
+    AuthResult.Success -> DeleteStatus.IDLE
+    is AuthResult.Failure -> when (error) {
+        AuthError.INVALID_CREDENTIALS -> DeleteStatus.NOT_CONFIRMED
+        AuthError.TOO_MANY_REQUESTS -> DeleteStatus.TOO_MANY
+        AuthError.NETWORK -> DeleteStatus.NETWORK
+        // Fechou a janela do Google: nada a explicar.
+        AuthError.CANCELLED -> DeleteStatus.IDLE
+        else -> DeleteStatus.ERROR
+    }
+}
 
 data class ProfileUiState(
     val displayName: String,

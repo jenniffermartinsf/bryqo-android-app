@@ -70,6 +70,11 @@ class BryqoAppState(val navController: NavHostController) {
         navController.navigate(LoginRoute, navOptions { popUpTo(navController.graph.id) { inclusive = true } })
     }
 
+    /** Recomeço depois de excluir a conta: nada do app antigo fica na pilha. */
+    fun navigateToOnboarding() {
+        navController.navigate(OnboardingRoute, navOptions { popUpTo(navController.graph.id) { inclusive = true } })
+    }
+
     fun handle(deepLink: DeepLink) {
         navigateToTopLevel(TopLevelDestination.LEARN)
         navController.popBackStack(LearnRoute, inclusive = false)

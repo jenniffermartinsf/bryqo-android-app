@@ -12,4 +12,5 @@
     <string name="splash_tagline">Pense como programador, um bloco por vez.</string>
     <string name="splash_loading" tools:ignore="TypographyEllipsis">construindo o vale...</string>
     <string name="splash_logo_description">Brix, o castor do Bryqo, entre chaves de código</string>
+    <string name="app_account_deleted">Sua conta e seus dados foram excluídos.</string>
 </resources>
