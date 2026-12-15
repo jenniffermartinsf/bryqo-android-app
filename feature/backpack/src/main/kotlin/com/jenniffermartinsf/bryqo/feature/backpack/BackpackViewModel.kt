@@ -8,13 +8,11 @@ import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
-import com.jenniffermartinsf.bryqo.domain.review.SM2Scheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -78,7 +76,7 @@ internal fun backpackUiState(
                 lessonTitle = titles.getValue(review.lessonId),
                 date = date,
                 daysUntil = ChronoUnit.DAYS.between(today, date).toInt(),
-                strength = memoryStrength(review.easeFactor),
+                strength = review.memoryStrength,
             )
         }
     val notes = units.mapNotNull { unit ->
@@ -92,10 +90,4 @@ internal fun backpackUiState(
         scheduled = scheduled,
         notes = notes,
     )
-}
-
-/** Facilidade inicial (2,5) ou acima é memória cheia; o mínimo do SM-2 (1,3) é zero. */
-internal fun memoryStrength(easeFactor: Double): Int {
-    val range = SM2Scheduler.DEFAULT_EASE - SM2Scheduler.MIN_EASE
-    return ((easeFactor - SM2Scheduler.MIN_EASE) / range * 100).roundToInt().coerceIn(0, 100)
 }

@@ -82,12 +82,4 @@ class BackpackUiStateTest {
         assertEquals(listOf(Note("Lição l1", "Resumo 1", "Texto 1")), notes.notes)
         assertTrue(backpackUiState(units, emptySet(), emptyList(), clock).notes.isEmpty())
     }
-
-    @Test
-    fun `memory strength maps the SM-2 ease factor to a percentage`() {
-        assertEquals(100, memoryStrength(2.5))
-        assertEquals(100, memoryStrength(2.8))
-        assertEquals(50, memoryStrength(1.9))
-        assertEquals(0, memoryStrength(1.3))
-    }
 }

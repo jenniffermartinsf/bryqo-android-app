@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.domain.review
 
 import java.time.Instant
+import kotlin.math.roundToInt
 
 /** Estado de revisão espaçada (SM-2) de uma lição. */
 data class ReviewState(
@@ -14,5 +15,12 @@ data class ReviewState(
     val lastReviewedAt: Instant,
     val nextReviewAt: Instant,
 ) {
+    /** Força da memória, de 0 a 100: a facilidade inicial ou acima é memória cheia; o mínimo do SM-2 é zero. */
+    val memoryStrength: Int
+        get() {
+            val range = SM2Scheduler.DEFAULT_EASE - SM2Scheduler.MIN_EASE
+            return ((easeFactor - SM2Scheduler.MIN_EASE) / range * 100).roundToInt().coerceIn(0, 100)
+        }
+
     fun isDue(at: Instant): Boolean = !nextReviewAt.isAfter(at)
 }
