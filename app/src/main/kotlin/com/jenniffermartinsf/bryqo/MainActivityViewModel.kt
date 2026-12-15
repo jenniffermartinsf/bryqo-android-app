@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
     progressRepository: ProgressRepository,
-    authRepository: AuthRepository,
+    private val authRepository: AuthRepository,
     private val contentRepository: ContentRepository,
     private val refreshDay: RefreshDayUseCase,
 ) : ViewModel() {
@@ -36,10 +36,12 @@ class MainActivityViewModel @Inject constructor(
     private val _pendingDeepLink = MutableStateFlow<DeepLink?>(null)
     val pendingDeepLink: StateFlow<DeepLink?> = _pendingDeepLink.asStateFlow()
 
-    /** Ao abrir e ao voltar para o primeiro plano: novo dia, sequência, corações e conteúdo novo. */
+    /** Ao abrir e ao voltar para o primeiro plano: novo dia, sequência, corações, conta e conteúdo novo. */
     fun onAppForeground() {
         viewModelScope.launch {
             refreshDay()
+            // Quem confirmou o e-mail no app de e-mail volta e já vê o selo atualizado.
+            authRepository.refreshAccount()
             contentRepository.refresh()
         }
     }
