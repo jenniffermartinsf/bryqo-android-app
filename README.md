@@ -113,7 +113,7 @@ bryqo-android-app/
     ├── lesson/           # Lição passo a passo: leitura, exercícios, rastreio, busca binária e conclusão
     ├── review/           # Revisões: o que fazer agora e a agenda por dia (RecyclerView dentro do Compose)
     ├── backpack/         # Mochila: revisões agendadas (SM-2) e notas offline das lições
-    ├── achievements/     # Conquistas: nível, números, últimos 35 dias, marcos e ranking semanal
+    ├── achievements/     # Conquistas: nível, números, últimos 35 dias e marcos
     └── profile/          # Perfil: foto, nome, números da conta e lembrete diário
 widget/                   # Glance: uma janela para o vale, com o Brix subindo na barragem conforme o XP do dia
 ```
@@ -169,7 +169,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**166 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**162 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -188,7 +188,6 @@ feature/learn/
 | `ActivityDatesStorageTest` · `MigrationTest` | Histórico de dias de estudo e XP por dia no Room; migrações 1 → 2 (histórico pela sequência atual) e 2 → 3 (XP do último dia de estudo) |
 | `DailyReminderTest` | Próximo lembrete às 19h (hoje ou amanhã, virada de mês e de ano) e aviso só com a sequência em risco |
 | `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada, sair da conta mantendo o progresso, reenvio do e-mail de confirmação (enviado, limite de tentativas, erro); foto reduzida a 512 px no aparelho |
-| `RankingUiStateTest` | Posição pelo XP da semana, empate a favor da pessoa, pódio e XP dos amigos ao longo da semana |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária e catálogo vazio |
 | `LessonFlowTest` · `LessonViewModelTest` | Verificar só com resposta, erro custa um coração na hora, ordem exata na ordenação, rastreio que revela o valor certo e cobra os erros no fim, busca binária que estreita a janela, retorno legível com o último coração, lição e revisão salvas no fim |
@@ -243,6 +242,7 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 - [ ] **Nuvem e conta:** ~~Firebase Auth, login com Google e sincronização com o Firestore~~ (feito), login com Apple, excluir conta
 - [x] **Fora do app:** lembrete diário com WorkManager e widget com Glance
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
+- [ ] **Versão 2:** ranking semanal entre amigos
 
 ---
 

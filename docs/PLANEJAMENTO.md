@@ -289,6 +289,7 @@ Uma tabela no README, como a do iOS, vai mostrar cada suíte e o que ela cobre.
 
 ## 11. Depois do MVP
 
+- **Ranking semanal entre amigos** (v2): com pessoas de verdade. Pede convite e aceite de amigos, regras novas no Firestore para ler só o que o amigo aceitou mostrar, e a opção de não participar. O XP por dia já é guardado e sincronizado, então a semana pode ser calculada desde o primeiro dia de uso. A tela com amigos de exemplo saiu da v1; o layout está no histórico do Git.
 - **Kotlin Multiplatform** para o domínio: mover `core:domain` para KMP e usar o mesmo SM-2 e as mesmas regras no iOS. É uma boa história para LinkedIn, mas só depois do app Android pronto.
 - **Material You** opcional (cores dinâmicas) num tema alternativo.
 - **Wear OS** com tile da streak.
