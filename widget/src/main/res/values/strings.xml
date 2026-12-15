@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">Bryqo</string>
-    <string name="widget_description">Sua sequência, a meta do dia e as revisões que estão esperando.</string>
-    <plurals name="widget_streak">
-        <item quantity="one">%d dia</item>
-        <item quantity="many">%d dias</item>
-        <item quantity="other">%d dias</item>
+    <string name="widget_description">Uma janela para o seu vale: estude e veja o Brix subir na barragem.</string>
+    <plurals name="widget_days_in_a_row">
+        <item quantity="one">dia seguido</item>
+        <item quantity="many">dias seguidos</item>
+        <item quantity="other">dias seguidos</item>
     </plurals>
-    <string name="widget_streak_label">de sequência</string>
-    <string name="widget_streak_at_risk">Estude hoje para manter</string>
-    <string name="widget_goal">%1$d de %2$d XP hoje</string>
-    <string name="widget_goal_reached">Meta do dia batida!</string>
+    <string name="widget_first_day">dia um</string>
+    <string name="widget_start">O Brix está te esperando</string>
+    <string name="widget_first_log">Bora pôr o primeiro tronco?</string>
+    <string name="widget_keep_building">Faltam %1$d XP para a barragem</string>
+    <string name="widget_last_call">Uma lição salva sua sequência</string>
+    <string name="widget_done">Barragem pronta. Até amanhã!</string>
     <plurals name="widget_reviews">
-        <item quantity="one">%d revisão para hoje</item>
-        <item quantity="many">%d revisões para hoje</item>
-        <item quantity="other">%d revisões para hoje</item>
+        <item quantity="one">%d revisão esperando</item>
+        <item quantity="many">%d revisões esperando</item>
+        <item quantity="other">%d revisões esperando</item>
     </plurals>
-    <string name="widget_continue">Continuar a trilha</string>
-    <string name="widget_start_title">Comece sua trilha</string>
-    <string name="widget_start_message">Abra o Bryqo e construa seu vale.</string>
-    <string name="widget_brix">Brix, o castor do Bryqo</string>
+    <!-- Leitor de tela: sequência, XP de hoje, meta e a frase do Brix. -->
+    <string name="widget_description_progress">Sequência de dias: %1$d. Hoje: %2$d de %3$d XP. %4$s</string>
 </resources>

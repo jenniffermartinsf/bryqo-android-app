@@ -48,10 +48,8 @@ class WidgetStateTest {
     }
 
     @Test
-    fun `the tap opens the review only when there is one waiting`() {
+    fun `xp above the goal fills it and goes no further`() {
         val progress = UserProgress(streakDays = 1, lastActivityDate = today, dailyXpEarned = 35)
-        assertEquals("bryqo://review", state(progress, due = 2).deepLink)
-        assertEquals("bryqo://learn", state(progress, due = 0).deepLink)
         assertTrue(state(progress).goalReached)
         assertEquals(1f, state(progress).goalFraction)
     }

@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
@@ -18,18 +17,15 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
-import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
-import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -40,7 +36,6 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import dagger.hilt.EntryPoint
@@ -49,12 +44,14 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalTime
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
 /**
- * Sequência, meta do dia e revisões na tela inicial. Pequeno, mostra a sequência e a meta; largo,
- * ganha o Brix e o convite para revisar ou continuar a trilha. Tocar abre o app no lugar certo.
+ * Uma janela para o vale na tela inicial: a sequência é um número gigante atrás das colinas, o Brix
+ * sobe na barragem conforme o XP do dia e o céu segue a hora. Uma frase diz o que fazer; tocar abre.
  */
 class BryqoWidget : GlanceAppWidget() {
     @EntryPoint
@@ -67,21 +64,19 @@ class BryqoWidget : GlanceAppWidget() {
         fun clock(): Clock
     }
 
-    override val sizeMode = SizeMode.Responsive(setOf(SMALL, WIDE))
+    /** A cena é pintada no tamanho exato em que aparece. */
+    override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val dependencies = EntryPointAccessors.fromApplication(context, Dependencies::class.java)
         val states = states(dependencies)
         provideContent {
             val state by states.collectAsState(initial = null)
-            state?.let { WidgetContent(it) }
+            state?.let { WidgetContent(it, valleyMoment(it, LocalTime.now(dependencies.clock()))) }
         }
     }
 
     companion object {
-        private val SMALL = DpSize(110.dp, 110.dp)
-        private val WIDE = DpSize(250.dp, 110.dp)
-
         internal fun states(dependencies: Dependencies): Flow<WidgetState> {
             val clock = dependencies.clock()
             return combine(
@@ -92,116 +87,83 @@ class BryqoWidget : GlanceAppWidget() {
     }
 }
 
-private object WidgetColors {
-    val Background = Color(0xFF181D19)
-    val Primary = Color(0xFF90D6A1)
-    val Track = Color(0xFF2E352F)
-    val Sun = Color(0xFFF5B83D)
-    val Warning = Color(0xFFFFB545)
-    val TextPrimary = Color(0xFFE6EAE7)
-    val TextSecondary = Color(0xFF9BA39D)
-}
+private val Ink = Color(0xFFF3F7F2)
+private val InkSoft = Color(0xFFB9D3CC)
+
+/** Abaixo desta altura só cabe uma linha sobre o rio. */
+private val SHORT = 150.dp
 
 @Composable
-private fun WidgetContent(state: WidgetState) {
+private fun WidgetContent(state: WidgetState, moment: ValleyMoment) {
     val context = LocalContext.current
-    val link = (state as? WidgetState.Progress)?.deepLink ?: "bryqo://learn"
-    val open = Intent(Intent.ACTION_VIEW, link.toUri()).setPackage(context.packageName)
-    val wide = LocalSize.current.width >= 250.dp
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    val size = LocalSize.current
+    val density = context.resources.displayMetrics.density
+    val scene = ValleyPainter(context)
+        .paint(moment, (size.width.value * density).roundToInt(), (size.height.value * density).roundToInt())
+    val open = Intent(Intent.ACTION_VIEW, moment.deepLink.toUri()).setPackage(context.packageName)
+    val days = daysLabel(context, state, moment)
+    val phrase = phrase(context, state, moment)
+    val short = size.height < SHORT
+    Box(
+        contentAlignment = Alignment.BottomStart,
         modifier = GlanceModifier
             .fillMaxSize()
             .cornerRadius(24.dp)
-            .background(WidgetColors.Background)
             .clickable(actionStartActivity(open))
-            .padding(14.dp),
+            .semantics { contentDescription = describe(context, state, days, phrase) },
     ) {
-        if (wide) {
-            Image(
-                provider = ImageProvider(brixFor(state)),
-                contentDescription = context.getString(R.string.widget_brix),
-                modifier = GlanceModifier.size(72.dp),
-            )
-            Spacer(GlanceModifier.width(12.dp))
-        }
-        when (state) {
-            WidgetState.NotStarted -> NotStarted()
-            is WidgetState.Progress -> Progress(state, wide)
-        }
-    }
-}
-
-private fun brixFor(state: WidgetState): Int = when {
-    state !is WidgetState.Progress -> DesignR.drawable.brix_neutral
-    state.goalReached -> DesignR.drawable.brix_happy
-    state.streakAtRisk -> DesignR.drawable.brix_thinking
-    else -> DesignR.drawable.brix_neutral
-}
-
-@Composable
-private fun NotStarted() {
-    val context = LocalContext.current
-    Column {
-        Text(context.getString(R.string.widget_start_title), style = title(16))
-        Spacer(GlanceModifier.height(4.dp))
-        Text(context.getString(R.string.widget_start_message), style = caption(WidgetColors.TextSecondary))
-    }
-}
-
-@Composable
-private fun Progress(state: WidgetState.Progress, wide: Boolean) {
-    val context = LocalContext.current
-    val resources = context.resources
-    val streak = resources.getQuantityString(R.plurals.widget_streak, state.streakDays, state.streakDays)
-    Column(modifier = GlanceModifier.fillMaxWidth()) {
-        Text(
-            "🔥 $streak",
-            style = title(if (wide) 20 else 18),
-            modifier = GlanceModifier.semantics {
-                contentDescription =
-                    "$streak ${context.getString(R.string.widget_streak_label)}"
-            },
+        Image(
+            provider = ImageProvider(scene),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = GlanceModifier.fillMaxSize(),
         )
-        Text(
-            context.getString(if (state.streakAtRisk) R.string.widget_streak_at_risk else R.string.widget_streak_label),
-            style = caption(if (state.streakAtRisk) WidgetColors.Warning else WidgetColors.TextSecondary),
-        )
-        Spacer(GlanceModifier.height(10.dp))
-        LinearProgressIndicator(
-            progress = state.goalFraction,
-            color = ColorProvider(if (state.goalReached) WidgetColors.Primary else WidgetColors.Sun),
-            backgroundColor = ColorProvider(WidgetColors.Track),
-            modifier = GlanceModifier.fillMaxWidth().height(8.dp).cornerRadius(4.dp),
-        )
-        Spacer(GlanceModifier.height(6.dp))
-        Text(
-            if (state.goalReached) {
-                context.getString(R.string.widget_goal_reached)
-            } else {
-                context.getString(R.string.widget_goal, state.dailyXp, state.goalXp)
-            },
-            style = caption(WidgetColors.TextPrimary),
-        )
-        if (wide) {
-            Spacer(GlanceModifier.height(6.dp))
-            Text(
-                if (state.dueReviews > 0) {
-                    resources.getQuantityString(R.plurals.widget_reviews, state.dueReviews, state.dueReviews) + " ›"
-                } else {
-                    context.getString(R.string.widget_continue) + " ›"
-                },
-                style = TextStyle(
-                    color = ColorProvider(WidgetColors.Primary),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-            )
+        // A coluna para antes da barragem, que fica na direita do rio.
+        Column(
+            modifier = GlanceModifier
+                .width(size.width * TEXT_WIDTH)
+                .padding(start = 16.dp, bottom = if (short) 8.dp else 12.dp),
+        ) {
+            if (!short || moment.line != BrixLine.LAST_CALL) Text(days, style = text(InkSoft, 12), maxLines = 1)
+            if (!short || moment.line == BrixLine.LAST_CALL) {
+                Text(phrase, style = text(Ink, if (short) 12 else 14, FontWeight.Bold), maxLines = 2)
+            }
         }
     }
 }
 
-private fun title(size: Int) =
-    TextStyle(color = ColorProvider(WidgetColors.TextPrimary), fontSize = size.sp, fontWeight = FontWeight.Bold)
+private const val TEXT_WIDTH = 0.54f
 
-private fun caption(color: Color) = TextStyle(color = ColorProvider(color), fontSize = 12.sp)
+private fun daysLabel(context: Context, state: WidgetState, moment: ValleyMoment): String =
+    if (state is WidgetState.Progress && state.streakDays > 0) {
+        context.resources.getQuantityString(R.plurals.widget_days_in_a_row, moment.number)
+    } else {
+        context.getString(R.string.widget_first_day)
+    }
+
+private fun phrase(context: Context, state: WidgetState, moment: ValleyMoment): String {
+    val progress = state as? WidgetState.Progress
+    return when (moment.line) {
+        BrixLine.START -> context.getString(R.string.widget_start)
+        BrixLine.DONE -> context.getString(R.string.widget_done)
+        BrixLine.LAST_CALL -> context.getString(R.string.widget_last_call)
+        BrixLine.FIRST_LOG -> context.getString(R.string.widget_first_log)
+        BrixLine.KEEP_BUILDING ->
+            context.getString(R.string.widget_keep_building, progress?.let { it.goalXp - it.dailyXp } ?: 0)
+        BrixLine.REVIEWS -> {
+            val due = progress?.dueReviews ?: 0
+            context.resources.getQuantityString(R.plurals.widget_reviews, due, due)
+        }
+    }
+}
+
+/** O que o leitor de tela fala: o que a cena mostra só em desenho vai em números. */
+private fun describe(context: Context, state: WidgetState, days: String, phrase: String): String =
+    if (state is WidgetState.Progress) {
+        context.getString(R.string.widget_description_progress, state.streakDays, state.dailyXp, state.goalXp, phrase)
+    } else {
+        "$days. $phrase"
+    }
+
+private fun text(color: Color, size: Int, weight: FontWeight = FontWeight.Medium) =
+    TextStyle(color = ColorProvider(color), fontSize = size.sp, fontWeight = weight)

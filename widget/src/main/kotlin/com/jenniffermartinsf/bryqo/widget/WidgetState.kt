@@ -19,9 +19,6 @@ sealed interface WidgetState {
     ) : WidgetState {
         val goalReached: Boolean get() = dailyXp >= goalXp
         val goalFraction: Float get() = (dailyXp.toFloat() / goalXp).coerceIn(0f, 1f)
-
-        /** Com revisões vencidas o toque abre a revisão; sem elas, a trilha. */
-        val deepLink: String get() = if (dueReviews > 0) "bryqo://review" else "bryqo://learn"
     }
 }
 
