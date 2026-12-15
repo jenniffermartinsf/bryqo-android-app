@@ -780,7 +780,7 @@ private fun ProfilePreview() {
                 xp = 30,
                 streakDays = 1,
                 completedLessons = 2,
-                account = Account("jenni@bryqo.app", isEmailVerified = true),
+                account = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true),
                 photo = null,
                 photoStatus = PhotoStatus.IDLE,
                 reminderEnabled = true,

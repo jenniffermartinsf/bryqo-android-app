@@ -118,4 +118,6 @@ class FirebaseAuthRepository @Inject constructor(
 }
 
 /** Sem e-mail (uma conta anônima, por exemplo) o progresso conta como só deste aparelho. */
-private fun FirebaseUser.toAccount(): Account? = email?.let { Account(email = it, isEmailVerified = isEmailVerified) }
+private fun FirebaseUser.toAccount(): Account? = email?.let {
+    Account(uid = uid, email = it, isEmailVerified = isEmailVerified)
+}

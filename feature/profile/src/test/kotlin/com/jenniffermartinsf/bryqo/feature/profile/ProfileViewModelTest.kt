@@ -128,14 +128,14 @@ class ProfileViewModelTest {
 
     @Test
     fun `a connected account shows its e-mail`() = runTest {
-        auth.accountState.value = Account("jenni@bryqo.app", isEmailVerified = true)
+        auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true)
         val state = viewModel().uiState.filterNotNull().first()
         assertEquals("jenni@bryqo.app", state.account?.email)
     }
 
     @Test
     fun `signing out disconnects the account and keeps the progress`() = runTest {
-        auth.accountState.value = Account("jenni@bryqo.app", isEmailVerified = true)
+        auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true)
         val viewModel = viewModel()
         viewModel.uiState.filterNotNull().test {
             assertEquals("jenni@bryqo.app", awaitItem().account?.email)
@@ -155,7 +155,7 @@ class ProfileViewModelTest {
 
     @Test
     fun `resending the confirmation link reports sent, too many and errors`() = runTest {
-        auth.accountState.value = Account("jenni@bryqo.app", isEmailVerified = false)
+        auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = false)
         val viewModel = viewModel()
         viewModel.uiState.filterNotNull().first()
 

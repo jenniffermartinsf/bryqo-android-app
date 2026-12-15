@@ -31,7 +31,8 @@ interface AuthRepository {
     suspend fun signOut()
 }
 
-data class Account(val email: String, val isEmailVerified: Boolean)
+/** [uid] identifica a conta na nuvem: é o nome do documento `users/{uid}`. */
+data class Account(val uid: String, val email: String, val isEmailVerified: Boolean)
 
 sealed interface AuthResult {
     data object Success : AuthResult
