@@ -62,7 +62,8 @@ service cloud.firestore {
       allow read: if isOwner(uid);
       // setData(merge: true) arrives as create or update; check the resulting document.
       allow create, update: if isOwner(uid) && isValidUser(request.resource.data);
-      allow delete: if false;
+      // Deleting the account removes everything that belongs to it.
+      allow delete: if isOwner(uid);
 
       match /lessonProgress/{lessonId} {
         allow read: if isOwner(uid);
@@ -70,7 +71,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['completedAt', 'mistakes'])
           && request.resource.data.completedAt is timestamp
           && isCount(request.resource.data.mistakes, 1000);
-        allow delete: if false;
+        allow delete: if isOwner(uid);
       }
     }
 
