@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -53,6 +55,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +90,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -141,6 +145,7 @@ internal fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             },
             onRemovePhoto = viewModel::removePhoto,
             onRename = viewModel::rename,
+            onSignOut = viewModel::signOut,
             onReminderChange = { enabled ->
                 val needsPermission = enabled &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -163,8 +168,10 @@ internal fun ProfileContent(
     onRemovePhoto: () -> Unit,
     onRename: (String) -> Unit,
     onReminderChange: (Boolean) -> Unit,
+    onSignOut: () -> Unit,
 ) {
     var editingName by rememberSaveable { mutableStateOf(false) }
+    var confirmingSignOut by rememberSaveable { mutableStateOf(false) }
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier
@@ -191,7 +198,27 @@ internal fun ProfileContent(
             AccountCard(uiState, onEditName = { editingName = true })
             SectionTitle(stringResource(R.string.feature_profile_notifications_section))
             ReminderCard(uiState, onReminderChange)
+            SignOutButton(onClick = { confirmingSignOut = true })
         }
+    }
+    if (confirmingSignOut) {
+        AlertDialog(
+            onDismissRequest = { confirmingSignOut = false },
+            title = { Text(stringResource(R.string.feature_profile_sign_out_title)) },
+            text = { Text(stringResource(R.string.feature_profile_sign_out_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmingSignOut = false
+                    onSignOut()
+                }) { Text(stringResource(R.string.feature_profile_sign_out_confirm), color = BryqoTheme.colors.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingSignOut = false }) {
+                    Text(stringResource(R.string.feature_profile_sign_out_cancel))
+                }
+            },
+            containerColor = BryqoTheme.colors.surface,
+        )
     }
     if (editingName) {
         RenameSheet(
@@ -446,6 +473,35 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
+private fun SignOutButton(onClick: () -> Unit) {
+    val colors = BryqoTheme.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .fillMaxWidth()
+            .clip(CardShape)
+            .border(1.dp, colors.border, CardShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 16.dp),
+    ) {
+        Icon(
+            Icons.AutoMirrored.Rounded.Logout,
+            contentDescription = null,
+            tint = colors.error,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            stringResource(R.string.feature_profile_sign_out),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.error,
+        )
+    }
+}
+
+@Composable
 private fun AccountCard(uiState: ProfileUiState, onEditName: () -> Unit) {
     val colors = BryqoTheme.colors
     Column(
@@ -546,10 +602,13 @@ private fun AccountRow(
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.textSecondary,
             )
+            // Um e-mail longo termina em reticências em vez de quebrar no meio do endereço.
             Text(
                 value,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
                 color = valueColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         trailing()
@@ -690,6 +749,7 @@ private fun ProfilePreview() {
             onRemovePhoto = {},
             onRename = {},
             onReminderChange = {},
+            onSignOut = {},
         )
     }
 }

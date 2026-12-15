@@ -130,4 +130,18 @@ class ProfileViewModelTest {
         val state = viewModel().uiState.filterNotNull().first()
         assertEquals("jenni@bryqo.app", state.account?.email)
     }
+
+    @Test
+    fun `signing out disconnects the account and keeps the progress`() = runTest {
+        auth.accountState.value = Account("jenni@bryqo.app", isEmailVerified = true)
+        val viewModel = viewModel()
+        viewModel.uiState.filterNotNull().test {
+            assertEquals("jenni@bryqo.app", awaitItem().account?.email)
+            viewModel.signOut()
+            val state = awaitItem()
+            assertNull(state.account)
+            assertEquals(30, state.xp)
+        }
+        assertEquals(listOf("signOut"), auth.calls)
+    }
 }

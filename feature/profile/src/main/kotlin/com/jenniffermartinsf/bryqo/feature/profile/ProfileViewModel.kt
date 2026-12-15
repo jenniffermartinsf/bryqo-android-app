@@ -30,7 +30,7 @@ class ProfileViewModel @Inject constructor(
     private val photoRepository: ProfilePhotoRepository,
     private val preferencesRepository: PreferencesRepository,
     private val reminderScheduler: ReminderScheduler,
-    authRepository: AuthRepository,
+    private val authRepository: AuthRepository,
     private val clock: Clock,
 ) : ViewModel() {
     private val photoStatus = MutableStateFlow(PhotoStatus.IDLE)
@@ -64,6 +64,11 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             photoStatus.value = if (photoRepository.save(uri)) PhotoStatus.IDLE else PhotoStatus.ERROR
         }
+    }
+
+    /** O app percebe a conta saindo e volta sozinho para o login. */
+    fun signOut() {
+        viewModelScope.launch { authRepository.signOut() }
     }
 
     fun removePhoto() {

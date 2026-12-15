@@ -51,4 +51,9 @@
     <string name="feature_profile_reminder_title">Lembrete diário</string>
     <string name="feature_profile_reminder_description">Avise quando a sequência estiver em risco</string>
     <string name="feature_profile_reminder_blocked">As notificações estão bloqueadas. Libere nas configurações do Android para receber o lembrete.</string>
+    <string name="feature_profile_sign_out">Sair da conta</string>
+    <string name="feature_profile_sign_out_title">Sair da conta?</string>
+    <string name="feature_profile_sign_out_message">Seu progresso continua salvo neste aparelho. Para voltar a estudar, é só entrar de novo.</string>
+    <string name="feature_profile_sign_out_confirm">Sair</string>
+    <string name="feature_profile_sign_out_cancel">Continuar conectado</string>
 </resources>
