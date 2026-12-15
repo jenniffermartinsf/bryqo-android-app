@@ -13,10 +13,15 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.jenniffermartinsf.bryqo.StartDestination
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.navigation.BryqoNavHost
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
@@ -28,7 +33,8 @@ import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
  */
 @Composable
 fun BryqoApp(
-    startWithOnboarding: Boolean,
+    startDestination: StartDestination,
+    isSignedIn: Boolean,
     pendingDeepLink: DeepLink?,
     onDeepLinkHandled: () -> Unit,
     appState: BryqoAppState = rememberBryqoAppState(),
@@ -40,9 +46,19 @@ fun BryqoApp(
         if (showBar) navigationState.show() else navigationState.hide()
     }
 
-    LaunchedEffect(pendingDeepLink, startWithOnboarding) {
-        // Antes do onboarding não há trilha para abrir: o link espera.
-        if (pendingDeepLink != null && !startWithOnboarding) {
+    // A primeira tela é decidida uma vez; depois, quem muda de tela é a navegação.
+    val initialDestination = remember { startDestination }
+
+    // Sair da conta, de qualquer aba, leva ao login e apaga a pilha: voltar não reabre o app.
+    var wasSignedIn by remember { mutableStateOf(isSignedIn) }
+    LaunchedEffect(isSignedIn) {
+        if (wasSignedIn && !isSignedIn) appState.navigateToSignIn()
+        wasSignedIn = isSignedIn
+    }
+
+    LaunchedEffect(pendingDeepLink, startDestination) {
+        // Antes do onboarding e da conta não há trilha para abrir: o link espera.
+        if (pendingDeepLink != null && startDestination == StartDestination.APP) {
             appState.handle(pendingDeepLink)
             onDeepLinkHandled()
         }
@@ -96,7 +112,7 @@ fun BryqoApp(
         },
     ) {
         Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BryqoNavHost(appState = appState, startWithOnboarding = startWithOnboarding)
+            BryqoNavHost(appState = appState, startDestination = initialDestination, isSignedIn = isSignedIn)
         }
     }
 }

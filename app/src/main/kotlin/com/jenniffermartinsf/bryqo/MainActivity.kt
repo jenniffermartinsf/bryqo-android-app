@@ -60,7 +60,8 @@ class MainActivity : ComponentActivity() {
                 ) { showApp ->
                     if (showApp && ready != null) {
                         BryqoApp(
-                            startWithOnboarding = !ready.hasCompletedOnboarding,
+                            startDestination = ready.startDestination,
+                            isSignedIn = ready.isSignedIn,
                             pendingDeepLink = deepLink,
                             onDeepLinkHandled = viewModel::onDeepLinkHandled,
                         )

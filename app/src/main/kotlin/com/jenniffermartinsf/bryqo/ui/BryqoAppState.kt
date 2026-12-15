@@ -7,13 +7,13 @@ import androidx.compose.runtime.remember
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.LoginRoute
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.SignUpRoute
+import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnGraph
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
@@ -49,11 +49,23 @@ class BryqoAppState(val navController: NavHostController) {
         navController.navigate(
             destination.route,
             navOptions {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                // A trilha é a base da pilha das abas. O início do grafo não serve: pode ser o
+                // onboarding ou o login, que já saíram da pilha.
+                popUpTo<LearnRoute> { saveState = true }
                 launchSingleTop = true
                 restoreState = true
             },
         )
+    }
+
+    /** Entra no app com a conta pronta: onboarding e telas de conta saem da pilha. */
+    fun navigateToApp() {
+        navController.navigate(LearnGraph, navOptions { popUpTo(navController.graph.id) { inclusive = true } })
+    }
+
+    /** Sem conta, só o login: a pilha inteira some, e voltar fecha o app. */
+    fun navigateToSignIn() {
+        navController.navigate(LoginRoute, navOptions { popUpTo(navController.graph.id) { inclusive = true } })
     }
 
     fun handle(deepLink: DeepLink) {
