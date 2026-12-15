@@ -21,10 +21,6 @@ class AchievementsViewModel @Inject constructor(progressRepository: ProgressRepo
     val uiState: StateFlow<AchievementsUiState?> = progressRepository.userState
         .map { user -> achievementsUiState(user.progress, LocalDate.now(clock)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    val ranking: StateFlow<RankingUiState?> = progressRepository.userState
-        .map { user -> rankingUiState(user.profile?.displayName.orEmpty(), user.progress, LocalDate.now(clock)) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
 data class AchievementsUiState(

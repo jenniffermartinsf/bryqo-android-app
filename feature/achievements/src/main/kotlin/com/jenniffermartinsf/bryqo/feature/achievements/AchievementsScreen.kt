@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,17 +32,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -65,9 +58,6 @@ import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import java.time.LocalDate
 
 private object AchievementColors {
-    val Segment = Color(0xFF262B27)
-    val SegmentSelected = Color(0xFF313631)
-    val SegmentText = Color(0xFFB4B9B2)
     val LevelBadge = Color(0xFF2D3B3F)
     val LevelBadgeBorder = Color(0xFF34454B)
     val Track = Color(0xFF313631)
@@ -89,13 +79,11 @@ private val CardShape = RoundedCornerShape(20.dp)
 @Composable
 internal fun AchievementsScreen(viewModel: AchievementsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val ranking by viewModel.ranking.collectAsStateWithLifecycle()
-    uiState?.let { AchievementsContent(it, ranking) }
+    uiState?.let { AchievementsContent(it) }
 }
 
 @Composable
-internal fun AchievementsContent(uiState: AchievementsUiState, ranking: RankingUiState?) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+internal fun AchievementsContent(uiState: AchievementsUiState) {
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier
@@ -116,57 +104,10 @@ internal fun AchievementsContent(uiState: AchievementsUiState, ranking: RankingU
                 color = BryqoTheme.colors.textPrimary,
                 modifier = Modifier.semantics { heading() },
             )
-            SegmentedTabs(
-                labels = listOf(
-                    stringResource(R.string.feature_achievements_tab_achievements),
-                    stringResource(R.string.feature_achievements_tab_ranking),
-                ),
-                selected = tab,
-                onSelect = { tab = it },
-            )
-            if (tab == 0) {
-                LevelCard(uiState)
-                StatsRow(uiState)
-                ActivityCard(uiState.activity)
-                Milestones(uiState.achievements)
-            } else {
-                ranking?.let { RankingTab(it) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(AchievementColors.Segment, shape)
-            .border(1.dp, BryqoTheme.colors.border, shape)
-            .padding(5.dp)
-            .selectableGroup(),
-    ) {
-        labels.forEachIndexed { index, label ->
-            val isSelected = index == selected
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(38.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (isSelected) AchievementColors.SegmentSelected else Color.Transparent)
-                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) }),
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.sp,
-                    ),
-                    color = if (isSelected) BryqoTheme.colors.textPrimary else AchievementColors.SegmentText,
-                )
-            }
+            LevelCard(uiState)
+            StatsRow(uiState)
+            ActivityCard(uiState.activity)
+            Milestones(uiState.achievements)
         }
     }
 }
@@ -425,7 +366,6 @@ private fun AchievementsPreview() {
                 ),
                 today,
             ),
-            ranking = null,
         )
     }
 }

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_achievements_title">Conquistas</string>
-    <string name="feature_achievements_tab_achievements">Conquistas</string>
-    <string name="feature_achievements_tab_ranking">Ranking</string>
 
     <!-- Nível -->
     <string name="feature_achievements_level">Nível %1$d</string>
@@ -33,21 +31,4 @@
     <string name="feature_achievements_in_progress">Em progresso · %1$d/%2$d</string>
     <string name="feature_achievements_unlocked_a11y">%1$s, desbloqueado. %2$s</string>
     <string name="feature_achievements_in_progress_a11y">%1$s, em progresso, %2$d de %3$d. %4$s</string>
-
-    <!-- Ranking -->
-    <string name="feature_achievements_ranking_title">Ranking de amigos</string>
-    <string name="feature_achievements_ranking_league">Semana atual · Liga do Vale</string>
-    <string name="feature_achievements_ranking_position">#%1$d</string>
-    <string name="feature_achievements_ranking_position_a11y">Você está em %1$dº lugar</string>
-    <string name="feature_achievements_ranking_xp">%1$d XP</string>
-    <string name="feature_achievements_ranking_you">Você</string>
-    <string name="feature_achievements_ranking_you_named">%1$s (você)</string>
-    <string name="feature_achievements_ranking_level">Nível %1$s</string>
-    <string name="feature_achievements_ranking_no_streak">Sem sequência ativa</string>
-    <plurals name="feature_achievements_ranking_streak">
-        <item quantity="one">Sequência de %1$d dia</item>
-        <item quantity="many">Sequência de %1$d dias</item>
-        <item quantity="other">Sequência de %1$d dias</item>
-    </plurals>
-    <string name="feature_achievements_ranking_row_a11y">%1$dº lugar, %2$s, %3$d XP na semana</string>
 </resources>
