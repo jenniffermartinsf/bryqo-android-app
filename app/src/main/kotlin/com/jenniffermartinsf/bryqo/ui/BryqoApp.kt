@@ -21,8 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.navigation.NavDestination.Companion.hasRoute
 import com.jenniffermartinsf.bryqo.StartDestination
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.navigation.BryqoNavHost
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
 import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
@@ -35,6 +37,7 @@ import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
 fun BryqoApp(
     startDestination: StartDestination,
     isSignedIn: Boolean,
+    hasCompletedOnboarding: Boolean,
     pendingDeepLink: DeepLink?,
     onDeepLinkHandled: () -> Unit,
     appState: BryqoAppState = rememberBryqoAppState(),
@@ -54,6 +57,12 @@ fun BryqoApp(
     LaunchedEffect(isSignedIn) {
         if (wasSignedIn && !isSignedIn) appState.navigateToSignIn()
         wasSignedIn = isSignedIn
+    }
+
+    // Entrou pelo "Já tenho conta" e a nuvem trouxe o perfil: o onboarding já foi feito em outro aparelho.
+    val onOnboarding = currentDestination?.hasRoute<OnboardingRoute>() == true
+    LaunchedEffect(isSignedIn, hasCompletedOnboarding, onOnboarding) {
+        if (isSignedIn && hasCompletedOnboarding && onOnboarding) appState.navigateToApp()
     }
 
     LaunchedEffect(pendingDeepLink, startDestination) {

@@ -60,6 +60,8 @@ class BryqoAppState(val navController: NavHostController) {
 
     /** Entra no app com a conta pronta: onboarding e telas de conta saem da pilha. */
     fun navigateToApp() {
+        // Já na trilha (o onboarding e a sincronização podem pedir isto juntos): nada a fazer.
+        if (navController.currentDestination?.hierarchy?.any { it.hasRoute<LearnGraph>() } == true) return
         navController.navigate(LearnGraph, navOptions { popUpTo(navController.graph.id) { inclusive = true } })
     }
 

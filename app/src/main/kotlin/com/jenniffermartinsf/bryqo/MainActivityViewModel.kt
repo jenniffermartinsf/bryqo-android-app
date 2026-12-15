@@ -6,6 +6,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.RefreshDayUseCase
+import com.jenniffermartinsf.bryqo.domain.usecase.SyncProgressUseCase
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -24,6 +25,7 @@ class MainActivityViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val contentRepository: ContentRepository,
     private val refreshDay: RefreshDayUseCase,
+    private val syncProgress: SyncProgressUseCase,
 ) : ViewModel() {
     val uiState: StateFlow<MainUiState> = combine(progressRepository.userState, authRepository.account) {
             user,
@@ -42,6 +44,8 @@ class MainActivityViewModel @Inject constructor(
             refreshDay()
             // Quem confirmou o e-mail no app de e-mail volta e já vê o selo atualizado.
             authRepository.refreshAccount()
+            // Progresso feito em outro aparelho (ou no iPhone) chega ao voltar para o app.
+            syncProgress()
             contentRepository.refresh()
         }
     }

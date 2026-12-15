@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo
 
 import android.app.Application
+import com.jenniffermartinsf.bryqo.core.data.cloud.CloudSync
 import com.jenniffermartinsf.bryqo.core.data.cloud.ForegroundActivity
 import com.jenniffermartinsf.bryqo.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
@@ -18,11 +19,15 @@ class BryqoApplication : Application() {
     @Inject
     lateinit var widgetUpdater: WidgetUpdater
 
+    @Inject
+    lateinit var cloudSync: CloudSync
+
     /** Vive enquanto o processo vive: é o tempo em que o progresso pode mudar. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
         widgetUpdater.start(appScope)
+        cloudSync.start(appScope)
     }
 }
