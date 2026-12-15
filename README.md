@@ -10,6 +10,8 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 
 > **Status:** em fase final. As telas principais, a conta, o backup na nuvem, o lembrete diário e o widget estão prontos e testados; faltam os preparativos para a Play Store. O roteiro completo está em [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
 
+[Política de privacidade](https://jenniffermartinsf.github.io/bryqo-android-app/privacidade/) · [Excluir conta](https://jenniffermartinsf.github.io/bryqo-android-app/excluir-conta/)
+
 <br/>
 
 [![CI](https://github.com/jenniffermartinsf/bryqo-android-app/actions/workflows/ci.yml/badge.svg)](https://github.com/jenniffermartinsf/bryqo-android-app/actions/workflows/ci.yml)
@@ -247,6 +249,8 @@ feature/learn/
 ## 🚦 CI
 
 O [workflow](.github/workflows/ci.yml) roda a cada push na `main` e em todo pull request: `ktlintCheck`, `lintDebug`, os testes unitários e o `assembleDebug`. Os relatórios ficam como artefato de cada execução. O `google-services.json` real não vai para o repositório: o CI compila com o de exemplo em [`ci/`](ci/google-services.json).
+
+As páginas públicas (política de privacidade e exclusão de conta) ficam em [`site/`](site) e são publicadas no GitHub Pages por [outro workflow](.github/workflows/pages.yml), só quando mudam.
 
 ---
 
