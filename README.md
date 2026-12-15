@@ -115,6 +115,7 @@ bryqo-android-app/
     ├── backpack/         # Mochila: revisões agendadas (SM-2) e notas offline das lições
     ├── achievements/     # Conquistas: nível, números, últimos 35 dias, marcos e ranking semanal
     └── profile/          # Perfil: foto, nome, números da conta e lembrete diário
+widget/                   # Glance: sequência, meta do dia e revisões na tela inicial
 ```
 
 **Regras de dependência:** `feature → core:domain, core:designsystem`; `core:data → core:domain`; `app → tudo`. Nenhuma feature depende de outra: a trilha recebe as telas de lição e revisão como parâmetro, e quem as liga é o [`BryqoNavHost`](app/src/main/kotlin/com/jenniffermartinsf/bryqo/navigation/BryqoNavHost.kt).
@@ -158,7 +159,7 @@ feature/learn/
 | **Navegação** | Navigation Compose com rotas `@Serializable` e deep links `bryqo://learn` e `bryqo://review` |
 | **Injeção de dependência** | Hilt (KSP) |
 | **Persistência** | Room (schema exportado em [`core/data/schemas`](core/data/schemas), migrações testadas no aparelho) e DataStore |
-| **Segundo plano** | WorkManager (lembrete diário às 19h), Photo Picker para a foto de perfil |
+| **Fora do app** | WorkManager (lembrete diário às 19h), widget em Glance, Photo Picker para a foto de perfil |
 | **Rede** | Retrofit 3, OkHttp 5, kotlinx.serialization |
 | **Build** | Gradle Kotlin DSL, version catalog, convention plugins, AGP 9 |
 | **Qualidade** | ktlint, Android Lint, GitHub Actions |
@@ -168,7 +169,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**136 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**141 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -194,6 +195,7 @@ feature/learn/
 | `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, tentativas demais, janela do Google fechada |
 | `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
 | `StartDestinationTest` | Onboarding primeiro (com ou sem conta), login para quem está sem conta, trilha com os dois prontos |
+| `WidgetStateTest` | Nada antes do onboarding, meta zerada e sequência em risco na virada do dia antes de abrir o app, sequência perdida sem proteção, toque que abre a revisão só quando há uma |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
 
 ```bash
@@ -235,7 +237,7 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 - [x] **Fundação:** build multimódulo, CI, domínio portado com testes, Room, DataStore, catálogo remoto, design system e navegação
 - [ ] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 8 passos
 - [ ] **Nuvem e conta:** ~~Firebase Auth e login com Google~~ (feito), sincronização com o Firestore, login com Apple, excluir conta
-- [ ] **Fora do app:** ~~lembrete diário com WorkManager~~ (feito) e widget com Glance
+- [x] **Fora do app:** lembrete diário com WorkManager e widget com Glance
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
 
 ---
