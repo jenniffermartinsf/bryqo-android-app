@@ -168,7 +168,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**134 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**136 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -184,14 +184,14 @@ feature/learn/
 | `AchievementsUiStateTest` | Janela de 35 dias a partir do histórico, ordem dos marcos e progresso limitado à meta |
 | `ActivityDatesStorageTest` · `MigrationTest` | Histórico de dias de estudo e XP por dia no Room; migrações 1 → 2 (histórico pela sequência atual) e 2 → 3 (XP do último dia de estudo) |
 | `DailyReminderTest` | Próximo lembrete às 19h (hoje ou amanhã, virada de mês e de ano) e aviso só com a sequência em risco |
-| `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada, sair da conta mantendo o progresso; foto reduzida a 512 px no aparelho |
+| `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada, sair da conta mantendo o progresso, reenvio do e-mail de confirmação (enviado, limite de tentativas, erro); foto reduzida a 512 px no aparelho |
 | `RankingUiStateTest` | Posição pelo XP da semana, empate a favor da pessoa, pódio e XP dos amigos ao longo da semana |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária e catálogo vazio |
 | `LessonFlowTest` · `LessonViewModelTest` | Verificar só com resposta, erro custa um coração na hora, ordem exata na ordenação, rastreio que revela o valor certo e cobra os erros no fim, busca binária que estreita a janela, retorno legível com o último coração, lição e revisão salvas no fim |
 | `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso e desbloqueio da unidade seguinte |
 | `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
-| `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, janela do Google fechada |
+| `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, tentativas demais, janela do Google fechada |
 | `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
 | `StartDestinationTest` | Onboarding primeiro (com ou sem conta), login para quem está sem conta, trilha com os dois prontos |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
