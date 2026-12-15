@@ -1,0 +1,137 @@
+/* Identidade do app: as cores vêm de BryqoDarkColors e ValleyScene. Sem fontes de fora: o app usa a do sistema. */
+:root {
+  --fundo: #101411;
+  --cartao: #1c211d;
+  --elevado: #262b27;
+  --borda: #2e352f;
+  --texto: #e6eae7;
+  --texto-2: #a9b1ab;
+  --verde: #90d6a1;
+  --verde-base: #1a6136;
+  --sobre-verde: #0e2a17;
+  --sol: #f5b83d;
+  --rio: #58a6ff;
+  --coral: #ff6b4a;
+  --mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 32px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 17px/1.65 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+p, ul, ol, dl { margin: 0; }
+strong { font-weight: 600; }
+a { color: var(--verde); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--sol); outline-offset: 3px; border-radius: 6px; }
+
+.pular { position: absolute; left: 16px; top: -60px; z-index: 5; background: var(--verde); color: var(--sobre-verde); padding: 10px 16px; border-radius: 12px; }
+.pular:focus { top: 12px; }
+
+/* Leitura: a barra de progresso da lição */
+.leitura { position: fixed; inset: 0 0 auto; height: 5px; z-index: 4; background: var(--elevado); display: none; }
+.leitura::after { content: ""; position: absolute; inset: 0; background: var(--verde); border-radius: 0 5px 5px 0; transform-origin: left; transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  .leitura { display: block; }
+  .leitura::after { animation: ler linear both; animation-timeline: scroll(root); }
+}
+@keyframes ler { to { transform: scaleX(1); } }
+
+/* O vale */
+.vale { position: relative; isolation: isolate; overflow: hidden; min-height: 470px; background: linear-gradient(#0f1a2c, #1b2030 62%); }
+.vale > svg { position: absolute; inset: auto 0 0; width: 100%; height: 100%; z-index: -1; }
+.vale .miolo { position: relative; max-width: 1000px; min-height: 470px; margin: 0 auto; padding: 28px 24px 0; }
+.marca { display: inline-flex; align-items: center; gap: 10px; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 18px; }
+.marca img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #618e6c; }
+.vale h1 { font-size: clamp(34px, 6vw, 54px); font-weight: 800; letter-spacing: -0.02em; max-width: 12ch; }
+.comando { display: block; margin: 44px 0 12px; font: 500 14px/1.4 var(--mono); color: var(--verde); }
+.vale .apoio { margin-top: 14px; max-width: 34ch; color: #cfd6d1; }
+.brix { position: absolute; right: 48px; bottom: 26px; width: 250px; text-align: center; }
+.brix img { width: 210px; height: auto; display: block; margin: 0 auto -10px; position: relative; }
+.troncos { display: block; width: 100%; height: auto; }
+
+main { max-width: 720px; margin: 0 auto; padding: 48px 24px 72px; }
+section { margin-top: 56px; }
+section > h2 { font-size: 27px; font-weight: 700; margin-bottom: 14px; }
+section > p + p, section > p + ul, section > ul + p { margin-top: 14px; }
+section ul:not([class]) { padding-left: 20px; }
+section ul:not([class]) li + li { margin-top: 8px; }
+section ul:not([class]) li::marker { color: var(--verde); }
+
+/* Cartão de resumo: o que importa antes do texto longo */
+.resumo { background: var(--cartao); border: 1px solid color-mix(in srgb, var(--verde) 40%, transparent); border-radius: 24px; padding: 26px; }
+.resumo h2 { font-size: 22px; margin-bottom: 14px; }
+.resumo ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+.resumo li { padding-left: 34px; position: relative; }
+.resumo li::before { content: ""; position: absolute; left: 0; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e2a17' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.7 3.7 7.3-8'/%3E%3C/svg%3E") center/18px no-repeat; }
+
+/* O que guardamos, com o lugar de cada coisa */
+.dados { border: 1px solid var(--borda); border-radius: 20px; background: var(--cartao); margin-top: 20px; }
+.dados > div { padding: 18px 20px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; }
+.dados > div + div { border-top: 1px solid var(--borda); }
+.dados dt { font-weight: 600; }
+.dados dd { margin: 0; }
+.dados .que { grid-column: 1 / -1; color: var(--texto-2); font-size: 16px; }
+.dados + p { margin-top: 22px; }
+.onde { font: 500 13px/1.4 var(--mono); padding: 4px 10px; border-radius: 99px; background: #1f2d3a; color: #9ccaff; white-space: nowrap; }
+.onde.aparelho { background: #2d3c31; color: var(--verde); }
+
+/* Passos: a trilha de lições */
+.trilha { list-style: none; padding: 0; counter-reset: passo; margin-top: 24px; }
+.trilha li { counter-increment: passo; position: relative; padding: 4px 0 34px 82px; min-height: 92px; }
+.trilha li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 21px; background: var(--verde); color: var(--sobre-verde); box-shadow: 0 5px 0 var(--verde-base); z-index: 1; }
+.trilha li:not(:last-child)::after { content: ""; position: absolute; left: 23px; top: 40px; bottom: -8px; width: 10px; background: #355b40; }
+.trilha li:last-child { padding-bottom: 0; }
+.trilha li:last-child::before { background: var(--sol); color: #2c2108; box-shadow: 0 5px 0 #8f6410; }
+.trilha h3 { font-size: 19px; font-weight: 700; }
+.trilha p { color: var(--texto-2); margin-top: 4px; }
+
+/* Botão 3D do app */
+.botao { display: inline-block; margin: 22px 0 10px; padding: 15px 26px; border-radius: 18px; background: var(--verde); color: var(--sobre-verde); font-weight: 700; text-decoration: none; box-shadow: 0 5px 0 var(--verde-base); transition: transform .12s, box-shadow .12s; }
+.botao:active { transform: translateY(5px); box-shadow: 0 0 0 var(--verde-base); }
+.nota { color: var(--texto-2); font-size: 16px; }
+
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.duas > div { border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); padding: 22px; }
+.duas h3 { font-size: 19px; margin-bottom: 10px; }
+.duas ul { padding-left: 18px; }
+.duas li + li { margin-top: 8px; }
+.apaga h3 { color: var(--coral); }
+.fica h3 { color: var(--sol); }
+
+.portas { display: grid; gap: 14px; list-style: none; padding: 0; }
+.portas a { display: block; padding: 22px; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); color: var(--texto-2); text-decoration: none; }
+.portas a:hover { border-color: var(--verde); }
+.portas strong { display: block; color: var(--texto); font-size: 20px; }
+
+footer { border-top: 1px solid var(--borda); }
+footer div { max-width: 720px; margin: 0 auto; padding: 26px 24px 44px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; color: var(--texto-2); }
+
+@media (max-width: 760px) {
+  .vale, .vale .miolo { min-height: 560px; }
+  .comando { margin-top: 30px; }
+  /* O sol nasce atrás do morro: no alto ele ficaria sob o texto. */
+  .sol { transform: translate(-198px, 152px); }
+  .longe { display: none; }
+  .brix { right: 20px; bottom: 18px; width: 176px; }
+  .brix img { width: 150px; }
+  main { padding-top: 36px; }
+  .duas { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .botao { transition: none; }
+}
+@media print {
+  body { background: #fff; color: #000; }
+  .vale, .leitura, footer { display: none; }
+}
