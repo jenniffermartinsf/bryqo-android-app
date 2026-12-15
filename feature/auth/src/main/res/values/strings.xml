@@ -41,6 +41,7 @@
     <string name="feature_auth_message_invalid_credentials">E-mail ou senha não conferem.</string>
     <string name="feature_auth_message_email_in_use">Já existe uma conta com esse e-mail. Que tal entrar?</string>
     <string name="feature_auth_message_weak_password">Escolha uma senha mais forte.</string>
+    <string name="feature_auth_message_too_many">Muitas tentativas seguidas. Espere alguns minutos e tente de novo.</string>
     <string name="feature_auth_message_network">Sem conexão. Confira a internet e tente de novo.</string>
     <string name="feature_auth_message_unknown">Algo deu errado. Tente de novo.</string>
     <string name="feature_auth_message_reset_sent">Enviamos um link para redefinir a senha no seu e-mail.</string>

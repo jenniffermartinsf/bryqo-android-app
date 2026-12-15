@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -43,6 +44,7 @@ class AuthErrorsTest {
     @Test
     fun networkAndGoogleWindow() {
         assertEquals(AuthError.NETWORK, FirebaseNetworkException("offline").toAuthError())
+        assertEquals(AuthError.TOO_MANY_REQUESTS, FirebaseTooManyRequestsException("espere").toAuthError())
         assertEquals(AuthError.CANCELLED, GetCredentialCancellationException().toAuthError())
         assertEquals(AuthError.UNAVAILABLE, NoCredentialException().toAuthError())
         assertEquals(AuthError.UNKNOWN, IllegalStateException().toAuthError())

@@ -244,6 +244,7 @@ internal val AuthMessage.text: Int
         AuthMessage.EMAIL_IN_USE -> R.string.feature_auth_message_email_in_use
         AuthMessage.WEAK_PASSWORD -> R.string.feature_auth_message_weak_password
         AuthMessage.NETWORK -> R.string.feature_auth_message_network
+        AuthMessage.TOO_MANY_REQUESTS -> R.string.feature_auth_message_too_many
         AuthMessage.UNKNOWN -> R.string.feature_auth_message_unknown
     }
 

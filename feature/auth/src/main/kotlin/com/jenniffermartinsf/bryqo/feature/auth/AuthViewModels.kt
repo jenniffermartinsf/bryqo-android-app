@@ -29,6 +29,7 @@ enum class AuthMessage(val isError: Boolean) {
     EMAIL_IN_USE(isError = true),
     WEAK_PASSWORD(isError = true),
     NETWORK(isError = true),
+    TOO_MANY_REQUESTS(isError = true),
     UNKNOWN(isError = true),
 }
 
@@ -103,6 +104,7 @@ internal fun AuthError.toMessage(): AuthMessage? = when (this) {
     AuthError.EMAIL_IN_USE -> AuthMessage.EMAIL_IN_USE
     AuthError.WEAK_PASSWORD -> AuthMessage.WEAK_PASSWORD
     AuthError.NETWORK -> AuthMessage.NETWORK
+    AuthError.TOO_MANY_REQUESTS -> AuthMessage.TOO_MANY_REQUESTS
     AuthError.UNAVAILABLE -> AuthMessage.UNAVAILABLE
     AuthError.CANCELLED -> null
     AuthError.UNKNOWN -> AuthMessage.UNKNOWN

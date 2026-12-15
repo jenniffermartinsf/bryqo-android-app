@@ -112,6 +112,15 @@ class FakeAuthRepository(var result: AuthResult = AuthResult.Success) : AuthRepo
         return result
     }
 
+    override suspend fun sendEmailVerification(): AuthResult {
+        calls += "verify"
+        return result
+    }
+
+    override suspend fun refreshAccount() {
+        calls += "refresh"
+    }
+
     override suspend fun signOut() {
         calls += "signOut"
         accountState.value = null

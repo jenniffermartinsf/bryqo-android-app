@@ -20,8 +20,11 @@ import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.tasks.await
 
 /** Conta no Firebase Auth, o mesmo projeto do app iOS: e-mail e senha ou conta Google. */
@@ -32,11 +35,17 @@ class FirebaseAuthRepository @Inject constructor(
     @param:GoogleWebClientId private val googleWebClientId: String,
 ) : AuthRepository {
 
-    override val account: Flow<Account?> = callbackFlow {
-        val listener = FirebaseAuth.AuthStateListener { trySend(it.currentUser?.toAccount()) }
+    /** O Firebase não avisa quando um `reload()` muda a conta: este contador faz a releitura. */
+    private val reloads = MutableStateFlow(0)
+
+    private val authState = callbackFlow {
+        val listener = FirebaseAuth.AuthStateListener { trySend(Unit) }
         auth.addAuthStateListener(listener)
         awaitClose { auth.removeAuthStateListener(listener) }
-    }.distinctUntilChanged()
+    }
+
+    override val account: Flow<Account?> = combine(authState, reloads) { _, _ -> auth.currentUser?.toAccount() }
+        .distinctUntilChanged()
 
     override suspend fun signInWithEmail(email: String, password: String): AuthResult = attempt {
         auth.signInWithEmailAndPassword(email, password).await()
@@ -68,6 +77,22 @@ class FirebaseAuthRepository @Inject constructor(
 
     override suspend fun sendPasswordReset(email: String): AuthResult = attempt {
         auth.sendPasswordResetEmail(email).await()
+    }
+
+    override suspend fun sendEmailVerification(): AuthResult = attempt {
+        checkNotNull(auth.currentUser).sendEmailVerification().await()
+    }
+
+    override suspend fun refreshAccount() {
+        val user = auth.currentUser ?: return
+        // Sem internet a conta fica como estava; na próxima volta ao app tenta de novo.
+        try {
+            user.reload().await()
+            reloads.update { it + 1 }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
     }
 
     override suspend fun signOut() {

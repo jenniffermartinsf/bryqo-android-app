@@ -18,6 +18,15 @@ interface AuthRepository {
 
     suspend fun sendPasswordReset(email: String): AuthResult
 
+    /** Manda de novo o link de confirmação para o e-mail da conta. */
+    suspend fun sendEmailVerification(): AuthResult
+
+    /**
+     * Pergunta à nuvem se algo mudou na conta, como o e-mail confirmado em outro app. A conta
+     * guardada no aparelho não sabe disso sozinha.
+     */
+    suspend fun refreshAccount()
+
     /** Desconecta a conta. O progresso continua no aparelho; o app volta para o login. */
     suspend fun signOut()
 }
@@ -42,6 +51,9 @@ enum class AuthError {
 
     /** Sem internet ou servidor fora do ar: dá para tentar de novo. */
     NETWORK,
+
+    /** Tentativas demais em pouco tempo: a nuvem pede para esperar. */
+    TOO_MANY_REQUESTS,
 
     /** O login na nuvem ainda não foi configurado neste build. */
     UNAVAILABLE,

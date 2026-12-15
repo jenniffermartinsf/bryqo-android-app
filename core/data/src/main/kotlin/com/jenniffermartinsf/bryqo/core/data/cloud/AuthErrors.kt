@@ -27,6 +27,7 @@ internal fun Throwable.toAuthError(): AuthError = when (this) {
     is FirebaseAuthInvalidCredentialsException, is FirebaseAuthInvalidUserException -> AuthError.INVALID_CREDENTIALS
     is FirebaseAuthException ->
         if (errorCode == OPERATION_NOT_ALLOWED) AuthError.UNAVAILABLE else AuthError.UNKNOWN
-    is FirebaseNetworkException, is FirebaseTooManyRequestsException -> AuthError.NETWORK
+    is FirebaseNetworkException -> AuthError.NETWORK
+    is FirebaseTooManyRequestsException -> AuthError.TOO_MANY_REQUESTS
     else -> AuthError.UNKNOWN
 }
