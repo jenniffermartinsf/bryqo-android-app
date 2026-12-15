@@ -53,7 +53,7 @@ Esta é a versão Android, escrita do zero em Kotlin e Jetpack Compose, com as m
 |---|---|
 | **Catálogo de lições** ([`catalog.json`](core/data/src/main/assets/catalog.json)) | Mesmo formato do iOS, mas a fonte agora é este repositório: o app baixa o arquivo pelo GitHub e leva uma cópia no APK para abrir sem internet. Um push na `main` atualiza o conteúdo de quem já tem o app. |
 | **Regras de negócio** | SM-2, busca binária, níveis, corações, sequência, meta diária e conquistas, portados para o módulo [`core:domain`](core/domain) com os mesmos casos de teste. |
-| **Conta** | O mesmo projeto Firebase (`bryqo-app`): e-mail e senha ou conta Google pelo Credential Manager ([`FirebaseAuthRepository`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirebaseAuthRepository.kt)). Quem pulou o login no começo entra depois pelo Perfil. |
+| **Conta** | O mesmo projeto Firebase (`bryqo-app`): e-mail e senha ou conta Google pelo Credential Manager ([`FirebaseAuthRepository`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirebaseAuthRepository.kt)). A conta é obrigatória: depois do onboarding vem o cadastro, e o Perfil tem a opção de sair. |
 | **Backup na nuvem** (Fase 5) | O mesmo projeto Firebase e o mesmo documento `users/{uid}`: com a mesma conta, o progresso é o mesmo no iPhone e no Android. Até lá, o app usa um backup local ([`LocalOnlyCloudBackup`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/LocalOnlyCloudBackup.kt)). |
 
 ---
@@ -168,7 +168,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**130 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**134 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -184,7 +184,7 @@ feature/learn/
 | `AchievementsUiStateTest` | Janela de 35 dias a partir do histórico, ordem dos marcos e progresso limitado à meta |
 | `ActivityDatesStorageTest` · `MigrationTest` | Histórico de dias de estudo e XP por dia no Room; migrações 1 → 2 (histórico pela sequência atual) e 2 → 3 (XP do último dia de estudo) |
 | `DailyReminderTest` | Próximo lembrete às 19h (hoje ou amanhã, virada de mês e de ano) e aviso só com a sequência em risco |
-| `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada; foto reduzida a 512 px no aparelho |
+| `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada, sair da conta mantendo o progresso; foto reduzida a 512 px no aparelho |
 | `RankingUiStateTest` | Posição pelo XP da semana, empate a favor da pessoa, pódio e XP dos amigos ao longo da semana |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária e catálogo vazio |
@@ -193,6 +193,7 @@ feature/learn/
 | `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
 | `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, janela do Google fechada |
 | `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
+| `StartDestinationTest` | Onboarding primeiro (com ou sem conta), login para quem está sem conta, trilha com os dois prontos |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
 
 ```bash
