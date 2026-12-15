@@ -111,7 +111,7 @@ bryqo-android-app/
     ├── valley/           # Vale: a obra da unidade atual, a próxima lição e a meta do dia
     ├── learn/            # Trilha em zigue-zague por unidade (grafo que contém lição e revisão)
     ├── lesson/           # Lição passo a passo: leitura, exercícios, rastreio, busca binária e conclusão
-    ├── review/           # Revisões vencidas
+    ├── review/           # Revisões: o que fazer agora e a agenda por dia (RecyclerView dentro do Compose)
     ├── backpack/         # Mochila: revisões agendadas (SM-2) e notas offline das lições
     ├── achievements/     # Conquistas: nível, números, últimos 35 dias, marcos e ranking semanal
     └── profile/          # Perfil: foto, nome, números da conta e lembrete diário
@@ -169,7 +169,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**162 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**166 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -197,6 +197,7 @@ feature/learn/
 | `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, tentativas demais, janela do Google fechada |
 | `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
 | `StartDestinationTest` | Onboarding primeiro (com ou sem conta), login para quem está sem conta, trilha com os dois prontos |
+| `ReviewAgendaTest` · `ReviewStateTest` | Revisões agrupadas por dia, resumo do que venceu, próxima revisão quando está tudo em dia, lição fora do catálogo ignorada, força da memória |
 | `WidgetStateTest` | Nada antes do onboarding, meta zerada e sequência em risco na virada do dia antes de abrir o app, sequência perdida sem proteção |
 | `ValleyMomentTest` | Um tronco com qualquer XP e o último só com a meta, número vazado até garantir o dia, aviso da noite antes das revisões, toque que abre o que a frase pede |
 | `DeepLinkTest` | Só `bryqo://learn` e `bryqo://review` são aceitos |
@@ -238,7 +239,7 @@ adb shell am start -a android.intent.action.VIEW -d "bryqo://review"
 O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
 
 - [x] **Fundação:** build multimódulo, CI, domínio portado com testes, Room, DataStore, catálogo remoto, design system e navegação
-- [ ] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 8 passos
+- [x] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 8 passos
 - [ ] **Nuvem e conta:** ~~Firebase Auth, login com Google e sincronização com o Firestore~~ (feito), login com Apple, excluir conta
 - [x] **Fora do app:** lembrete diário com WorkManager e widget com Glance
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
