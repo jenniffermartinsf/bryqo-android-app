@@ -9,6 +9,8 @@ import com.jenniffermartinsf.bryqo.core.testing.FakeReminderScheduler
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
 import com.jenniffermartinsf.bryqo.domain.auth.Account
+import com.jenniffermartinsf.bryqo.domain.auth.AuthError
+import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
@@ -142,6 +144,31 @@ class ProfileViewModelTest {
             assertNull(state.account)
             assertEquals(30, state.xp)
         }
-        assertEquals(listOf("signOut"), auth.calls)
+        assertEquals("signOut", auth.calls.last())
+    }
+
+    @Test
+    fun `opening the profile asks the cloud whether the e-mail was confirmed`() = runTest {
+        viewModel().uiState.filterNotNull().first()
+        assertTrue("refresh" in auth.calls)
+    }
+
+    @Test
+    fun `resending the confirmation link reports sent, too many and errors`() = runTest {
+        auth.accountState.value = Account("jenni@bryqo.app", isEmailVerified = false)
+        val viewModel = viewModel()
+        viewModel.uiState.filterNotNull().first()
+
+        viewModel.resendVerification()
+        assertEquals(VerificationStatus.SENT, viewModel.uiState.filterNotNull().first().verificationStatus)
+
+        auth.result = AuthResult.Failure(AuthError.TOO_MANY_REQUESTS)
+        viewModel.resendVerification()
+        assertEquals(VerificationStatus.TOO_MANY, viewModel.uiState.filterNotNull().first().verificationStatus)
+
+        auth.result = AuthResult.Failure(AuthError.NETWORK)
+        viewModel.resendVerification()
+        assertEquals(VerificationStatus.ERROR, viewModel.uiState.filterNotNull().first().verificationStatus)
+        assertEquals(3, auth.calls.count { it == "verify" })
     }
 }

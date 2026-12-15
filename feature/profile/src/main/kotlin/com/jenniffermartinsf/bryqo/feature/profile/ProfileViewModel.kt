@@ -3,7 +3,9 @@ package com.jenniffermartinsf.bryqo.feature.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.auth.Account
+import com.jenniffermartinsf.bryqo.domain.auth.AuthError
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
 import com.jenniffermartinsf.bryqo.domain.model.Level
 import com.jenniffermartinsf.bryqo.domain.model.UserState
@@ -35,15 +37,21 @@ class ProfileViewModel @Inject constructor(
 ) : ViewModel() {
     private val photoStatus = MutableStateFlow(PhotoStatus.IDLE)
     private val reminderBlocked = MutableStateFlow(false)
+    private val verificationStatus = MutableStateFlow(VerificationStatus.IDLE)
+
+    init {
+        // Abrir o Perfil confere se o e-mail foi confirmado desde a última vez.
+        viewModelScope.launch { authRepository.refreshAccount() }
+    }
 
     val uiState: StateFlow<ProfileUiState?> = combine(
         progressRepository.userState,
         authRepository.account,
         photoRepository.photo,
         preferencesRepository.dailyReminderEnabled,
-        combine(photoStatus, reminderBlocked, ::Pair),
-    ) { user, account, photo, reminder, (status, blocked) ->
-        profileUiState(user, account, photo, status, reminder, blocked, clock)
+        combine(photoStatus, reminderBlocked, verificationStatus, ::Triple),
+    ) { user, account, photo, reminder, (status, blocked, verification) ->
+        profileUiState(user, account, photo, status, reminder, blocked, clock).copy(verificationStatus = verification)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Nome aparado e limitado como no onboarding. Um nome vazio não troca nada. */
@@ -63,6 +71,25 @@ class ProfileViewModel @Inject constructor(
         photoStatus.value = PhotoStatus.LOADING
         viewModelScope.launch {
             photoStatus.value = if (photoRepository.save(uri)) PhotoStatus.IDLE else PhotoStatus.ERROR
+        }
+    }
+
+    /** Toques repetidos enquanto um envio está em andamento são ignorados. */
+    fun resendVerification() {
+        if (verificationStatus.value == VerificationStatus.SENDING) return
+        verificationStatus.value = VerificationStatus.SENDING
+        viewModelScope.launch {
+            verificationStatus.value = when (val result = authRepository.sendEmailVerification()) {
+                AuthResult.Success -> VerificationStatus.SENT
+                is AuthResult.Failure ->
+                    if (result.error ==
+                        AuthError.TOO_MANY_REQUESTS
+                    ) {
+                        VerificationStatus.TOO_MANY
+                    } else {
+                        VerificationStatus.ERROR
+                    }
+            }
         }
     }
 
@@ -101,6 +128,9 @@ class ProfileViewModel @Inject constructor(
 
 enum class PhotoStatus { IDLE, LOADING, ERROR }
 
+/** Reenvio do link de confirmação. [TOO_MANY]: o Firebase limita os envios seguidos. */
+enum class VerificationStatus { IDLE, SENDING, SENT, TOO_MANY, ERROR }
+
 data class ProfileUiState(
     val displayName: String,
     /** Mês em que a conta foi criada; `null` antes do onboarding. */
@@ -116,6 +146,7 @@ data class ProfileUiState(
     val reminderEnabled: Boolean,
     /** A pessoa negou a permissão de notificação. */
     val reminderBlocked: Boolean,
+    val verificationStatus: VerificationStatus = VerificationStatus.IDLE,
 )
 
 internal fun profileUiState(

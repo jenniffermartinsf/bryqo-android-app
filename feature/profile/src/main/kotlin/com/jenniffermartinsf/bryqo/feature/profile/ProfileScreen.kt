@@ -79,10 +79,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -146,6 +148,7 @@ internal fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             onRemovePhoto = viewModel::removePhoto,
             onRename = viewModel::rename,
             onSignOut = viewModel::signOut,
+            onResendVerification = viewModel::resendVerification,
             onReminderChange = { enabled ->
                 val needsPermission = enabled &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -169,6 +172,7 @@ internal fun ProfileContent(
     onRename: (String) -> Unit,
     onReminderChange: (Boolean) -> Unit,
     onSignOut: () -> Unit,
+    onResendVerification: () -> Unit,
 ) {
     var editingName by rememberSaveable { mutableStateOf(false) }
     var confirmingSignOut by rememberSaveable { mutableStateOf(false) }
@@ -195,7 +199,7 @@ internal fun ProfileContent(
             HeaderCard(uiState, onPickPhoto, onRemovePhoto)
             StatsRow(uiState)
             SectionTitle(stringResource(R.string.feature_profile_account_section))
-            AccountCard(uiState, onEditName = { editingName = true })
+            AccountCard(uiState, onEditName = { editingName = true }, onResendVerification = onResendVerification)
             SectionTitle(stringResource(R.string.feature_profile_notifications_section))
             ReminderCard(uiState, onReminderChange)
             SignOutButton(onClick = { confirmingSignOut = true })
@@ -502,7 +506,7 @@ private fun SignOutButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun AccountCard(uiState: ProfileUiState, onEditName: () -> Unit) {
+private fun AccountCard(uiState: ProfileUiState, onEditName: () -> Unit, onResendVerification: () -> Unit) {
     val colors = BryqoTheme.colors
     Column(
         modifier = Modifier
@@ -526,47 +530,84 @@ private fun AccountCard(uiState: ProfileUiState, onEditName: () -> Unit) {
             }
         }
         HorizontalDivider(color = colors.border)
-        EmailRow(uiState.account)
+        EmailRow(uiState.account, uiState.verificationStatus, onResendVerification)
     }
 }
 
 @Composable
-private fun EmailRow(account: Account?) {
+private fun EmailRow(account: Account?, status: VerificationStatus, onResend: () -> Unit) {
     val colors = BryqoTheme.colors
-    AccountRow(
-        icon = Icons.Rounded.MailOutline,
-        iconTint = colors.river,
-        label = stringResource(R.string.feature_profile_email),
-        value = account?.email ?: stringResource(R.string.feature_profile_no_account),
-        valueColor = if (account == null) colors.textSecondary else colors.textPrimary,
+    val unverified = account != null && !account.isEmailVerified
+    // Sem confirmação, a linha e a dica reenviam o link: é o caminho de quem não achou o e-mail.
+    val resendLabel = stringResource(R.string.feature_profile_verify_resend)
+    Column(
+        if (unverified) {
+            Modifier.clickable(
+                enabled = status != VerificationStatus.SENDING,
+                onClickLabel = resendLabel,
+                onClick = onResend,
+            )
+        } else {
+            Modifier
+        },
     ) {
-        val (text, background, color) = when {
-            account == null -> Triple(
-                stringResource(R.string.feature_profile_local_only),
-                ProfileColors.NeutralChip,
-                colors.textSecondary,
-            )
-            account.isEmailVerified -> Triple(
-                stringResource(R.string.feature_profile_verified),
-                ProfileColors.VerifiedChip,
-                colors.primary,
-            )
-            else -> Triple(
-                stringResource(R.string.feature_profile_not_verified),
-                ProfileColors.NeutralChip,
-                colors.warning,
+        AccountRow(
+            icon = Icons.Rounded.MailOutline,
+            iconTint = colors.river,
+            label = stringResource(R.string.feature_profile_email),
+            value = account?.email ?: stringResource(R.string.feature_profile_no_account),
+            valueColor = if (account == null) colors.textSecondary else colors.textPrimary,
+        ) {
+            val (text, background, color) = when {
+                account == null -> Triple(
+                    stringResource(R.string.feature_profile_local_only),
+                    ProfileColors.NeutralChip,
+                    colors.textSecondary,
+                )
+                account.isEmailVerified -> Triple(
+                    stringResource(R.string.feature_profile_verified),
+                    ProfileColors.VerifiedChip,
+                    colors.primary,
+                )
+                else -> Triple(
+                    stringResource(R.string.feature_profile_not_verified),
+                    ProfileColors.NeutralChip,
+                    colors.warning,
+                )
+            }
+            Text(
+                text,
+                style = MonoChip,
+                color = color,
+                modifier = Modifier
+                    .padding(end = 16.dp)
+                    .background(background, CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }
-        Text(
-            text,
-            style = MonoChip,
-            color = color,
-            modifier = Modifier
-                .padding(end = 16.dp)
-                .background(background, CircleShape)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-        )
+        if (unverified) VerificationHint(status)
     }
+}
+
+/** Explica o selo e o reenvio, logo abaixo do e-mail. */
+@Composable
+private fun VerificationHint(status: VerificationStatus) {
+    val colors = BryqoTheme.colors
+    val (text, color) = when (status) {
+        VerificationStatus.IDLE -> R.string.feature_profile_verify_hint to colors.textSecondary
+        VerificationStatus.SENDING -> R.string.feature_profile_verify_sending to colors.textSecondary
+        VerificationStatus.SENT -> R.string.feature_profile_verify_sent to colors.primary
+        VerificationStatus.TOO_MANY -> R.string.feature_profile_verify_too_many to colors.warning
+        VerificationStatus.ERROR -> R.string.feature_profile_verify_error to colors.error
+    }
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.bodySmall,
+        color = color,
+        modifier = Modifier
+            .padding(start = 70.dp, end = 16.dp, bottom = 14.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable
@@ -750,6 +791,7 @@ private fun ProfilePreview() {
             onRename = {},
             onReminderChange = {},
             onSignOut = {},
+            onResendVerification = {},
         )
     }
 }
