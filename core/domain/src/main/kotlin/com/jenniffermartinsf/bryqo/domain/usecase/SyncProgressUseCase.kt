@@ -35,7 +35,7 @@ class SyncProgressUseCase @Inject constructor(
     private val cloudBackup: CloudBackup,
     private val clock: Clock,
 ) {
-    suspend operator fun invoke(): SyncResult = mutex.withLock {
+    suspend operator fun invoke(): SyncResult = cloudAccountMutex.withLock {
         val uid = authRepository.account.first()?.uid ?: return SyncResult.SIGNED_OUT
         val owner = preferencesRepository.syncedAccountId.first()
         val sameOwner = owner == null || owner == uid
@@ -71,11 +71,12 @@ class SyncProgressUseCase @Inject constructor(
         (merged - local.toSet()).forEach { reviewRepository.upsert(it) }
         return merged
     }
-
-    private companion object {
-        /** Abrir o app e voltar para ele quase juntos não rodam duas sincronizações ao mesmo tempo. */
-        val mutex = Mutex()
-    }
 }
+
+/**
+ * Abrir o app e voltar para ele quase juntos não rodam duas sincronizações ao mesmo tempo, e uma
+ * sincronização no meio da exclusão da conta não recria o backup que acabou de ser apagado.
+ */
+internal val cloudAccountMutex = Mutex()
 
 enum class SyncResult { SYNCED, UNAVAILABLE, SIGNED_OUT }

@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.core.data.cloud
 
+import android.app.Activity
 import android.content.Context
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
@@ -7,6 +8,8 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.auth.AuthCredential
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
@@ -61,18 +64,39 @@ class FirebaseAuthRepository @Inject constructor(
 
     override suspend fun signInWithGoogle(): AuthResult {
         val activity = foregroundActivity.activity ?: return AuthResult.Failure(AuthError.UNAVAILABLE)
-        return attempt {
-            val request = GetCredentialRequest.Builder()
-                .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId = googleWebClientId).build())
-                .build()
-            val credential = CredentialManager.create(activity).getCredential(activity, request).credential
-            check(
-                credential is CustomCredential &&
-                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL,
-            )
-            val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
-            auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
+        return attempt { auth.signInWithCredential(googleCredential(activity)).await() }
+    }
+
+    /** Abre a escolha de conta do Google e devolve a credencial da conta escolhida. */
+    private suspend fun googleCredential(activity: Activity): AuthCredential {
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId = googleWebClientId).build())
+            .build()
+        val credential = CredentialManager.create(activity).getCredential(activity, request).credential
+        check(
+            credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL,
+        )
+        val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
+        return GoogleAuthProvider.getCredential(idToken, null)
+    }
+
+    override suspend fun reauthenticate(password: String?): AuthResult {
+        val user = auth.currentUser ?: return AuthResult.Failure(AuthError.UNKNOWN)
+        if (password != null) {
+            return attempt {
+                user.reauthenticate(EmailAuthProvider.getCredential(user.email.orEmpty(), password)).await()
+            }
         }
+        val activity = foregroundActivity.activity ?: return AuthResult.Failure(AuthError.UNAVAILABLE)
+        // Outra conta Google é recusada pelo Firebase: só a dona da conta confirma.
+        return attempt { user.reauthenticate(googleCredential(activity)).await() }
+    }
+
+    override suspend fun deleteAccount(): AuthResult {
+        val result = attempt { checkNotNull(auth.currentUser).delete().await() }
+        if (result is AuthResult.Success) forgetGoogleChoice()
+        return result
     }
 
     override suspend fun sendPasswordReset(email: String): AuthResult = attempt {
@@ -97,6 +121,10 @@ class FirebaseAuthRepository @Inject constructor(
 
     override suspend fun signOut() {
         auth.signOut()
+        forgetGoogleChoice()
+    }
+
+    private suspend fun forgetGoogleChoice() {
         // Sem isto, o próximo "Continuar com Google" entraria direto na mesma conta, sem perguntar.
         try {
             CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
@@ -119,5 +147,10 @@ class FirebaseAuthRepository @Inject constructor(
 
 /** Sem e-mail (uma conta anônima, por exemplo) o progresso conta como só deste aparelho. */
 private fun FirebaseUser.toAccount(): Account? = email?.let {
-    Account(uid = uid, email = it, isEmailVerified = isEmailVerified)
+    Account(
+        uid = uid,
+        email = it,
+        isEmailVerified = isEmailVerified,
+        hasPassword = providerData.any { provider -> provider.providerId == EmailAuthProvider.PROVIDER_ID },
+    )
 }

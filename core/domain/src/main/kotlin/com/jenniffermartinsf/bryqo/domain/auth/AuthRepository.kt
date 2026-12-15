@@ -29,10 +29,22 @@ interface AuthRepository {
 
     /** Desconecta a conta. O progresso continua no aparelho; o app volta para o login. */
     suspend fun signOut()
+
+    /**
+     * Confirma quem está no aparelho antes de uma ação sem volta: pela [password] ou, com `null`,
+     * escolhendo de novo a conta Google.
+     */
+    suspend fun reauthenticate(password: String?): AuthResult
+
+    /** Apaga o login da nuvem e desconecta. Pede um [reauthenticate] logo antes. */
+    suspend fun deleteAccount(): AuthResult
 }
 
-/** [uid] identifica a conta na nuvem: é o nome do documento `users/{uid}`. */
-data class Account(val uid: String, val email: String, val isEmailVerified: Boolean)
+/**
+ * [uid] identifica a conta na nuvem: é o nome do documento `users/{uid}`. Sem senha
+ * ([hasPassword]), a conta entra só pelo Google.
+ */
+data class Account(val uid: String, val email: String, val isEmailVerified: Boolean, val hasPassword: Boolean = true)
 
 sealed interface AuthResult {
     data object Success : AuthResult

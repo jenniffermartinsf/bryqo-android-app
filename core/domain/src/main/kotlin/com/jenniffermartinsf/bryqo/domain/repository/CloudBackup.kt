@@ -21,6 +21,12 @@ interface CloudBackup {
     suspend fun saveReviews(reviews: List<ReviewState>)
 
     suspend fun saveLessonProgress(lessonId: String, mistakes: Int)
+
+    /**
+     * Apaga tudo da conta conectada e espera o servidor confirmar. `false` se não deu: a conta não
+     * pode ser excluída antes, porque depois dela ninguém mais alcança esses dados.
+     */
+    suspend fun deleteAll(): Boolean
 }
 
 /**

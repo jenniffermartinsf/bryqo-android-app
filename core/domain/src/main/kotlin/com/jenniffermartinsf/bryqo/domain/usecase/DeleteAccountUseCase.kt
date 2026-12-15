@@ -1,0 +1,57 @@
+package com.jenniffermartinsf.bryqo.domain.usecase
+
+import com.jenniffermartinsf.bryqo.domain.auth.AuthError
+import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
+import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
+import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
+import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
+import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * Exclui a conta e tudo o que é dela, na ordem que não deixa sobras:
+ *
+ * 1. confirma a pessoa, sem apagar nada se a senha estiver errada ou faltar internet;
+ * 2. apaga o backup, enquanto ainda há uma conta com permissão para isso;
+ * 3. apaga o login;
+ * 4. limpa o aparelho: progresso, revisões, foto e lembrete.
+ *
+ * Se parar no 2 ou no 3, o progresso continua no aparelho e dá para tentar de novo.
+ */
+class DeleteAccountUseCase @Inject constructor(
+    private val authRepository: AuthRepository,
+    private val cloudBackup: CloudBackup,
+    private val progressRepository: ProgressRepository,
+    private val reviewRepository: ReviewRepository,
+    private val photoRepository: ProfilePhotoRepository,
+    private val preferencesRepository: PreferencesRepository,
+    private val reminderScheduler: ReminderScheduler,
+) {
+    suspend operator fun invoke(password: String?): AuthResult {
+        val confirmed = authRepository.reauthenticate(password)
+        if (confirmed is AuthResult.Failure) return confirmed
+        // A tela some quando a conta sai: a limpeza precisa terminar mesmo sem ela.
+        return withContext(NonCancellable) { cloudAccountMutex.withLock { deleteEverything() } }
+    }
+
+    private suspend fun deleteEverything(): AuthResult {
+        if (!cloudBackup.deleteAll()) return AuthResult.Failure(AuthError.NETWORK)
+        val deleted = authRepository.deleteAccount()
+        if (deleted is AuthResult.Success) {
+            reminderScheduler.cancel()
+            preferencesRepository.setDailyReminderEnabled(false)
+            preferencesRepository.setSyncedAccountId(null)
+            reviewRepository.deleteAll()
+            photoRepository.remove()
+            progressRepository.update { UserState() }
+        }
+        return deleted
+    }
+}

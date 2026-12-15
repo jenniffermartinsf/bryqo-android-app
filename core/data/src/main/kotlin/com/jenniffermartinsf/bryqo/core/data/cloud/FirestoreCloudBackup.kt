@@ -16,6 +16,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Backup no Firestore, no documento `users/{uid}` que o app iOS também usa.
@@ -73,8 +74,31 @@ class FirestoreCloudBackup @Inject constructor(
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {
         val uid = auth.currentUser?.uid ?: return
         if (uid != reconciledUid) return
-        document(uid).collection("lessonProgress").document(lessonId)
+        document(uid).collection(LESSON_PROGRESS).document(lessonId)
             .set(mapOf("completedAt" to Timestamp.now(), "mistakes" to mistakes.coerceIn(0, 1000)))
+    }
+
+    override suspend fun deleteAll(): Boolean {
+        val uid = auth.currentUser?.uid ?: return false
+        // Nenhum espelho grava no meio; se falhar, a próxima sincronização refaz o backup.
+        reconciledUid = null
+        return try {
+            // Sem internet o Firestore esperaria para sempre: depois deste tempo, conta como falha.
+            withTimeoutOrNull(DELETE_TIMEOUT_MILLIS) {
+                val document = document(uid)
+                // Apagar o documento não apaga as subcoleções dele.
+                val lessons = document.collection(LESSON_PROGRESS).get(Source.SERVER).await().documents
+                lessons.chunked(MAX_BATCH_WRITES).forEach { chunk ->
+                    firestore.runBatch { batch -> chunk.forEach { batch.delete(it.reference) } }.await()
+                }
+                document.delete().await()
+                true
+            } ?: false
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun encode(state: UserState) = UserDocument.encode(state, clock.zone, clock.instant())
@@ -84,6 +108,12 @@ class FirestoreCloudBackup @Inject constructor(
     }
 
     private fun document(uid: String): DocumentReference = firestore.collection("users").document(uid)
+
+    private companion object {
+        const val LESSON_PROGRESS = "lessonProgress"
+        const val MAX_BATCH_WRITES = 500
+        const val DELETE_TIMEOUT_MILLIS = 30_000L
+    }
 }
 
 private fun Any.toFirestore(): Any = when (this) {

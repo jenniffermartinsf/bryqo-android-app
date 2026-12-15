@@ -107,6 +107,14 @@ class FakeCloudBackup : CloudBackup {
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {
         lessonProgress += lessonId to mistakes
     }
+
+    var canDelete = true
+    var deleted = false
+
+    override suspend fun deleteAll(): Boolean {
+        deleted = canDelete
+        return canDelete
+    }
 }
 
 /** Conta de mentira: responde [result] e guarda as chamadas para o teste conferir. */
@@ -148,6 +156,20 @@ class FakeAuthRepository(var result: AuthResult = AuthResult.Success) : AuthRepo
     override suspend fun signOut() {
         calls += "signOut"
         accountState.value = null
+    }
+
+    override suspend fun reauthenticate(password: String?): AuthResult {
+        calls += "reauthenticate:${password ?: "google"}"
+        return result
+    }
+
+    /** Separado de [result]: a senha pode conferir e a exclusão falhar mesmo assim. */
+    var deleteResult: AuthResult = AuthResult.Success
+
+    override suspend fun deleteAccount(): AuthResult {
+        calls += "delete"
+        if (deleteResult is AuthResult.Success) accountState.value = null
+        return deleteResult
     }
 }
 

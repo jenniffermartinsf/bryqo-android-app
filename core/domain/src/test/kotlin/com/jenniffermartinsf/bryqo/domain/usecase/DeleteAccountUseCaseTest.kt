@@ -1,0 +1,95 @@
+package com.jenniffermartinsf.bryqo.domain.usecase
+
+import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
+import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeReminderScheduler
+import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
+import com.jenniffermartinsf.bryqo.domain.auth.Account
+import com.jenniffermartinsf.bryqo.domain.auth.AuthError
+import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
+import com.jenniffermartinsf.bryqo.domain.model.UserProgress
+import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
+import java.time.Instant
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DeleteAccountUseCaseTest {
+    private val auth = FakeAuthRepository().apply {
+        accountState.value = Account("a", "a@bryqo.app", isEmailVerified = true)
+    }
+    private val cloud = FakeCloudBackup()
+    private val progress = FakeProgressRepository(UserState(progress = UserProgress(xp = 100)))
+    private val reviews = FakeReviewRepository()
+    private val photos = FakeProfilePhotoRepository()
+    private val preferences = FakePreferencesRepository().apply {
+        syncedAccount.value = "a"
+        reminderState.value = true
+    }
+    private val scheduler = FakeReminderScheduler().apply { scheduled = true }
+    private val delete =
+        DeleteAccountUseCase(auth, cloud, progress, reviews, photos, preferences, scheduler)
+
+    private suspend fun fillDevice() {
+        reviews.upsert(ReviewState(lessonId = "l1", lastReviewedAt = Instant.EPOCH, nextReviewAt = Instant.EPOCH))
+        photos.save("content://foto")
+    }
+
+    private fun assertDeviceUntouched() {
+        assertEquals(100, progress.state.value.progress.xp)
+        assertEquals(1, reviews.state.value.size)
+        assertNotNull(photos.state.value)
+        assertEquals("a", preferences.syncedAccount.value)
+        assertTrue(scheduler.scheduled)
+    }
+
+    @Test
+    fun `nothing of the account is left in the cloud or on the device`() = runTest {
+        fillDevice()
+        assertEquals(AuthResult.Success, delete("senha"))
+        assertEquals(listOf("reauthenticate:senha", "delete"), auth.calls)
+        assertTrue(cloud.deleted)
+        assertNull(auth.accountState.value)
+        assertEquals(UserState(), progress.state.value)
+        assertTrue(reviews.state.value.isEmpty())
+        assertNull(photos.state.value)
+        assertNull(preferences.syncedAccount.value)
+        assertFalse(preferences.reminderState.value)
+        assertFalse(scheduler.scheduled)
+    }
+
+    @Test
+    fun `a wrong password deletes nothing`() = runTest {
+        fillDevice()
+        auth.result = AuthResult.Failure(AuthError.INVALID_CREDENTIALS)
+        assertEquals(auth.result, delete("errada"))
+        assertFalse(cloud.deleted)
+        assertFalse("delete" in auth.calls)
+        assertDeviceUntouched()
+    }
+
+    @Test
+    fun `the login stays while the backup could not be deleted`() = runTest {
+        fillDevice()
+        cloud.canDelete = false
+        assertEquals(AuthResult.Failure(AuthError.NETWORK), delete("senha"))
+        assertFalse("delete" in auth.calls)
+        assertDeviceUntouched()
+    }
+
+    @Test
+    fun `the device keeps the progress when the login could not be deleted`() = runTest {
+        fillDevice()
+        auth.deleteResult = AuthResult.Failure(AuthError.NETWORK)
+        assertEquals(auth.deleteResult, delete("senha"))
+        assertDeviceUntouched()
+    }
+}
