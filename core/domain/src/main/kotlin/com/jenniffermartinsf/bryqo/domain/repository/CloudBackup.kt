@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.domain.repository
 
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 
 /**
  * Backup na nuvem (Firestore, no mesmo documento `users/{uid}` do app iOS), sempre da conta
@@ -11,10 +12,13 @@ interface CloudBackup {
     suspend fun load(): CloudLoadResult
 
     /** Grava o resultado da sincronização e libera as gravações seguintes desta conta. */
-    suspend fun saveReconciled(state: UserState)
+    suspend fun saveReconciled(state: UserState, reviews: List<ReviewState>)
 
     /** Espelha uma mudança local; não faz nada enquanto a conta não foi sincronizada. */
     suspend fun save(state: UserState)
+
+    /** O mesmo que [save], para as revisões agendadas. */
+    suspend fun saveReviews(reviews: List<ReviewState>)
 
     suspend fun saveLessonProgress(lessonId: String, mistakes: Int)
 }
@@ -24,7 +28,7 @@ interface CloudBackup {
  * reinstalado e aberto sem internet ([Unavailable]) nunca sobrescreve a nuvem com progresso vazio.
  */
 sealed interface CloudLoadResult {
-    data class Found(val state: UserState) : CloudLoadResult
+    data class Found(val state: UserState, val reviews: List<ReviewState> = emptyList()) : CloudLoadResult
 
     data object NotFound : CloudLoadResult
 

@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.SyncProgressUseCase
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 class CloudSync @Inject constructor(
     private val authRepository: AuthRepository,
     private val progressRepository: ProgressRepository,
+    private val reviewRepository: ReviewRepository,
     private val cloudBackup: CloudBackup,
     private val syncProgress: SyncProgressUseCase,
 ) {
@@ -38,6 +40,9 @@ class CloudSync @Inject constructor(
                 // Uma lição muda o progresso várias vezes seguidas: uma gravação basta.
                 .debounce(MIRROR_DELAY_MILLIS)
                 .collect { cloudBackup.save(it) }
+        }
+        scope.launch {
+            reviewRepository.reviews.drop(1).debounce(MIRROR_DELAY_MILLIS).collect { cloudBackup.saveReviews(it) }
         }
     }
 

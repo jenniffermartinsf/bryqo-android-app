@@ -9,6 +9,7 @@ import com.google.firebase.firestore.Source
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
@@ -46,20 +47,27 @@ class FirestoreCloudBackup @Inject constructor(
         val data = snapshot.data
         return when {
             snapshot.exists() && data != null ->
-                CloudLoadResult.Found(UserDocument.decode(data.mapValues { (_, v) -> v.fromFirestore() }, clock.zone))
+                data.mapValues { (_, v) -> v.fromFirestore() }.let {
+                    CloudLoadResult.Found(UserDocument.decode(it, clock.zone), UserDocument.decodeReviews(it))
+                }
             else -> CloudLoadResult.NotFound
         }
     }
 
-    override suspend fun saveReconciled(state: UserState) {
+    override suspend fun saveReconciled(state: UserState, reviews: List<ReviewState>) {
         val uid = auth.currentUser?.uid ?: return
         reconciledUid = uid
-        write(uid, state)
+        write(uid, encode(state) + UserDocument.encodeReviews(reviews))
     }
 
     override suspend fun save(state: UserState) {
         val uid = auth.currentUser?.uid ?: return
-        if (uid == reconciledUid) write(uid, state)
+        if (uid == reconciledUid) write(uid, encode(state))
+    }
+
+    override suspend fun saveReviews(reviews: List<ReviewState>) {
+        val uid = auth.currentUser?.uid ?: return
+        if (uid == reconciledUid && reviews.isNotEmpty()) write(uid, UserDocument.encodeReviews(reviews))
     }
 
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {
@@ -69,15 +77,23 @@ class FirestoreCloudBackup @Inject constructor(
             .set(mapOf("completedAt" to Timestamp.now(), "mistakes" to mistakes.coerceIn(0, 1000)))
     }
 
-    private fun write(uid: String, state: UserState) {
-        val fields = UserDocument.encode(state, clock.zone, clock.instant()).mapValues { (_, v) -> v.toFirestore() }
-        document(uid).set(fields, SetOptions.merge())
+    private fun encode(state: UserState) = UserDocument.encode(state, clock.zone, clock.instant())
+
+    private fun write(uid: String, fields: Map<String, Any>) {
+        document(uid).set(fields.mapValues { (_, v) -> v.toFirestore() }, SetOptions.merge())
     }
 
     private fun document(uid: String): DocumentReference = firestore.collection("users").document(uid)
 }
 
-private fun Any.toFirestore(): Any = if (this is Instant) Timestamp(epochSecond, nano) else this
+private fun Any.toFirestore(): Any = when (this) {
+    is Instant -> Timestamp(epochSecond, nano)
+    is Map<*, *> -> mapValues { (_, v) -> v?.toFirestore() }
+    else -> this
+}
 
-private fun Any?.fromFirestore(): Any? =
-    if (this is Timestamp) Instant.ofEpochSecond(seconds, nanoseconds.toLong()) else this
+private fun Any?.fromFirestore(): Any? = when (this) {
+    is Timestamp -> Instant.ofEpochSecond(seconds, nanoseconds.toLong())
+    is Map<*, *> -> mapValues { (_, v) -> v.fromFirestore() }
+    else -> this
+}

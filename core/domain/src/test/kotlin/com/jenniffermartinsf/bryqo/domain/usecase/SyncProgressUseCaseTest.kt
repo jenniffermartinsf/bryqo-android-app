@@ -112,4 +112,41 @@ class SyncProgressUseCaseTest {
         assertTrue(state.progress.completedLessonIds.isEmpty())
         assertEquals("Jenni", state.profile?.displayName)
     }
+
+    private fun review(lesson: String, reviewed: String, interval: Int) = ReviewState(
+        lessonId = lesson,
+        intervalDays = interval,
+        lastReviewedAt = Instant.parse(reviewed),
+        nextReviewAt = Instant.parse(reviewed).plusSeconds(interval * 86_400L),
+    )
+
+    @Test
+    fun `for each lesson the latest review wins on both sides`() = runTest {
+        signIn("a")
+        val localNewer = review("l1", "2026-12-14T10:00:00Z", 6)
+        val remoteNewer = review("l2", "2026-12-14T10:00:00Z", 15)
+        val onlyRemote = review("l3", "2026-12-10T10:00:00Z", 1)
+        reviews.upsert(localNewer)
+        reviews.upsert(review("l2", "2026-12-12T10:00:00Z", 1))
+        cloud.loadResult = CloudLoadResult.Found(
+            UserState(),
+            listOf(review("l1", "2026-12-11T10:00:00Z", 1), remoteNewer, onlyRemote),
+        )
+        sync()
+        val expected = setOf(localNewer, remoteNewer, onlyRemote)
+        assertEquals(expected, reviews.state.value.values.toSet())
+        assertEquals(expected, cloud.reconciledReviews.single().toSet())
+    }
+
+    @Test
+    fun `another account brings its own reviews and not the previous ones`() = runTest {
+        preferences.syncedAccount.value = "a"
+        reviews.upsert(review("l1", "2026-12-14T10:00:00Z", 6))
+        signIn("b")
+        val hers = review("l9", "2026-12-01T10:00:00Z", 3)
+        cloud.loadResult = CloudLoadResult.Found(UserState(), listOf(hers))
+        sync()
+        assertEquals(listOf(hers), reviews.state.value.values.toList())
+        assertEquals(listOf(hers), cloud.reconciledReviews.single())
+    }
 }

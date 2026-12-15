@@ -3,7 +3,10 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
+import com.jenniffermartinsf.bryqo.domain.review.SM2Scheduler
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -11,13 +14,16 @@ import java.time.ZoneId
  * O documento `users/{uid}`, campo a campo como o app iOS grava (BryqoFirestoreService) e como o
  * `firestore.rules` aceita. Datas saem como [Instant]; quem fala com o Firestore troca por `Timestamp`.
  *
- * O histórico de dias de estudo e o XP por dia ficam só no aparelho: as regras recusam qualquer
- * campo fora da lista, e um campo a mais faria o documento inteiro ser recusado.
+ * `activityDates`, `xpByDate` e `reviews` são só do Android: o iOS os ignora e, como grava com
+ * merge, os preserva. Campo novo entra antes no `firestore.rules`: um a mais recusa tudo.
  */
 internal object UserDocument {
     /** Limites do `firestore.rules`: passar deles faria a gravação inteira falhar. */
     private const val MAX_IDS = 500
     private const val MAX_NAME = 60
+
+    /** Dez anos de estudo, abaixo do limite das regras. */
+    private const val MAX_DAYS = 3650
     private const val MAX_EXPERIENCE = 60
     private const val MAX_GOAL = 120
 
@@ -35,6 +41,9 @@ internal object UserDocument {
             "streakFreezeCount" to p.streakFreezeCount.coerceIn(0, 100),
             "dailyMinutesStudied" to p.dailyMinutesStudied.coerceIn(0, 1440),
             "dailyXpEarned" to p.dailyXpEarned.coerceIn(0, 100_000),
+            "activityDates" to p.activityDates.sortedDescending().take(MAX_DAYS).map(LocalDate::toString),
+            "xpByDate" to p.xpByDate.entries.sortedByDescending { it.key }.take(MAX_DAYS)
+                .associate { (day, xp) -> day.toString() to xp.coerceAtLeast(0) },
             "updatedAt" to now,
         )
         // Meio-dia: o mesmo dia em qualquer fuso próximo, também quando o iOS ler a data.
@@ -69,6 +78,10 @@ internal object UserDocument {
             streakFreezeCount = int("streakFreezeCount", 1).coerceAtLeast(0),
             dailyMinutesStudied = int("dailyMinutesStudied", 0).coerceAtLeast(0),
             dailyXpEarned = int("dailyXpEarned", 0).coerceAtLeast(0),
+            activityDates = strings("activityDates").mapNotNull(::day).toSet(),
+            xpByDate = (data["xpByDate"] as? Map<*, *>).orEmpty().entries.mapNotNull { (key, xp) ->
+                day(key)?.let { date -> (xp as? Number)?.let { date to it.toInt().coerceAtLeast(0) } }
+            }.toMap(),
         )
         // Sem nome não houve onboarding: o aparelho decide se pede ou usa o perfil dele.
         val profile = text("displayName")?.takeIf { it.isNotBlank() }?.let { name ->
@@ -81,5 +94,37 @@ internal object UserDocument {
             )
         }
         return UserState(profile = profile, progress = progress)
+    }
+
+    /** As revisões ficam num mapa por lição, dentro do mesmo documento: uma leitura traz tudo. */
+    fun encodeReviews(reviews: List<ReviewState>): Map<String, Any> = mapOf(
+        "reviews" to reviews.take(MAX_IDS).associate {
+            it.lessonId to mapOf(
+                "repetitions" to it.repetitions,
+                "easeFactor" to it.easeFactor,
+                "intervalDays" to it.intervalDays,
+                "lastReviewedAt" to it.lastReviewedAt,
+                "nextReviewAt" to it.nextReviewAt,
+            )
+        },
+    )
+
+    /** Uma revisão sem as datas não diz quando voltar: fica de fora. */
+    fun decodeReviews(data: Map<String, Any?>): List<ReviewState> =
+        (data["reviews"] as? Map<*, *>).orEmpty().mapNotNull { (id, value) ->
+            val review = value as? Map<*, *> ?: return@mapNotNull null
+            ReviewState(
+                lessonId = id as? String ?: return@mapNotNull null,
+                repetitions = (review["repetitions"] as? Number)?.toInt()?.coerceAtLeast(0) ?: 0,
+                easeFactor = (review["easeFactor"] as? Number)?.toDouble()?.takeIf { it >= SM2Scheduler.MIN_EASE }
+                    ?: SM2Scheduler.DEFAULT_EASE,
+                intervalDays = (review["intervalDays"] as? Number)?.toInt()?.coerceAtLeast(0) ?: 0,
+                lastReviewedAt = review["lastReviewedAt"] as? Instant ?: return@mapNotNull null,
+                nextReviewAt = review["nextReviewAt"] as? Instant ?: return@mapNotNull null,
+            )
+        }
+
+    private fun day(value: Any?): LocalDate? = (value as? String)?.let {
+        runCatching { LocalDate.parse(it) }.getOrNull()
     }
 }

@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -30,18 +31,27 @@ class UserDocumentTest {
         ),
     )
 
+    private val review = ReviewState(
+        lessonId = "l1",
+        repetitions = 2,
+        easeFactor = 2.6,
+        intervalDays = 6,
+        lastReviewedAt = Instant.parse("2026-12-14T20:00:00Z"),
+        nextReviewAt = Instant.parse("2026-12-20T20:00:00Z"),
+    )
+
     /** A lista de campos que o `firestore.rules` aceita: qualquer outro recusa o documento inteiro. */
     private val allowed = setOf(
         "xp", "streakDays", "hearts", "heartsUpdatedAt", "lastActivityDate", "completedLessonIds",
         "earnedMaterials", "earnedAchievementIds", "perfectLessonCount", "streakFreezeCount",
         "dailyMinutesStudied", "dailyXpEarned", "displayName", "experience", "goal", "dailyGoalMinutes",
-        "accountCreatedDate", "updatedAt",
+        "accountCreatedDate", "activityDates", "xpByDate", "reviews", "updatedAt",
     )
 
     @Test
     fun `only fields the shared rules accept are written`() {
         val fields = UserDocument.encode(state, zone, now)
-        assertTrue(allowed.containsAll(fields.keys))
+        assertTrue(allowed.containsAll(fields.keys + UserDocument.encodeReviews(listOf(review)).keys))
         assertEquals(listOf("l1", "l2"), fields["completedLessonIds"])
     }
 
@@ -49,8 +59,7 @@ class UserDocumentTest {
     fun `a round trip keeps everything the cloud stores`() {
         val decoded = UserDocument.decode(UserDocument.encode(state, zone, now), zone)
         assertEquals(state.profile, decoded.profile)
-        // O histórico por dia fica só no aparelho.
-        assertEquals(state.progress.copy(activityDates = emptySet(), xpByDate = emptyMap()), decoded.progress)
+        assertEquals(state.progress, decoded.progress)
     }
 
     @Test
@@ -88,5 +97,24 @@ class UserDocumentTest {
         assertEquals(5, decoded.progress.hearts)
         assertEquals(setOf("l1"), decoded.progress.completedLessonIds)
         assertNull(decoded.profile)
+    }
+
+    @Test
+    fun `reviews survive the round trip and broken ones are left out`() {
+        assertEquals(listOf(review), UserDocument.decodeReviews(UserDocument.encodeReviews(listOf(review))))
+        val broken = mapOf("reviews" to mapOf("l1" to mapOf("repetitions" to 2L), "l2" to "texto"))
+        assertTrue(UserDocument.decodeReviews(broken).isEmpty())
+        assertTrue(UserDocument.decodeReviews(emptyMap()).isEmpty())
+    }
+
+    @Test
+    fun `invalid days in the history are ignored`() {
+        val data = mapOf(
+            "activityDates" to listOf("2026-12-14", "ontem"),
+            "xpByDate" to mapOf("2026-12-14" to 20L, "x" to 5L),
+        )
+        val progress = UserDocument.decode(data, zone).progress
+        assertEquals(setOf(LocalDate.of(2026, 12, 14)), progress.activityDates)
+        assertEquals(mapOf(LocalDate.of(2026, 12, 14) to 20), progress.xpByDate)
     }
 }

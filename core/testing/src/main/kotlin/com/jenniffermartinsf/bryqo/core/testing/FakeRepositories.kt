@@ -91,8 +91,17 @@ class FakeCloudBackup : CloudBackup {
         saved += state
     }
 
-    override suspend fun saveReconciled(state: UserState) {
+    val reconciledReviews = mutableListOf<List<ReviewState>>()
+
+    override suspend fun saveReconciled(state: UserState, reviews: List<ReviewState>) {
         reconciled += state
+        reconciledReviews += reviews
+    }
+
+    val savedReviews = mutableListOf<List<ReviewState>>()
+
+    override suspend fun saveReviews(reviews: List<ReviewState>) {
+        savedReviews += reviews
     }
 
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {

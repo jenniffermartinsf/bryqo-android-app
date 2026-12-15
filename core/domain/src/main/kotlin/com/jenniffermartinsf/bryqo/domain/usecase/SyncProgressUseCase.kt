@@ -8,7 +8,9 @@ import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import com.jenniffermartinsf.bryqo.domain.sync.ProgressMerge
+import com.jenniffermartinsf.bryqo.domain.sync.ReviewMerge
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
@@ -22,7 +24,7 @@ import kotlinx.coroutines.sync.withLock
  *
  * - Mesma conta (ou progresso que ainda não tem dono): os dois lados se somam pelo [ProgressMerge].
  * - Outra conta: o progresso de quem saiu não entra na conta nova. Vale o da nuvem, ou um começo
- *   do zero se a conta nova ainda não tem backup; as revisões agendadas também recomeçam.
+ *   do zero se a conta nova ainda não tem backup; as revisões agendadas seguem a mesma regra.
  * - Nuvem indisponível: nada muda e nada é gravado, até a próxima tentativa.
  */
 class SyncProgressUseCase @Inject constructor(
@@ -39,7 +41,8 @@ class SyncProgressUseCase @Inject constructor(
         val sameOwner = owner == null || owner == uid
         val today = LocalDate.now(clock)
 
-        val reconciled = when (val remote = cloudBackup.load()) {
+        val remote = cloudBackup.load()
+        val reconciled = when (remote) {
             CloudLoadResult.Unavailable -> return SyncResult.UNAVAILABLE
             is CloudLoadResult.Found -> progressRepository.update { local ->
                 if (sameOwner) {
@@ -55,9 +58,18 @@ class SyncProgressUseCase @Inject constructor(
             }
         }
         if (!sameOwner) reviewRepository.deleteAll()
-        cloudBackup.saveReconciled(reconciled)
+        val reviews = mergeReviews((remote as? CloudLoadResult.Found)?.reviews.orEmpty())
+        cloudBackup.saveReconciled(reconciled, reviews)
         preferencesRepository.setSyncedAccountId(uid)
         SyncResult.SYNCED
+    }
+
+    private suspend fun mergeReviews(remote: List<ReviewState>): List<ReviewState> {
+        val local = reviewRepository.reviews.first()
+        val merged = ReviewMerge.merge(local, remote)
+        // Só o que veio mais novo da nuvem muda no aparelho.
+        (merged - local.toSet()).forEach { reviewRepository.upsert(it) }
+        return merged
     }
 
     private companion object {
