@@ -8,6 +8,7 @@ ktlint = "15.0.1"
 
 # AndroidX
 coreKtx = "1.19.1"
+recyclerview = "1.4.0"
 coreSplashscreen = "1.2.0"
 activityCompose = "1.13.0"
 composeBom = "2026.12.00"
@@ -45,6 +46,7 @@ espressoCore = "3.7.0"
 [libraries]
 # AndroidX e Compose
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

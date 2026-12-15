@@ -12,8 +12,8 @@ data object ReviewRoute
 
 fun NavController.navigateToReview(navOptions: NavOptions? = null) = navigate(ReviewRoute, navOptions)
 
-fun NavGraphBuilder.reviewScreen(onLessonClick: (String) -> Unit) {
+fun NavGraphBuilder.reviewScreen(onLessonClick: (String) -> Unit, onBack: () -> Unit) {
     composable<ReviewRoute> {
-        ReviewScreen(onLessonClick = onLessonClick)
+        ReviewScreen(onLessonClick = onLessonClick, onBack = onBack)
     }
 }

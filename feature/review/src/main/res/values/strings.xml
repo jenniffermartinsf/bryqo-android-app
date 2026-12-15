@@ -1,10 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_review_title">Revisões</string>
-    <string name="feature_review_empty">Nada para revisar agora. As lições concluídas voltam aqui no dia certo.</string>
-    <plurals name="feature_review_due">
-        <item quantity="one">%1$d lição para revisar agora.</item>
-        <item quantity="many">%1$d lições para revisar agora.</item>
-        <item quantity="other">%1$d lições para revisar agora.</item>
+    <string name="feature_review_eyebrow">Memória em obra</string>
+    <string name="feature_review_back">Voltar</string>
+
+    <!-- Destaque -->
+    <!-- O número aparece grande, logo acima deste texto. -->
+    <plurals name="feature_review_due" tools:ignore="ImpliedQuantity">
+        <item quantity="one">revisão para agora</item>
+        <item quantity="many">revisões para agora</item>
+        <item quantity="other">revisões para agora</item>
     </plurals>
+    <string name="feature_review_due_detail">Cerca de %1$d min · até %2$d XP</string>
+    <string name="feature_review_start">Revisar agora</string>
+    <string name="feature_review_up_to_date_title">Tudo em dia</string>
+    <string name="feature_review_up_to_date_detail">A próxima é %1$s, %2$s.</string>
+    <string name="feature_review_empty_title">Nada para revisar ainda</string>
+    <string name="feature_review_empty_detail">Conclua uma lição na trilha e ela volta aqui no dia certo, antes de você esquecer.</string>
+
+    <!-- Agenda -->
+    <string name="feature_review_section_now">Agora</string>
+    <string name="feature_review_section_later_today">Mais tarde hoje</string>
+    <string name="feature_review_section_tomorrow">Amanhã</string>
+    <string name="feature_review_section_this_week">Nos próximos dias</string>
+    <string name="feature_review_section_later">Mais para frente</string>
+    <string name="feature_review_when_today">para hoje</string>
+    <plurals name="feature_review_when_late">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="many">há %1$d dias</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+    <string name="feature_review_when_time">hoje às %1$s</string>
+    <string name="feature_review_when_tomorrow">amanhã</string>
+    <string name="feature_review_row_detail">%1$s · %2$s</string>
+    <string name="feature_review_strength">%1$d%%</string>
+    <!-- Leitor de tela: lição, unidade e quando, força da memória -->
+    <string name="feature_review_row_a11y">%1$s. %2$s. Memória em %3$d por cento.</string>
+    <string name="feature_review_header_a11y">%1$s, %2$d</string>
 </resources>

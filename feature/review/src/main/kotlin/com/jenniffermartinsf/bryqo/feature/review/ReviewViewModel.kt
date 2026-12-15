@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
-import com.jenniffermartinsf.bryqo.domain.repository.findLesson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
@@ -17,21 +16,11 @@ import kotlinx.coroutines.flow.stateIn
 class ReviewViewModel @Inject constructor(
     contentRepository: ContentRepository,
     reviewRepository: ReviewRepository,
-    private val clock: Clock,
+    clock: Clock,
 ) : ViewModel() {
-    val uiState: StateFlow<ReviewUiState> = combine(contentRepository.units, reviewRepository.reviews) {
-            units,
-            reviews,
-        ->
-        val now = clock.instant()
-        ReviewUiState(
-            due = reviews.filter { it.isDue(now) }.mapNotNull { review ->
-                units.findLesson(review.lessonId)?.let { DueReview(it.id, it.title) }
-            },
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReviewUiState())
+    /** Nulo enquanto carrega: a tela não pisca "nada para revisar" antes da hora. */
+    val uiState: StateFlow<ReviewUiState?> =
+        combine(contentRepository.units, reviewRepository.reviews) { units, reviews ->
+            reviewUiState(units, reviews, clock)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
-
-data class ReviewUiState(val due: List<DueReview> = emptyList())
-
-data class DueReview(val lessonId: String, val title: String)

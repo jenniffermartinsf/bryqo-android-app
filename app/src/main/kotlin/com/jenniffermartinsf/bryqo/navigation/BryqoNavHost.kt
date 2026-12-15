@@ -97,7 +97,10 @@ fun BryqoNavHost(
             onReviewClick = { navController.navigateToReview() },
         ) {
             lessonScreen(onClose = { navController.popBackStack() })
-            reviewScreen(onLessonClick = { navController.navigateToLesson(it, isReview = true) })
+            reviewScreen(
+                onLessonClick = { navController.navigateToLesson(it, isReview = true) },
+                onBack = { navController.popBackStack() },
+            )
         }
         backpackScreen(
             onReviewClick = { navController.navigateToReview() },
