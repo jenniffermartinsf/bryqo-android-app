@@ -3,8 +3,8 @@ package com.jenniffermartinsf.bryqo.domain.auth
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Conta na nuvem (Firebase Auth). O app funciona sem conta: entrar serve para guardar o vale, o
- * XP e a sequência entre aparelhos. A implementação com Firebase entra na Fase 5 do planejamento.
+ * Conta na nuvem (Firebase Auth). Usar o app exige uma conta: é ela que guarda o vale, o XP e a
+ * sequência entre aparelhos.
  */
 interface AuthRepository {
     /** A conta conectada; `null` enquanto o progresso fica só neste aparelho. */
@@ -17,6 +17,9 @@ interface AuthRepository {
     suspend fun signInWithGoogle(): AuthResult
 
     suspend fun sendPasswordReset(email: String): AuthResult
+
+    /** Desconecta a conta. O progresso continua no aparelho; o app volta para o login. */
+    suspend fun signOut()
 }
 
 data class Account(val email: String, val isEmailVerified: Boolean)

@@ -111,6 +111,11 @@ class FakeAuthRepository(var result: AuthResult = AuthResult.Success) : AuthRepo
         calls += "reset:$email"
         return result
     }
+
+    override suspend fun signOut() {
+        calls += "signOut"
+        accountState.value = null
+    }
 }
 
 /** Foto de mentira: [save] aceita qualquer uri, menos as que estão em [unreadable]. */

@@ -39,7 +39,7 @@
     <string name="feature_profile_edit_name">Editar nome</string>
     <string name="feature_profile_email">E-mail cadastrado</string>
     <string name="feature_profile_no_account">Nenhuma conta</string>
-    <string name="feature_profile_sign_in">Entrar</string>
+    <string name="feature_profile_local_only">Neste aparelho</string>
     <string name="feature_profile_verified">Verificado</string>
     <string name="feature_profile_not_verified">Não verificado</string>
     <string name="feature_profile_rename_title">Como o Brix deve te chamar?</string>

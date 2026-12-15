@@ -124,7 +124,7 @@ private val CardShape = RoundedCornerShape(20.dp)
 private val MonoChip = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Medium)
 
 @Composable
-internal fun ProfileScreen(onSignInClick: () -> Unit, viewModel: ProfileViewModel = hiltViewModel()) {
+internal fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -141,7 +141,6 @@ internal fun ProfileScreen(onSignInClick: () -> Unit, viewModel: ProfileViewMode
             },
             onRemovePhoto = viewModel::removePhoto,
             onRename = viewModel::rename,
-            onSignInClick = onSignInClick,
             onReminderChange = { enabled ->
                 val needsPermission = enabled &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -164,7 +163,6 @@ internal fun ProfileContent(
     onRemovePhoto: () -> Unit,
     onRename: (String) -> Unit,
     onReminderChange: (Boolean) -> Unit,
-    onSignInClick: () -> Unit,
 ) {
     var editingName by rememberSaveable { mutableStateOf(false) }
     Box(
@@ -190,7 +188,7 @@ internal fun ProfileContent(
             HeaderCard(uiState, onPickPhoto, onRemovePhoto)
             StatsRow(uiState)
             SectionTitle(stringResource(R.string.feature_profile_account_section))
-            AccountCard(uiState, onEditName = { editingName = true }, onSignInClick = onSignInClick)
+            AccountCard(uiState, onEditName = { editingName = true })
             SectionTitle(stringResource(R.string.feature_profile_notifications_section))
             ReminderCard(uiState, onReminderChange)
         }
@@ -448,7 +446,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun AccountCard(uiState: ProfileUiState, onEditName: () -> Unit, onSignInClick: () -> Unit) {
+private fun AccountCard(uiState: ProfileUiState, onEditName: () -> Unit) {
     val colors = BryqoTheme.colors
     Column(
         modifier = Modifier
@@ -472,17 +470,14 @@ private fun AccountCard(uiState: ProfileUiState, onEditName: () -> Unit, onSignI
             }
         }
         HorizontalDivider(color = colors.border)
-        EmailRow(uiState.account, onSignInClick)
+        EmailRow(uiState.account)
     }
 }
 
 @Composable
-private fun EmailRow(account: Account?, onSignInClick: () -> Unit) {
+private fun EmailRow(account: Account?) {
     val colors = BryqoTheme.colors
     AccountRow(
-        // Sem conta, a linha leva ao login: é por aqui que quem pulou o login no começo entra depois.
-        onClick = if (account == null) onSignInClick else null,
-        onClickLabel = stringResource(R.string.feature_profile_sign_in),
         icon = Icons.Rounded.MailOutline,
         iconTint = colors.river,
         label = stringResource(R.string.feature_profile_email),
@@ -491,9 +486,9 @@ private fun EmailRow(account: Account?, onSignInClick: () -> Unit) {
     ) {
         val (text, background, color) = when {
             account == null -> Triple(
-                stringResource(R.string.feature_profile_sign_in),
-                ProfileColors.VerifiedChip,
-                colors.primary,
+                stringResource(R.string.feature_profile_local_only),
+                ProfileColors.NeutralChip,
+                colors.textSecondary,
             )
             account.isEmailVerified -> Triple(
                 stringResource(R.string.feature_profile_verified),
@@ -525,16 +520,12 @@ private fun AccountRow(
     label: String,
     value: String,
     valueColor: Color = BryqoTheme.colors.textPrimary,
-    onClick: (() -> Unit)? = null,
-    onClickLabel: String? = null,
     trailing: @Composable () -> Unit,
 ) {
     val colors = BryqoTheme.colors
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else Modifier)
-            .padding(start = 16.dp, end = 4.dp, top = 14.dp, bottom = 14.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 14.dp, bottom = 14.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -699,7 +690,6 @@ private fun ProfilePreview() {
             onRemovePhoto = {},
             onRename = {},
             onReminderChange = {},
-            onSignInClick = {},
         )
     }
 }

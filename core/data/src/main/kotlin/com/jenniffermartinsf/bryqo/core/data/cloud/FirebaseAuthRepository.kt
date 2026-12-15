@@ -1,5 +1,7 @@
 package com.jenniffermartinsf.bryqo.core.data.cloud
 
+import android.content.Context
+import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -13,6 +15,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthError
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.channels.awaitClose
@@ -24,6 +27,7 @@ import kotlinx.coroutines.tasks.await
 /** Conta no Firebase Auth, o mesmo projeto do app iOS: e-mail e senha ou conta Google. */
 class FirebaseAuthRepository @Inject constructor(
     private val auth: FirebaseAuth,
+    @param:ApplicationContext private val context: Context,
     private val foregroundActivity: ForegroundActivity,
     @param:GoogleWebClientId private val googleWebClientId: String,
 ) : AuthRepository {
@@ -64,6 +68,18 @@ class FirebaseAuthRepository @Inject constructor(
 
     override suspend fun sendPasswordReset(email: String): AuthResult = attempt {
         auth.sendPasswordResetEmail(email).await()
+    }
+
+    override suspend fun signOut() {
+        auth.signOut()
+        // Sem isto, o próximo "Continuar com Google" entraria direto na mesma conta, sem perguntar.
+        try {
+            CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // A conta já saiu do Firebase; esquecer a escolha do Google é só um cuidado a mais.
+        }
     }
 
     private suspend fun attempt(call: suspend () -> Unit): AuthResult = try {

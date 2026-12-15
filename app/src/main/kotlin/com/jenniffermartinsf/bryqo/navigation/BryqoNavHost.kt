@@ -70,6 +70,6 @@ fun BryqoNavHost(appState: BryqoAppState, startWithOnboarding: Boolean, modifier
             onBack = { navController.popBackStack() },
         )
         achievementsScreen()
-        profileScreen(onSignInClick = { navController.navigate(LoginRoute) })
+        profileScreen()
     }
 }

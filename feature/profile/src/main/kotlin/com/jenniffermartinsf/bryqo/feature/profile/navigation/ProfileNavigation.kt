@@ -12,6 +12,6 @@ data object ProfileRoute
 
 fun NavController.navigateToProfile(navOptions: NavOptions? = null) = navigate(ProfileRoute, navOptions)
 
-fun NavGraphBuilder.profileScreen(onSignInClick: () -> Unit) {
-    composable<ProfileRoute> { ProfileScreen(onSignInClick = onSignInClick) }
+fun NavGraphBuilder.profileScreen() {
+    composable<ProfileRoute> { ProfileScreen() }
 }
