@@ -16,8 +16,9 @@ class CatalogMappingTest {
         val text = File("src/main/assets/catalog.json").readText()
         val mapped = CatalogMapping.map(json.decodeFromString<CatalogDto>(text))
 
-        assertEquals(12, mapped.units.size)
-        assertEquals(41, mapped.units.sumOf { it.lessons.size })
+        val lessonsByTrack = mapped.units.groupBy({ it.track.id }, { it.lessons.size }).mapValues { it.value.sum() }
+        assertEquals(25, mapped.units.size)
+        assertEquals(mapOf("base" to 41, "engenharia" to 28, "ia" to 16), lessonsByTrack)
         assertEquals(emptyList<String>(), mapped.droppedLessonIds)
         assertTrue(mapped.units.flatMap { it.lessons }.flatMap { it.steps }.any { it is LessonStep.BinarySearch })
     }
