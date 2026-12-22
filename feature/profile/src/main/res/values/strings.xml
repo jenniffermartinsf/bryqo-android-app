@@ -47,6 +47,13 @@
     <string name="feature_profile_rename_too_long">Use até %1$d caracteres.</string>
 
     <!-- Notificações -->
+    <string name="feature_profile_subscription_section">Assinatura</string>
+    <string name="feature_profile_subscription_annual">Plano anual</string>
+    <string name="feature_profile_subscription_monthly">Plano mensal</string>
+    <string name="feature_profile_subscription_renews">Renova em %1$s</string>
+    <string name="feature_profile_subscription_ends">Acesso até %1$s</string>
+    <string name="feature_profile_subscription_manage">Gerenciar no Google Play</string>
+    <string name="feature_profile_back">Voltar</string>
     <string name="feature_profile_notifications_section">Notificações</string>
     <string name="feature_profile_reminder_title">Lembrete diário</string>
     <string name="feature_profile_reminder_description">Avise quando a sequência estiver em risco</string>
@@ -61,6 +68,7 @@
     <string name="feature_profile_delete">Excluir conta</string>
     <string name="feature_profile_delete_title">Excluir sua conta?</string>
     <string name="feature_profile_delete_message">Sua conta, seu progresso, suas revisões e sua foto serão apagados para sempre, neste aparelho e na nuvem. Não dá para desfazer.</string>
+    <string name="feature_profile_delete_subscription">Excluir a conta não cancela a assinatura. Cancele antes no Google Play para não ser cobrado de novo.</string>
     <string name="feature_profile_delete_password">Digite sua senha para confirmar</string>
     <string name="feature_profile_delete_google">Para confirmar, você vai escolher de novo a sua conta Google.</string>
     <string name="feature_profile_delete_confirm">Excluir para sempre</string>

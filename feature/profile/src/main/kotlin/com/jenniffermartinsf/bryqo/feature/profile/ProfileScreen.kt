@@ -37,6 +37,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -104,6 +105,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoBackButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextField
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
@@ -112,6 +114,9 @@ import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
 import com.jenniffermartinsf.bryqo.domain.model.Level
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
+import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -134,7 +139,7 @@ private val CardShape = RoundedCornerShape(20.dp)
 private val MonoChip = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Medium)
 
 @Composable
-internal fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
+internal fun ProfileScreen(onBack: (() -> Unit)? = null, viewModel: ProfileViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val deleteStatus by viewModel.deleteStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -151,6 +156,8 @@ internal fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
                 pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
             onRemovePhoto = viewModel::removePhoto,
+            onBack = onBack,
+            onManageSubscription = viewModel::manageSubscription,
             onRename = viewModel::rename,
             onSignOut = viewModel::signOut,
             deleteStatus = deleteStatus,
@@ -184,6 +191,8 @@ internal fun ProfileContent(
     deleteStatus: DeleteStatus,
     onDeleteAccount: (password: String?) -> Unit,
     onClearDeleteError: () -> Unit,
+    onBack: (() -> Unit)?,
+    onManageSubscription: () -> Unit,
 ) {
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var editingName by rememberSaveable { mutableStateOf(false) }
@@ -202,6 +211,9 @@ internal fun ProfileContent(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
         ) {
+            if (onBack != null) {
+                BryqoBackButton(onClick = onBack, contentDescription = stringResource(R.string.feature_profile_back))
+            }
             Text(
                 stringResource(R.string.feature_profile_title),
                 style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
@@ -212,6 +224,10 @@ internal fun ProfileContent(
             StatsRow(uiState)
             SectionTitle(stringResource(R.string.feature_profile_account_section))
             AccountCard(uiState, onEditName = { editingName = true }, onResendVerification = onResendVerification)
+            uiState.subscription?.let { subscription ->
+                SectionTitle(stringResource(R.string.feature_profile_subscription_section))
+                SubscriptionCard(subscription, uiState.currentMonth.year, onManageSubscription)
+            }
             SectionTitle(stringResource(R.string.feature_profile_notifications_section))
             ReminderCard(uiState, onReminderChange)
             SignOutButton(onClick = { confirmingSignOut = true })
@@ -241,6 +257,8 @@ internal fun ProfileContent(
     if (confirmingDelete && account != null) {
         DeleteAccountDialog(
             hasPassword = account.hasPassword,
+            isSubscribed = uiState.subscription != null,
+            onManageSubscription = onManageSubscription,
             status = deleteStatus,
             onConfirm = onDeleteAccount,
             onPasswordChange = onClearDeleteError,
@@ -543,6 +561,8 @@ private fun DeleteAccountButton(onClick: () -> Unit) {
 @Composable
 private fun DeleteAccountDialog(
     hasPassword: Boolean,
+    isSubscribed: Boolean,
+    onManageSubscription: () -> Unit,
     status: DeleteStatus,
     onConfirm: (password: String?) -> Unit,
     onPasswordChange: () -> Unit,
@@ -562,6 +582,13 @@ private fun DeleteAccountDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.feature_profile_delete_message))
+                if (isSubscribed) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.feature_profile_delete_subscription), color = colors.warning)
+                    TextButton(onClick = onManageSubscription, enabled = !deleting) {
+                        Text(stringResource(R.string.feature_profile_subscription_manage))
+                    }
+                }
                 Spacer(Modifier.height(16.dp))
                 if (hasPassword) {
                     BryqoTextField(
@@ -725,6 +752,7 @@ private fun AccountRow(
     label: String,
     value: String,
     valueColor: Color = BryqoTheme.colors.textPrimary,
+    valueMaxLines: Int = 1,
     trailing: @Composable () -> Unit,
 ) {
     val colors = BryqoTheme.colors
@@ -756,12 +784,55 @@ private fun AccountRow(
                 value,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
                 color = valueColor,
-                maxLines = 1,
+                maxLines = valueMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         trailing()
     }
+}
+
+@Composable
+private fun SubscriptionCard(subscription: SubscriptionStatus.Active, currentYear: Int, onManage: () -> Unit) {
+    val colors = BryqoTheme.colors
+    val until = subscriptionDateLabel(subscription.until, currentYear)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surface, CardShape)
+            .border(1.dp, colors.border, CardShape),
+    ) {
+        AccountRow(
+            icon = Icons.Rounded.CalendarMonth,
+            iconTint = colors.sun,
+            label = stringResource(
+                when (subscription.period) {
+                    PlanPeriod.ANNUAL -> R.string.feature_profile_subscription_annual
+                    PlanPeriod.MONTHLY -> R.string.feature_profile_subscription_monthly
+                },
+            ),
+            value = stringResource(
+                if (subscription.willRenew) {
+                    R.string.feature_profile_subscription_renews
+                } else {
+                    R.string.feature_profile_subscription_ends
+                },
+                until,
+            ),
+            valueMaxLines = 2,
+        ) { Spacer(Modifier.width(12.dp)) }
+        HorizontalDivider(color = colors.border)
+        TextButton(onClick = onManage, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(stringResource(R.string.feature_profile_subscription_manage))
+        }
+    }
+}
+
+/** "22 de janeiro" no mesmo ano; "22 de dezembro de 2027" em outro. */
+internal fun subscriptionDateLabel(date: LocalDate, currentYear: Int): String {
+    val day = if (date.dayOfMonth == 1) "1º" else "d"
+    val pattern = if (date.year == currentYear) "$day 'de' MMMM" else "$day 'de' MMMM 'de' yyyy"
+    return date.format(DateTimeFormatter.ofPattern(pattern, Locale.forLanguageTag("pt-BR")))
 }
 
 @Composable
@@ -902,6 +973,8 @@ private fun ProfilePreview() {
             deleteStatus = DeleteStatus.IDLE,
             onDeleteAccount = {},
             onClearDeleteError = {},
+            onBack = null,
+            onManageSubscription = {},
             onResendVerification = {},
         )
     }

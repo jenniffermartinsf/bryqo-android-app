@@ -8,6 +8,7 @@ import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReminderScheduler
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeSubscriptionRepository
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
 import com.jenniffermartinsf.bryqo.domain.auth.Account
@@ -16,8 +17,11 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
 import com.jenniffermartinsf.bryqo.domain.usecase.DeleteAccountUseCase
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -45,6 +49,7 @@ class ProfileViewModelTest {
     private val preferences = FakePreferencesRepository()
     private val scheduler = FakeReminderScheduler()
     private val auth = FakeAuthRepository()
+    private val store = FakeSubscriptionRepository()
 
     private fun viewModel() = ProfileViewModel(
         progressRepository = progress,
@@ -52,6 +57,7 @@ class ProfileViewModelTest {
         preferencesRepository = preferences,
         reminderScheduler = scheduler,
         authRepository = auth,
+        subscriptionRepository = store,
         deleteAccountUseCase = DeleteAccountUseCase(
             authRepository = auth,
             cloudBackup = FakeCloudBackup(),
@@ -210,5 +216,24 @@ class ProfileViewModelTest {
         viewModel().deleteAccount("senha")
         assertNull(auth.accountState.value)
         assertEquals(UserState(), progress.state.value)
+    }
+
+    @Test
+    fun `the subscription appears only while it is active`() = runTest {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            assertNull(expectMostRecentItem()?.subscription)
+            val active = SubscriptionStatus.Active(PlanPeriod.ANNUAL, LocalDate.of(2027, 12, 22))
+            store.state.value = active
+            assertEquals(active, expectMostRecentItem()?.subscription)
+            viewModel.manageSubscription()
+            assertEquals(listOf("manage"), store.calls)
+        }
+    }
+
+    @Test
+    fun `the renewal date adds the year only when it is not this year`() {
+        assertEquals("22 de dezembro de 2027", subscriptionDateLabel(LocalDate.of(2027, 12, 22), 2026))
+        assertEquals("1º de março", subscriptionDateLabel(LocalDate.of(2026, 3, 1), 2026))
     }
 }

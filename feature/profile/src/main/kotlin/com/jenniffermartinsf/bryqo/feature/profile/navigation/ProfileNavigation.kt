@@ -10,8 +10,18 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object ProfileRoute
 
+/** O mesmo Perfil fora das abas: quem está sem assinatura ainda pode sair e excluir a conta. */
+@Serializable
+data object AccountRoute
+
 fun NavController.navigateToProfile(navOptions: NavOptions? = null) = navigate(ProfileRoute, navOptions)
+
+fun NavController.navigateToAccount() = navigate(AccountRoute)
 
 fun NavGraphBuilder.profileScreen() {
     composable<ProfileRoute> { ProfileScreen() }
+}
+
+fun NavGraphBuilder.accountScreen(onBack: () -> Unit) {
+    composable<AccountRoute> { ProfileScreen(onBack = onBack) }
 }

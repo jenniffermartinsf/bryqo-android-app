@@ -14,6 +14,8 @@ import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionRepository
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
 import com.jenniffermartinsf.bryqo.domain.usecase.DeleteAccountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -35,6 +37,7 @@ class ProfileViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val reminderScheduler: ReminderScheduler,
     private val authRepository: AuthRepository,
+    private val subscriptionRepository: SubscriptionRepository,
     private val deleteAccountUseCase: DeleteAccountUseCase,
     private val clock: Clock,
 ) : ViewModel() {
@@ -55,6 +58,8 @@ class ProfileViewModel @Inject constructor(
         combine(photoStatus, reminderBlocked, verificationStatus, ::Triple),
     ) { user, account, photo, reminder, (status, blocked, verification) ->
         profileUiState(user, account, photo, status, reminder, blocked, clock).copy(verificationStatus = verification)
+    }.combine(subscriptionRepository.status) { state, subscription ->
+        state.copy(subscription = subscription as? SubscriptionStatus.Active)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Nome aparado e limitado como no onboarding. Um nome vazio não troca nada. */
@@ -95,6 +100,9 @@ class ProfileViewModel @Inject constructor(
             }
         }
     }
+
+    /** Trocar de plano e cancelar acontecem na loja, não aqui. */
+    fun manageSubscription() = subscriptionRepository.openManagement()
 
     /** O app percebe a conta saindo e volta sozinho para o login. */
     fun signOut() {
@@ -180,6 +188,8 @@ data class ProfileUiState(
     /** A pessoa negou a permissão de notificação. */
     val reminderBlocked: Boolean,
     val verificationStatus: VerificationStatus = VerificationStatus.IDLE,
+    /** `null` sem assinatura ativa. */
+    val subscription: SubscriptionStatus.Active? = null,
 )
 
 internal fun profileUiState(
