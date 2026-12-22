@@ -85,7 +85,7 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 
 O Bryqo ensina **fundamentos antes de frameworks**: em vez de decorar sintaxe, a pessoa constrói uma base de raciocínio computacional, guiada pelo mascote **Brix**. São **3 trilhas**, com **25 unidades** e **85 lições**: Base da programação, Pensar como engenheiro (requisitos, trade-offs, system design, testes, operação) e Fundamentos de IA (LLMs, RAG, agentes, evals). As lições têm passos curtos (história → conceito → exercício → resumo), e as duas últimas trilhas abrem depois da primeira unidade da base. Depois de concluída, a lição entra na **revisão espaçada** (algoritmo SM-2) e no **Treino do dia**.
 
-**Treino do dia:** quatro perguntas rápidas sobre o que a pessoa já concluiu, com os conceitos vencidos primeiro, e um desafio de código no fim (sem desafio aberto, entra a quinta pergunta). Cada pergunta tem um nível (Entender, Aplicar ou Entrevista), e três acertos em dias diferentes firmam o nível do conceito. O Vale mostra essa firmeza em cada obra. As perguntas ficam em [`exercises.json`](core/data/src/main/assets/exercises.json) e são atualizadas como o catálogo; por enquanto cobrem as três primeiras unidades da base e as duas trilhas novas inteiras, e a revisão das outras segue pela própria lição.
+**Treino do dia:** quatro perguntas rápidas sobre o que a pessoa já concluiu, com os conceitos vencidos primeiro, e um desafio de código no fim (sem desafio aberto, entra a quinta pergunta). Cada pergunta tem um nível (Entender, Aplicar ou Entrevista), e três acertos em dias diferentes firmam o nível do conceito. O Vale mostra essa firmeza em cada obra. As perguntas ficam em [`exercises.json`](core/data/src/main/assets/exercises.json) e são atualizadas como o catálogo: são 425, cinco para cada lição.
 
 **Oficina do Brix:** desafios de código para resolver com o polegar. A pessoa monta uma função com blocos, completa lacunas e executa: um interpretador próprio, em Kotlin puro e sem internet, roda o código contra casos de teste e aceita qualquer solução correta. Se falhar, mostra a entrada, o esperado e o que veio, ou explica o erro ("A lista tem 3 itens e você pediu o 5º."). Depois de duas falhas há uma dica; depois de quatro, a solução. Os 12 primeiros desafios ficam em [`challenges.json`](core/data/src/main/assets/challenges.json) e abrem com as lições das três primeiras unidades.
 
@@ -305,7 +305,7 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 - [x] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 10 passos
 - [ ] **Nuvem e conta:** ~~Firebase Auth, login com Google e sincronização com o Firestore~~ (feito), ~~excluir conta~~ (feito), login com Apple
 - [x] **Fora do app:** lembrete diário com WorkManager e widget com Glance
-- [ ] **Assinatura:** ~~onboarding novo e paywall com loja simulada~~ (feito), ~~treino do dia~~ (feito, faltam as perguntas de nove unidades da base), ~~desafios de código~~ (feito, com os 12 primeiros) e cobrança real
+- [ ] **Assinatura:** ~~onboarding novo e paywall com loja simulada~~ (feito), ~~treino do dia~~ (feito, com perguntas para todas as lições), ~~desafios de código~~ (feito, com os 12 primeiros) e cobrança real
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
 - [ ] **Versão 2:** ranking semanal entre amigos e trilhas de cloud computing e de cibersegurança
 
