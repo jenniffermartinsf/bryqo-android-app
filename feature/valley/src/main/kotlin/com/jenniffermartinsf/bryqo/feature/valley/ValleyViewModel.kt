@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.feature.valley
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jenniffermartinsf.bryqo.domain.learning.LessonUnlock
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
@@ -9,6 +10,7 @@ import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.QuestionRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
@@ -28,6 +30,7 @@ class ValleyViewModel @Inject constructor(
     questionRepository: QuestionRepository,
     practiceRepository: PracticeRepository,
     reviewRepository: ReviewRepository,
+    preferencesRepository: PreferencesRepository,
     observeTrainingStatus: ObserveTrainingStatusUseCase,
     clock: Clock,
 ) : ViewModel() {
@@ -53,8 +56,9 @@ class ValleyViewModel @Inject constructor(
         progressRepository.userState,
         observeTrainingStatus(),
         foundations,
-    ) { units, user, training, foundations ->
-        valleyUiState(units, user).copy(training = training, foundations = foundations)
+        preferencesRepository.selectedTrackId,
+    ) { units, user, training, foundations, selectedTrackId ->
+        valleyUiState(units, user, selectedTrackId).copy(training = training, foundations = foundations)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
@@ -105,13 +109,20 @@ data class Foundation(
 data class NextLesson(val id: String, val title: String)
 
 /**
- * A obra atual é a primeira unidade ainda não terminada: como as unidades liberam em ordem, a
- * primeira lição pendente dela é sempre a próxima que dá para abrir. Com tudo concluído, o vale
+ * A obra atual é a primeira unidade ainda não terminada da trilha escolhida em Aprender: como as
+ * unidades liberam em ordem, a primeira lição pendente dela é sempre a próxima que dá para abrir.
+ * Com a trilha concluída, a obra vem da próxima trilha com lições; com tudo concluído, o vale
  * mostra a última obra pronta.
  */
-internal fun valleyUiState(units: List<LearningUnit>, user: UserState): ValleyUiState {
+internal fun valleyUiState(
+    units: List<LearningUnit>,
+    user: UserState,
+    selectedTrackId: String? = null,
+): ValleyUiState {
     val completed = user.progress.completedLessonIds
-    val unit = units.firstOrNull { unit -> unit.lessons.any { it.id !in completed } } ?: units.lastOrNull()
+    val trackId = LessonUnlock.currentTrackId(units, selectedTrackId, completed, user.opensAllUnits)
+    val pending = units.filter { unit -> unit.lessons.any { it.id !in completed } }
+    val unit = pending.firstOrNull { it.track.id == trackId } ?: pending.firstOrNull() ?: units.lastOrNull()
     val project = unit?.let {
         val next = it.lessons.firstOrNull { lesson -> lesson.id !in completed }
         ValleyProject(

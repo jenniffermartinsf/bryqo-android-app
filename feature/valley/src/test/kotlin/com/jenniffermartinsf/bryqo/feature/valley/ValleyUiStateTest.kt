@@ -2,7 +2,9 @@ package com.jenniffermartinsf.bryqo.feature.valley
 
 import com.jenniffermartinsf.bryqo.core.testing.TestContent
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
+import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
+import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
@@ -43,6 +45,16 @@ class ValleyUiStateTest {
         assertEquals("u2", project.unitId)
         assertEquals(1, project.completedLessons)
         assertNull(project.nextLesson)
+    }
+
+    @Test
+    fun `the project follows the track chosen in the learn tab`() {
+        val withAi = units + LearningUnit("ai1", "IA 1", "", listOf(TestContent.lesson("a1")), Track("ia", "IA", ""))
+        fun projectOf(vararg completed: String) = valleyUiState(withAi, user(completed.toSet()), "ia").project!!.unitId
+
+        assertEquals("a trilha ainda está fechada", "u1", projectOf("l1"))
+        assertEquals("ai1", projectOf("l1", "l2"))
+        assertEquals("terminou a trilha, volta para a base", "u2", projectOf("l1", "l2", "a1"))
     }
 
     @Test
