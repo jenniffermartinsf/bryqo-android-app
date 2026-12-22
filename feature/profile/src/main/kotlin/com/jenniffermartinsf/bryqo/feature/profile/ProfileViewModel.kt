@@ -9,6 +9,8 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
 import com.jenniffermartinsf.bryqo.domain.model.Level
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
+import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
@@ -39,6 +41,7 @@ class ProfileViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val subscriptionRepository: SubscriptionRepository,
     private val deleteAccountUseCase: DeleteAccountUseCase,
+    private val dataExporter: PersonalDataExporter,
     private val clock: Clock,
 ) : ViewModel() {
     private val photoStatus = MutableStateFlow(PhotoStatus.IDLE)
@@ -124,6 +127,22 @@ class ProfileViewModel @Inject constructor(
         if (_deleteStatus.value != DeleteStatus.DELETING) _deleteStatus.value = DeleteStatus.IDLE
     }
 
+    private val _exportStatus = MutableStateFlow(ExportStatus.IDLE)
+    val exportStatus: StateFlow<ExportStatus> = _exportStatus.asStateFlow()
+
+    /** `null` quando a pessoa fecha a janela sem escolher onde salvar: não é erro. */
+    fun exportData(uri: String?) {
+        if (uri == null || _exportStatus.value == ExportStatus.SAVING) return
+        _exportStatus.value = ExportStatus.SAVING
+        viewModelScope.launch {
+            _exportStatus.value = when (dataExporter.export(uri)) {
+                ExportResult.SAVED -> ExportStatus.SAVED
+                ExportResult.NETWORK -> ExportStatus.NETWORK
+                ExportResult.FAILED -> ExportStatus.ERROR
+            }
+        }
+    }
+
     fun removePhoto() {
         photoStatus.value = PhotoStatus.IDLE
         viewModelScope.launch { photoRepository.remove() }
@@ -156,6 +175,9 @@ enum class PhotoStatus { IDLE, LOADING, ERROR }
 
 /** Reenvio do link de confirmação. [TOO_MANY]: o Firebase limita os envios seguidos. */
 enum class VerificationStatus { IDLE, SENDING, SENT, TOO_MANY, ERROR }
+
+/** A cópia dos dados que a pessoa pediu. */
+enum class ExportStatus { IDLE, SAVING, SAVED, NETWORK, ERROR }
 
 /** Exclusão da conta. [NOT_CONFIRMED]: senha errada ou outra conta Google. */
 enum class DeleteStatus { IDLE, DELETING, NOT_CONFIRMED, TOO_MANY, NETWORK, ERROR }

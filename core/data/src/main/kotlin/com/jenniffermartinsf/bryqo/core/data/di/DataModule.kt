@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.jenniffermartinsf.bryqo.core.data.cloud.FirebaseAuthRepository
 import com.jenniffermartinsf.bryqo.core.data.cloud.FirestoreCloudBackup
 import com.jenniffermartinsf.bryqo.core.data.profile.FileProfilePhotoRepository
+import com.jenniffermartinsf.bryqo.core.data.profile.JsonPersonalDataExporter
 import com.jenniffermartinsf.bryqo.core.data.reminder.WorkManagerReminderScheduler
 import com.jenniffermartinsf.bryqo.core.data.repository.DataStorePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstChallengeRepository
@@ -14,6 +15,7 @@ import com.jenniffermartinsf.bryqo.core.data.repository.RoomPracticeRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomProgressRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomReviewRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.ChallengeRepository
@@ -64,6 +66,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindsProfilePhotoRepository(impl: FileProfilePhotoRepository): ProfilePhotoRepository
+
+    @Binds
+    abstract fun bindsPersonalDataExporter(impl: JsonPersonalDataExporter): PersonalDataExporter
 
     @Binds
     abstract fun bindsReminderScheduler(impl: WorkManagerReminderScheduler): ReminderScheduler

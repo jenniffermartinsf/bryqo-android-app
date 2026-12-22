@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.feature.profile
 import app.cash.turbine.test
 import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
+import com.jenniffermartinsf.bryqo.core.testing.FakePersonalDataExporter
 import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
@@ -18,6 +19,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
 import com.jenniffermartinsf.bryqo.domain.usecase.DeleteAccountUseCase
@@ -51,6 +53,7 @@ class ProfileViewModelTest {
     private val scheduler = FakeReminderScheduler()
     private val auth = FakeAuthRepository()
     private val store = FakeSubscriptionRepository()
+    private val exporter = FakePersonalDataExporter()
 
     private fun viewModel() = ProfileViewModel(
         progressRepository = progress,
@@ -69,8 +72,27 @@ class ProfileViewModelTest {
             preferencesRepository = preferences,
             reminderScheduler = scheduler,
         ),
+        dataExporter = exporter,
         clock = MutableClock.at("2026-12-13T10:00:00"),
     )
+
+    @Test
+    fun `the copy goes to the file the person chose, and closing the window is not an error`() = runTest {
+        val viewModel = viewModel()
+        viewModel.exportData(null)
+        assertEquals(ExportStatus.IDLE, viewModel.exportStatus.value)
+        viewModel.exportData("content://copia")
+        assertEquals(listOf("content://copia"), exporter.uris)
+        assertEquals(ExportStatus.SAVED, viewModel.exportStatus.value)
+    }
+
+    @Test
+    fun `without internet the copy is not made by halves`() = runTest {
+        exporter.result = ExportResult.NETWORK
+        val viewModel = viewModel()
+        viewModel.exportData("content://copia")
+        assertEquals(ExportStatus.NETWORK, viewModel.exportStatus.value)
+    }
 
     @Test
     fun `the header shows name, numbers and the month the learner started`() = runTest {

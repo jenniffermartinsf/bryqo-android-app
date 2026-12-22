@@ -10,6 +10,7 @@ import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
+import com.jenniffermartinsf.bryqo.domain.repository.LessonRecord
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import java.time.Clock
 import java.time.Instant
@@ -101,6 +102,25 @@ class FirestoreCloudBackup @Inject constructor(
         if (uid != reconciledUid) return
         document(uid).collection(LESSON_PROGRESS).document(lessonId)
             .set(mapOf("completedAt" to Timestamp.now(), "mistakes" to mistakes.coerceIn(0, 1000)))
+    }
+
+    override suspend fun loadLessonRecords(): List<LessonRecord>? {
+        val uid = auth.currentUser?.uid ?: return null
+        return try {
+            withTimeoutOrNull(DELETE_TIMEOUT_MILLIS) {
+                document(uid).collection(LESSON_PROGRESS).get(Source.SERVER).await().documents.map {
+                    LessonRecord(
+                        lessonId = it.id,
+                        completedAt = it.getTimestamp("completedAt")?.toInstant(),
+                        mistakes = it.getLong("mistakes")?.toInt() ?: 0,
+                    )
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     override suspend fun deleteAll(): Boolean {

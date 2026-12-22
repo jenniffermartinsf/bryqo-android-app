@@ -69,7 +69,14 @@
     <string name="feature_profile_sign_out_cancel">Continuar conectado</string>
 
     <!-- Documentos -->
-    <string name="feature_profile_legal_section">Documentos</string>
+    <string name="feature_profile_legal_section">Privacidade</string>
+    <string name="feature_profile_export">Baixar meus dados</string>
+    <string name="feature_profile_export_hint">Uma cópia do que o Bryqo guarda sobre você.</string>
+    <string name="feature_profile_export_saving">Reunindo seus dados…</string>
+    <string name="feature_profile_export_saved">Pronto! A cópia está no lugar que você escolheu.</string>
+    <string name="feature_profile_export_network">Não deu para ler sua conta. Confira a internet e tente de novo.</string>
+    <string name="feature_profile_export_error">Não deu para salvar o arquivo. Tente de novo em outra pasta.</string>
+    <string name="feature_profile_export_file" translatable="false">bryqo-meus-dados.json</string>
     <string name="feature_profile_privacy">Política de privacidade</string>
     <string name="feature_profile_terms">Termos de uso</string>
     <string name="feature_profile_privacy_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/privacidade/</string>
@@ -98,4 +105,12 @@
     <string name="feature_profile_verify_sent">Enviamos um novo link. Se não aparecer, procure por “bryqo-app” no spam.</string>
     <string name="feature_profile_verify_too_many">Já enviamos um link há pouco. Espere alguns minutos antes de pedir outro.</string>
     <string name="feature_profile_verify_error">Não deu para enviar agora. Confira a internet e tente de novo.</string>
+
+    <!-- Reembolso -->
+    <string name="feature_profile_refund">Pedir reembolso</string>
+    <string name="feature_profile_refund_message">Você pode desistir em até 7 dias depois da compra e receber tudo de volta.\n\nNas primeiras 48 horas, peça pelo Google Play. Depois disso, escreva para jennifferdeveloper@gmail.com com o número do pedido, que está no recibo do Google.</string>
+    <string name="feature_profile_refund_store">Google Play</string>
+    <string name="feature_profile_refund_email">Enviar e-mail</string>
+    <string name="feature_profile_refund_store_url" translatable="false">https://support.google.com/googleplay/answer/15574897?hl=pt-BR</string>
+    <string name="feature_profile_refund_email_url" translatable="false">mailto:jennifferdeveloper@gmail.com?subject=Reembolso%20do%20Bryqo</string>
 </resources>

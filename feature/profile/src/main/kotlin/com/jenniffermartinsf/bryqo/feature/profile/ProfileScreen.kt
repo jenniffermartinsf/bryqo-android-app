@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MailOutline
@@ -148,6 +150,11 @@ internal fun ProfileScreen(onBack: (() -> Unit)? = null, viewModel: ProfileViewM
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onPhotoPicked(uri?.toString())
     }
+    val exportStatus by viewModel.exportStatus.collectAsStateWithLifecycle()
+    val exportFileName = stringResource(R.string.feature_profile_export_file)
+    val pickExportFile = rememberLauncherForActivityResult(CreateDocument("application/json")) { uri ->
+        viewModel.exportData(uri?.toString())
+    }
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) viewModel.setReminderEnabled(true) else viewModel.onNotificationPermissionDenied()
     }
@@ -160,6 +167,9 @@ internal fun ProfileScreen(onBack: (() -> Unit)? = null, viewModel: ProfileViewM
             onRemovePhoto = viewModel::removePhoto,
             onBack = onBack,
             onManageSubscription = viewModel::manageSubscription,
+            exportStatus = exportStatus,
+            // Sem um app de arquivos no aparelho não há onde salvar: melhor nada do que fechar o app.
+            onExportData = { runCatching { pickExportFile.launch(exportFileName) } },
             onRename = viewModel::rename,
             onSignOut = viewModel::signOut,
             deleteStatus = deleteStatus,
@@ -195,10 +205,13 @@ internal fun ProfileContent(
     onClearDeleteError: () -> Unit,
     onBack: (() -> Unit)?,
     onManageSubscription: () -> Unit,
+    exportStatus: ExportStatus,
+    onExportData: () -> Unit,
 ) {
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var editingName by rememberSaveable { mutableStateOf(false) }
     var confirmingSignOut by rememberSaveable { mutableStateOf(false) }
+    var askingRefund by rememberSaveable { mutableStateOf(false) }
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier
@@ -228,16 +241,22 @@ internal fun ProfileContent(
             AccountCard(uiState, onEditName = { editingName = true }, onResendVerification = onResendVerification)
             uiState.subscription?.let { subscription ->
                 SectionTitle(stringResource(R.string.feature_profile_subscription_section))
-                SubscriptionCard(subscription, uiState.currentMonth.year, onManageSubscription)
+                SubscriptionCard(
+                    subscription = subscription,
+                    currentYear = uiState.currentMonth.year,
+                    onManage = onManageSubscription,
+                    onRefund = { askingRefund = true },
+                )
             }
             SectionTitle(stringResource(R.string.feature_profile_notifications_section))
             ReminderCard(uiState, onReminderChange)
             SectionTitle(stringResource(R.string.feature_profile_legal_section))
-            LegalCard()
+            LegalCard(exportStatus, onExportData)
             SignOutButton(onClick = { confirmingSignOut = true })
             if (uiState.account != null) DeleteAccountButton(onClick = { confirmingDelete = true })
         }
     }
+    if (askingRefund) RefundDialog(onDismiss = { askingRefund = false })
     if (confirmingSignOut) {
         AlertDialog(
             onDismissRequest = { confirmingSignOut = false },
@@ -797,7 +816,12 @@ private fun AccountRow(
 }
 
 @Composable
-private fun SubscriptionCard(subscription: SubscriptionStatus.Active, currentYear: Int, onManage: () -> Unit) {
+private fun SubscriptionCard(
+    subscription: SubscriptionStatus.Active,
+    currentYear: Int,
+    onManage: () -> Unit,
+    onRefund: () -> Unit,
+) {
     val colors = BryqoTheme.colors
     Column(
         modifier = Modifier
@@ -823,8 +847,37 @@ private fun SubscriptionCard(subscription: SubscriptionStatus.Active, currentYea
             TextButton(onClick = onManage, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.feature_profile_subscription_manage))
             }
+            HorizontalDivider(color = colors.border)
+            TextButton(onClick = onRefund, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.feature_profile_refund))
+            }
         }
     }
+}
+
+/** O Google decide os pedidos das primeiras 48 horas; depois, quem devolve é quem fez o app. */
+@Composable
+private fun RefundDialog(onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    val storeUrl = stringResource(R.string.feature_profile_refund_store_url)
+    val emailUrl = stringResource(R.string.feature_profile_refund_email_url)
+    // Sem navegador ou app de e-mail não há o que abrir: o endereço está escrito no texto.
+    val open: (String) -> Unit = { address ->
+        runCatching { uriHandler.openUri(address) }
+        onDismiss()
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_profile_refund)) },
+        text = { Text(stringResource(R.string.feature_profile_refund_message)) },
+        confirmButton = {
+            TextButton(onClick = { open(storeUrl) }) { Text(stringResource(R.string.feature_profile_refund_store)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { open(emailUrl) }) { Text(stringResource(R.string.feature_profile_refund_email)) }
+        },
+        containerColor = BryqoTheme.colors.surface,
+    )
 }
 
 /** O Google nem sempre informa a data: sem ela, o cartão diz só o que se sabe. */
@@ -841,7 +894,7 @@ private fun subscriptionValue(subscription: SubscriptionStatus.Active, currentYe
 }
 
 @Composable
-private fun LegalCard() {
+private fun LegalCard(exportStatus: ExportStatus, onExportData: () -> Unit) {
     val colors = BryqoTheme.colors
     Column(
         modifier = Modifier
@@ -850,9 +903,52 @@ private fun LegalCard() {
             .background(colors.surface, CardShape)
             .border(1.dp, colors.border, CardShape),
     ) {
+        ExportRow(exportStatus, onExportData)
+        HorizontalDivider(color = colors.border)
         LegalRow(R.string.feature_profile_privacy, R.string.feature_profile_privacy_url)
         HorizontalDivider(color = colors.border)
         LegalRow(R.string.feature_profile_terms, R.string.feature_profile_terms_url)
+    }
+}
+
+@Composable
+private fun ExportRow(status: ExportStatus, onClick: () -> Unit) {
+    val colors = BryqoTheme.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = status != ExportStatus.SAVING, role = Role.Button, onClick = onClick)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.feature_profile_export),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+            )
+            val (text, color) = when (status) {
+                ExportStatus.IDLE -> R.string.feature_profile_export_hint to colors.textSecondary
+                ExportStatus.SAVING -> R.string.feature_profile_export_saving to colors.textSecondary
+                ExportStatus.SAVED -> R.string.feature_profile_export_saved to colors.primary
+                ExportStatus.NETWORK -> R.string.feature_profile_export_network to colors.error
+                ExportStatus.ERROR -> R.string.feature_profile_export_error to colors.error
+            }
+            Text(
+                stringResource(text),
+                style = MaterialTheme.typography.bodySmall,
+                color = color,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Icon(
+            Icons.Rounded.Download,
+            contentDescription = null,
+            tint = colors.textSecondary,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -1031,6 +1127,8 @@ private fun ProfilePreview() {
             onClearDeleteError = {},
             onBack = null,
             onManageSubscription = {},
+            exportStatus = ExportStatus.IDLE,
+            onExportData = {},
             onResendVerification = {},
         )
     }

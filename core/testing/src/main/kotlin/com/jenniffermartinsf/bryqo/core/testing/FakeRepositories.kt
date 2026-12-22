@@ -12,6 +12,8 @@ import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeAnswer
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
+import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
+import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
@@ -20,6 +22,7 @@ import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRefreshResult
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.LessonRecord
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
@@ -224,6 +227,9 @@ class FakeCloudBackup : CloudBackup {
         lessonProgress += lessonId to mistakes
     }
 
+    override suspend fun loadLessonRecords(): List<LessonRecord>? =
+        lessonProgress.map { (id, mistakes) -> LessonRecord(id, null, mistakes) }
+
     var canDelete = true
     var deleted = false
 
@@ -286,6 +292,16 @@ class FakeAuthRepository(var result: AuthResult = AuthResult.Success) : AuthRepo
         calls += "delete"
         if (deleteResult is AuthResult.Success) accountState.value = null
         return deleteResult
+    }
+}
+
+/** Cópia de mentira: responde [result] e guarda para onde iria o arquivo. */
+class FakePersonalDataExporter(var result: ExportResult = ExportResult.SAVED) : PersonalDataExporter {
+    val uris = mutableListOf<String>()
+
+    override suspend fun export(uri: String): ExportResult {
+        uris += uri
+        return result
     }
 }
 

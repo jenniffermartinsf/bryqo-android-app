@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.domain.repository
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
+import java.time.Instant
 
 /**
  * Backup na nuvem (Firestore, no mesmo documento `users/{uid}` do app iOS), sempre da conta
@@ -34,12 +35,17 @@ interface CloudBackup {
 
     suspend fun saveLessonProgress(lessonId: String, mistakes: Int)
 
+    /** O registro de cada lição concluída, lido do servidor. `null` se não deu para ler. */
+    suspend fun loadLessonRecords(): List<LessonRecord>?
+
     /**
      * Apaga tudo da conta conectada e espera o servidor confirmar. `false` se não deu: a conta não
      * pode ser excluída antes, porque depois dela ninguém mais alcança esses dados.
      */
     suspend fun deleteAll(): Boolean
 }
+
+data class LessonRecord(val lessonId: String, val completedAt: Instant?, val mistakes: Int)
 
 /**
  * Só um [NotFound] confirmado pelo servidor autoriza criar o backup a partir do aparelho: um app
