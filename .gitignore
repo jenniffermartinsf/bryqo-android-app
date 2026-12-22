@@ -10,3 +10,7 @@ build/
 .kotlin/
 # Firebase: o arquivo real fica só na máquina (o CI usa um exemplo em ci/)
 /app/google-services.json
+# Publicação: senhas e chaves ficam só na máquina (modelo em release.example.properties)
+/release.properties
+*.jks
+*.keystore

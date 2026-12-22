@@ -1,9 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.bryqo.android.application)
     alias(libs.plugins.bryqo.hilt)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.services)
 }
+
+// Chave de envio e chave pública da Superwall: ficam só na máquina de quem publica.
+val releaseProperties = Properties().apply {
+    val file = rootProject.file("release.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+fun releaseProperty(name: String): String = releaseProperties.getProperty(name).orEmpty().trim()
 
 android {
     namespace = "com.jenniffermartinsf.bryqo"
@@ -12,6 +22,18 @@ android {
         applicationId = "com.jenniffermartinsf.bryqo"
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "SUPERWALL_PUBLIC_KEY", "\"${releaseProperty("superwallPublicKey")}\"")
+    }
+
+    signingConfigs {
+        if (releaseProperty("storeFile").isNotEmpty()) {
+            create("upload") {
+                storeFile = file(releaseProperty("storeFile"))
+                storePassword = releaseProperty("storePassword")
+                keyAlias = releaseProperty("keyAlias")
+                keyPassword = releaseProperty("keyPassword")
+            }
+        }
     }
 
     buildFeatures {
@@ -21,11 +43,25 @@ android {
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+}
+
+// O pacote da loja sem assinatura seria recusado, e sem a Superwall não venderia: melhor parar antes.
+val checkReleaseSetup = tasks.register("checkReleaseSetup") {
+    val missing = listOf("storeFile", "storePassword", "keyAlias", "keyPassword", "superwallPublicKey")
+        .filter { releaseProperty(it).isEmpty() }
+    doLast {
+        check(missing.isEmpty()) { "Falta preencher no release.properties: ${missing.joinToString()}" }
+    }
+}
+
+tasks.configureEach {
+    if (name == "bundleRelease") dependsOn(checkReleaseSetup)
 }
 
 dependencies {
