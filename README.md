@@ -83,13 +83,13 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 
 ## 🎯 Sobre o projeto
 
-O Bryqo ensina **fundamentos antes de frameworks**: em vez de decorar sintaxe, a pessoa constrói uma base de raciocínio computacional, guiada pelo mascote **Brix**. São **12 unidades** e **41 lições**, divididas em passos curtos (história → conceito → exercício → resumo). Depois de concluída, a lição entra na **revisão espaçada** (algoritmo SM-2) e no **Treino do dia**.
+O Bryqo ensina **fundamentos antes de frameworks**: em vez de decorar sintaxe, a pessoa constrói uma base de raciocínio computacional, guiada pelo mascote **Brix**. São **3 trilhas**, com **25 unidades** e **85 lições**: Base da programação, Pensar como engenheiro (requisitos, trade-offs, system design, testes, operação) e Fundamentos de IA (LLMs, RAG, agentes, evals). As lições têm passos curtos (história → conceito → exercício → resumo), e as duas últimas trilhas abrem depois da primeira unidade da base. Depois de concluída, a lição entra na **revisão espaçada** (algoritmo SM-2) e no **Treino do dia**.
 
-**Treino do dia:** quatro perguntas rápidas sobre o que a pessoa já concluiu, com os conceitos vencidos primeiro, e um desafio de código no fim (sem desafio aberto, entra a quinta pergunta). Cada pergunta tem um nível (Entender, Aplicar ou Entrevista), e três acertos em dias diferentes firmam o nível do conceito. O Vale mostra essa firmeza em cada obra. As perguntas ficam em [`exercises.json`](core/data/src/main/assets/exercises.json) e são atualizadas como o catálogo; por enquanto cobrem as três primeiras unidades, e a revisão das outras segue pela própria lição.
+**Treino do dia:** quatro perguntas rápidas sobre o que a pessoa já concluiu, com os conceitos vencidos primeiro, e um desafio de código no fim (sem desafio aberto, entra a quinta pergunta). Cada pergunta tem um nível (Entender, Aplicar ou Entrevista), e três acertos em dias diferentes firmam o nível do conceito. O Vale mostra essa firmeza em cada obra. As perguntas ficam em [`exercises.json`](core/data/src/main/assets/exercises.json) e são atualizadas como o catálogo; por enquanto cobrem as três primeiras unidades da base e as duas trilhas novas inteiras, e a revisão das outras segue pela própria lição.
 
 **Oficina do Brix:** desafios de código para resolver com o polegar. A pessoa monta uma função com blocos, completa lacunas e executa: um interpretador próprio, em Kotlin puro e sem internet, roda o código contra casos de teste e aceita qualquer solução correta. Se falhar, mostra a entrada, o esperado e o que veio, ou explica o erro ("A lista tem 3 itens e você pediu o 5º."). Depois de duas falhas há uma dica; depois de quatro, a solução. Os 12 primeiros desafios ficam em [`challenges.json`](core/data/src/main/assets/challenges.json) e abrem com as lições das três primeiras unidades.
 
-Esta é a versão Android, escrita do zero em Kotlin e Jetpack Compose, com as mesmas regras e o mesmo conteúdo do app iOS.
+Esta é a versão Android, escrita do zero em Kotlin e Jetpack Compose, com as mesmas regras do app iOS e conteúdo próprio, que já passou do dele.
 
 ---
 
@@ -219,7 +219,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**293 testes** na JVM, sem emulador, e **8 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**297 testes** na JVM, sem emulador, e **8 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -227,7 +227,7 @@ feature/learn/
 | `BinarySearchEngineTest` | Meio da janela, escolha certa, alvo encontrado, janela esgotada |
 | `GamificationRulesTest` | Sequência (incremento, proteção, perda, virada de mês e 29/02), corações (regeneração a cada 30 min, perda de vários de uma vez), XP, meta diária, revisão, XP da semana, níveis e conquistas |
 | `DisplayNameTest` · `GraphemesTest` | Nome aparado, limite de code points, emojis com ZWJ, bandeiras, tons de pele e acentos inteiros |
-| `LessonUnlockTest` | Próxima lição da unidade, primeira da unidade seguinte, repetição não libera nada, unidades abertas para quem já sabe o básico |
+| `LessonUnlockTest` | Próxima lição da unidade, primeira da unidade seguinte, repetição não libera nada, unidades abertas para quem já sabe o básico, trilhas que abrem depois da primeira unidade |
 | `StudyPlanTest` · `SubscriptionPlansTest` | Dias da trilha em cada meta, com espaço para o treino; economia e valor por mês do plano anual |
 | `PracticeSelectorTest` · `MasteryRulesTest` | Só lições concluídas, no máximo duas perguntas por conceito, vencidos primeiro, nada se repete antes de acabar, erradas voltam antes; três acertos em dois dias, níveis em ordem, dia no fuso da pessoa |
 | `PracticeUseCasesTest` · `PracticeViewModelTest` | XP só nos quatro primeiros treinos do dia, sequência garantida, corações intactos, resposta salva uma vez só, desafio no fim do treino (resolvido ou pulado), revisão reagendada e volta para a lição sem perguntas |
@@ -238,7 +238,7 @@ feature/learn/
 | `SyncProgressUseCaseTest` | Nuvem fora do ar não muda nem grava nada, mesma conta soma os dois lados, primeiro backup, progresso de quem saiu nunca vai para outra conta, de cada lição vale a última revisão feita, desafio resolvido de um lado vale nos dois |
 | `DeleteAccountUseCaseTest` | Nada da conta sobra na nuvem nem no aparelho; senha errada, backup que não apagou ou login que não apagou mantêm o progresso |
 | `UserDocumentTest` | Só campos que as regras do Firestore aceitam, ida e volta sem perda, dia de estudo igual em outro fuso, limites das regras, tipos errados viram o padrão, revisões e dias inválidos ficam de fora |
-| `CatalogMappingTest` | O catálogo do APK tem 12 unidades e 41 lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
+| `CatalogMappingTest` | O catálogo do APK tem as 3 trilhas com todas as lições; lição inválida descartada e reportada; tipo de passo desconhecido; ids válidos para o Firestore; XP e minutos fora da faixa |
 | `QuestionMappingTest` | Toda pergunta do APK é válida, tem lição e explicação; divisão de níveis por lição; quebradas, repetidas e de tipo desconhecido descartadas |
 | `ChallengeMappingTest` | Todo desafio do APK tem lição, três casos ou mais e um bloco que não serve; a solução passa em todos os casos, trocar qualquer lacuna a quebra, e nada passa vazio ou com uma linha só |
 | `NetworkFailureTest` | Status → falha, o que tenta de novo, o que é reportado, espera crescente e `Retry-After` |
@@ -247,14 +247,14 @@ feature/learn/
 | `DailyReminderTest` | Próximo lembrete às 19h (hoje ou amanhã, virada de mês e de ano) e aviso só com a sequência em risco |
 | `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada, sair da conta mantendo o progresso, excluir a conta com cada falha explicada, reenvio do e-mail de confirmação (enviado, limite de tentativas, erro); foto reduzida a 512 px no aparelho |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
-| `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária, firmeza de cada obra e catálogo vazio |
+| `ValleyUiStateTest` | Obra da unidade atual, troca de unidade e de trilha, vale completo, meta diária, firmeza de cada obra e catálogo vazio |
 | `DioramaMotionTest` | Represa cresce a cada lição e só fica completa no fim, câmera nunca passa da borda da paisagem, roda sem saltos, vaga-lumes dentro da cena e revezando o brilho |
 | `LessonFlowTest` · `LessonViewModelTest` | Verificar só com resposta, erro custa um coração na hora, ordem exata na ordenação, rastreio que revela o valor certo e cobra os erros no fim, busca binária que estreita a janela, retorno legível com o último coração, lição e revisão salvas no fim |
 | `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso, desbloqueio da unidade seguinte, estado do treino e da Oficina |
 | `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
 | `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, tentativas demais, janela do Google fechada |
-| `OnboardingViewModelTest` · `NumberGuessTest` | Passos que esperam resposta, voltar, limite do nome, plano, perfil salvo no fim e escolhas restauradas; de 1 a 100, todo número sai em até 7 palpites, e respostas contraditórias não travam a tela |
-| `PaywallViewModelTest` | Anual selecionado ao abrir, sem preço não se compra, desistir não é erro, restaurar sem compra, pagamento pendente e primeiro benefício conforme a trava |
+| `OnboardingViewModelTest` · `NumberGuessTest` | Passos que esperam resposta, voltar, limite do nome, plano só com a base, perfil salvo no fim e escolhas restauradas; de 1 a 100, todo número sai em até 7 palpites, e respostas contraditórias não travam a tela |
+| `PaywallViewModelTest` | Anual selecionado ao abrir, sem preço não se compra, desistir não é erro, restaurar sem compra, pagamento pendente, primeiro benefício conforme a trava e total de trilhas |
 | `StartDestinationTest` | Onboarding primeiro, paywall para quem não assina, cadastro para quem acabou de assinar, login para quem saiu da conta e trilha com tudo pronto |
 | `ReviewAgendaTest` · `ReviewStateTest` | Revisões agrupadas por dia, resumo do que venceu, próxima revisão quando está tudo em dia, lição fora do catálogo ignorada, força da memória |
 | `WidgetStateTest` | Nada antes do onboarding, meta zerada e sequência em risco na virada do dia antes de abrir o app, sequência perdida sem proteção |
@@ -305,7 +305,7 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 - [x] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 10 passos
 - [ ] **Nuvem e conta:** ~~Firebase Auth, login com Google e sincronização com o Firestore~~ (feito), ~~excluir conta~~ (feito), login com Apple
 - [x] **Fora do app:** lembrete diário com WorkManager e widget com Glance
-- [ ] **Assinatura:** ~~onboarding novo e paywall com loja simulada~~ (feito), ~~treino do dia~~ (feito, com perguntas das três primeiras unidades), ~~desafios de código~~ (feito, com os 12 primeiros) e cobrança real
+- [ ] **Assinatura:** ~~onboarding novo e paywall com loja simulada~~ (feito), ~~treino do dia~~ (feito, faltam as perguntas de nove unidades da base), ~~desafios de código~~ (feito, com os 12 primeiros) e cobrança real
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
 - [ ] **Versão 2:** ranking semanal entre amigos e trilhas de cloud computing e de cibersegurança
 
