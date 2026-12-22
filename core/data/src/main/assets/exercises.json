@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "questions": [
   {
    "id": "logica-instrucoes-1",
@@ -1525,6 +1525,6486 @@
      "code": "para cada par (i, j), com i < j:\n    se lista[i] == lista[j]:\n        devolva verdadeiro\ndevolva falso",
      "language": "Código"
     }
+   }
+  },
+  {
+   "id": "dec-tradeoffs-1",
+   "lessonId": "dec-tradeoffs",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um trade-off?",
+    "explanation": "É uma troca consciente. O importante é saber o que está sendo perdido, não só o que está sendo ganho.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Ganhar em um ponto aceitando perder em outro"
+     },
+     {
+      "id": "b",
+      "text": "Achar a opção que é a melhor em todos os pontos"
+     },
+     {
+      "id": "c",
+      "text": "Trocar uma tecnologia antiga por uma nova"
+     },
+     {
+      "id": "d",
+      "text": "Adiar uma decisão difícil"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-tradeoffs-2",
+   "lessonId": "dec-tradeoffs",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "A solução certa para um sistema grande é sempre a certa para um pequeno.",
+    "explanation": "O contexto muda o preço. O que compensa com milhões de acessos pode ser só complexidade a mais com cem.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "dec-tradeoffs-3",
+   "lessonId": "dec-tradeoffs",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um índice acelera a busca em uma tabela. Qual é o preço?",
+    "explanation": "O índice é uma estrutura extra, que precisa ser atualizada a cada gravação. Compensa em colunas muito consultadas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Gravar fica mais lento e o banco ocupa mais espaço"
+     },
+     {
+      "id": "b",
+      "text": "As buscas passam a devolver dados errados"
+     },
+     {
+      "id": "c",
+      "text": "A tabela passa a aceitar só valores que não se repetem"
+     },
+     {
+      "id": "d",
+      "text": "Nenhum, por isso toda coluna deve ter índice"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-tradeoffs-4",
+   "lessonId": "dec-tradeoffs",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um relatório leva 40 segundos e é usado uma vez por mês. Otimizar custaria duas semanas. O que faz mais sentido?",
+    "explanation": "O ganho é de segundos por mês, e o custo é de duas semanas. Desempenho só vale o esforço onde faz diferença.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Deixar como está e investir o tempo em outra coisa"
+     },
+     {
+      "id": "b",
+      "text": "Otimizar, porque código lento é errado"
+     },
+     {
+      "id": "c",
+      "text": "Reescrever em uma linguagem mais rápida, já que há tempo"
+     },
+     {
+      "id": "d",
+      "text": "Apagar o relatório"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-tradeoffs-5",
+   "lessonId": "dec-tradeoffs",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Perguntam: \"qual banco de dados você usaria?\". Qual é a melhor forma de começar?",
+    "explanation": "A resposta depende do contexto. Quem pergunta quer ver como você compara opções, não um nome decorado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Perguntar sobre volume, tipo de dado e forma de acesso"
+     },
+     {
+      "id": "b",
+      "text": "Citar o banco que você mais conhece"
+     },
+     {
+      "id": "c",
+      "text": "Indicar o mais usado do mercado, que é a escolha mais segura"
+     },
+     {
+      "id": "d",
+      "text": "Dizer que tanto faz"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-acoplamento-1",
+   "lessonId": "dec-acoplamento",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que indica um acoplamento alto?",
+    "explanation": "Quando uma parte conhece os detalhes da outra, a mudança se espalha. Esse é o custo do acoplamento.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Mudar uma parte obriga a mudar várias outras"
+     },
+     {
+      "id": "b",
+      "text": "Cada parte tem uma função clara"
+     },
+     {
+      "id": "c",
+      "text": "Cada parte pode ser testada sem precisar das outras"
+     },
+     {
+      "id": "d",
+      "text": "O programa usa muita memória"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-acoplamento-2",
+   "lessonId": "dec-acoplamento",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O ideal é ter baixo acoplamento e alta coesão.",
+    "explanation": "Partes que dependem pouco umas das outras e têm um propósito claro são mais fáceis de entender, testar e trocar.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "dec-acoplamento-3",
+   "lessonId": "dec-acoplamento",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Dez telas chamam direto o serviço de e-mail X, e a empresa vai trocar para o Y. O que teria evitado mexer nas dez?",
+    "explanation": "Se só um lugar conhece o serviço, só ele muda. As telas pedem \"envie\" sem saber quem envia.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um ponto único de envio, usado por todas as telas"
+     },
+     {
+      "id": "b",
+      "text": "Uma cópia do código de envio em cada uma das dez telas"
+     },
+     {
+      "id": "c",
+      "text": "Uma tela só para o app inteiro"
+     },
+     {
+      "id": "d",
+      "text": "Escolher o serviço Y desde o começo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-acoplamento-4",
+   "lessonId": "dec-acoplamento",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma função valida o e-mail, salva o usuário e envia a mensagem de boas-vindas. Qual é o problema?",
+    "explanation": "Validação, gravação e envio mudam por razões distintas. Separar deixa cada parte testável sozinha.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Ela tem três motivos diferentes para mudar"
+     },
+     {
+      "id": "b",
+      "text": "Ela tem um nome curto demais"
+     },
+     {
+      "id": "c",
+      "text": "Funções não podem salvar dados"
+     },
+     {
+      "id": "d",
+      "text": "Ela deveria também cuidar do login do usuário"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-acoplamento-5",
+   "lessonId": "dec-acoplamento",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como perceber, no dia a dia, que duas partes do sistema estão acopladas demais?",
+    "explanation": "O histórico de mudanças conta a verdade: se uma nunca muda sem a outra, a separação entre elas é só aparente.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Elas quase sempre precisam ser alteradas juntas"
+     },
+     {
+      "id": "b",
+      "text": "Elas foram escritas pela mesma pessoa"
+     },
+     {
+      "id": "c",
+      "text": "Elas ficam em pastas diferentes"
+     },
+     {
+      "id": "d",
+      "text": "Elas usam a mesma linguagem"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-divida-1",
+   "lessonId": "dec-divida",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Na dívida técnica, o que são os \"juros\"?",
+    "explanation": "O atalho economiza hoje, mas deixa as próximas mudanças mais lentas e arriscadas. Isso é o que se paga aos poucos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O tempo extra que cada mudança futura passa a custar"
+     },
+     {
+      "id": "b",
+      "text": "O valor pago pelas ferramentas"
+     },
+     {
+      "id": "c",
+      "text": "As horas extras da equipe na entrega"
+     },
+     {
+      "id": "d",
+      "text": "O tempo gasto para escrever a primeira versão do código"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-divida-2",
+   "lessonId": "dec-divida",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Dívida técnica pode ser uma escolha consciente e correta.",
+    "explanation": "Para testar uma ideia ou cumprir um prazo, o atalho pode compensar. O que não pode é ser esquecido.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "dec-divida-3",
+   "lessonId": "dec-divida",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você tem tempo para arrumar uma parte só. Qual escolher?",
+    "explanation": "Os juros aparecem quando se mexe no código. Arrumar o que muda sempre devolve o tempo investido mais rápido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A que é confusa e muda toda semana"
+     },
+     {
+      "id": "b",
+      "text": "A que é confusa e não muda há três anos"
+     },
+     {
+      "id": "c",
+      "text": "A mais antiga do projeto"
+     },
+     {
+      "id": "d",
+      "text": "A que tem mais linhas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-divida-4",
+   "lessonId": "dec-divida",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para entregar hoje, você vai deixar uma solução provisória. Qual atitude evita que ela vire armadilha?",
+    "explanation": "Uma pendência com motivo e prazo pode ser planejada. Um comentário solto quase sempre é esquecido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Registrar a pendência, o motivo e quando rever"
+     },
+     {
+      "id": "b",
+      "text": "Entregar e contar com a memória de quem escreveu"
+     },
+     {
+      "id": "c",
+      "text": "Escrever \"provisório\" e seguir em frente"
+     },
+     {
+      "id": "d",
+      "text": "Prometer nunca mais usar atalhos"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-divida-5",
+   "lessonId": "dec-divida",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como convencer quem cuida do produto a reservar tempo para pagar dívida técnica?",
+    "explanation": "Quem decide prioridades pensa em impacto. \"Cada mudança aqui leva três dias em vez de um\" é um argumento claro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Mostrar quanto tempo ela tira das próximas entregas"
+     },
+     {
+      "id": "b",
+      "text": "Dizer que o código está feio"
+     },
+     {
+      "id": "c",
+      "text": "Explicar os detalhes do código e os padrões que ele não segue"
+     },
+     {
+      "id": "d",
+      "text": "Arrumar escondido e contar depois"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-simplicidade-1",
+   "lessonId": "dec-simplicidade",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que o princípio YAGNI recomenda?",
+    "explanation": "Cada recurso \"por via das dúvidas\" precisa ser escrito, testado e mantido, mesmo que ninguém use.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Não construir o que ainda não é necessário"
+     },
+     {
+      "id": "b",
+      "text": "Criar tudo de forma genérica, para qualquer futuro"
+     },
+     {
+      "id": "c",
+      "text": "Escrever o mínimo de testes possível"
+     },
+     {
+      "id": "d",
+      "text": "Usar sempre a tecnologia mais nova"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-simplicidade-2",
+   "lessonId": "dec-simplicidade",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Uma solução mais flexível é sempre melhor que uma mais simples.",
+    "explanation": "Flexibilidade custa complexidade. Se a variação esperada nunca acontece, sobra só o custo.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "dec-simplicidade-3",
+   "lessonId": "dec-simplicidade",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um cálculo parecido aparece em dois lugares, mas por motivos diferentes. O que fazer?",
+    "explanation": "Se as regras evoluírem de formas diferentes, a versão unida vira um nó de exceções. Repetir um pouco sai mais barato.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Manter separado até ficar claro que é a mesma regra"
+     },
+     {
+      "id": "b",
+      "text": "Unir na hora, porque repetição é proibida"
+     },
+     {
+      "id": "c",
+      "text": "Copiar para um terceiro lugar"
+     },
+     {
+      "id": "d",
+      "text": "Apagar um dos dois"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-simplicidade-4",
+   "lessonId": "dec-simplicidade",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um site novo espera 200 visitas por dia. Qual arquitetura faz mais sentido?",
+    "explanation": "Uma aplicação só é mais fácil de criar, testar e publicar. Com partes bem separadas, dá para dividir quando for preciso.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma aplicação única e bem organizada"
+     },
+     {
+      "id": "b",
+      "text": "Quarenta serviços independentes, um por função"
+     },
+     {
+      "id": "c",
+      "text": "Servidores em cinco continentes"
+     },
+     {
+      "id": "d",
+      "text": "Um banco de dados para cada tela"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dec-simplicidade-5",
+   "lessonId": "dec-simplicidade",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Pedem que você projete algo para dez usuários, \"mas que pode crescer\". Qual resposta mostra mais maturidade?",
+    "explanation": "Mostrar o próximo limite, como \"com tantos acessos, eu separaria o banco\", prova que você pensa no futuro sem pagar por ele.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Começar simples e dizer em que ponto mudaria o projeto"
+     },
+     {
+      "id": "b",
+      "text": "Projetar já para milhões, porque refazer depois é sempre pior"
+     },
+     {
+      "id": "c",
+      "text": "Ignorar o crescimento, já que são só dez"
+     },
+     {
+      "id": "d",
+      "text": "Recusar sem um número exato"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-1",
+   "lessonId": "req-problema",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é levantar requisitos?",
+    "explanation": "É a etapa de entender o problema. As decisões técnicas vêm depois e dependem do que foi descoberto aqui.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Descobrir o que o sistema precisa fazer e por quê"
+     },
+     {
+      "id": "b",
+      "text": "Escolher a linguagem e o banco que serão usados no projeto"
+     },
+     {
+      "id": "c",
+      "text": "Escrever a documentação depois que o sistema fica pronto"
+     },
+     {
+      "id": "d",
+      "text": "Dividir as tarefas entre as pessoas do time"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-2",
+   "lessonId": "req-problema",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "\"Quero um botão de exportar\" já é uma solução, não um problema.",
+    "explanation": "O problema está por trás: para que a pessoa precisa dos dados? Só depois disso dá para saber se o botão é a melhor saída.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-3",
+   "lessonId": "req-problema",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Pedem para \"deixar o cadastro mais rápido\". O que perguntar primeiro?",
+    "explanation": "\"Rápido\" pode ser tempo de carregar ou excesso de campos. Sem saber onde dói, você corre o risco de otimizar o lugar errado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Em que parte as pessoas demoram ou desistem hoje?"
+     },
+     {
+      "id": "b",
+      "text": "Podemos trocar o servidor por um mais potente neste mês?"
+     },
+     {
+      "id": "c",
+      "text": "Qual cor de botão chama mais a atenção?"
+     },
+     {
+      "id": "d",
+      "text": "Quantos campos o formulário dos concorrentes tem?"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-4",
+   "lessonId": "req-problema",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você vai criar um sistema para o balcão de uma farmácia. Qual fonte revela mais sobre a rotina real?",
+    "explanation": "Observando, você vê interrupções, atalhos e exceções que ninguém lembraria de contar em uma reunião.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Observar o atendimento por algumas horas"
+     },
+     {
+      "id": "b",
+      "text": "Ler o contrato assinado com a empresa"
+     },
+     {
+      "id": "c",
+      "text": "Perguntar ao diretor como ele imagina o atendimento"
+     },
+     {
+      "id": "d",
+      "text": "Pesquisar outros sistemas de farmácia na internet"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-5",
+   "lessonId": "req-problema",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um cliente insiste em uma solução que parece não resolver o problema dele. O que fazer?",
+    "explanation": "O cliente conhece o negócio, e você conhece as opções. Partir do objetivo em comum leva a uma decisão melhor dos dois lados.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Voltar ao objetivo e mostrar alternativas com prós e contras"
+     },
+     {
+      "id": "b",
+      "text": "Fazer exatamente o que foi pedido, já que é ele quem paga pelo projeto"
+     },
+     {
+      "id": "c",
+      "text": "Fazer do seu jeito e explicar só na entrega"
+     },
+     {
+      "id": "d",
+      "text": "Recusar o projeto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-1",
+   "lessonId": "req-funcionais",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que descreve um requisito não funcional?",
+    "explanation": "Desempenho, segurança e disponibilidade são exemplos. O nome confunde, mas eles são tão importantes quanto as funções.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Como o sistema deve se comportar"
+     },
+     {
+      "id": "b",
+      "text": "Uma função que foi retirada do projeto"
+     },
+     {
+      "id": "c",
+      "text": "Uma função que ainda não está funcionando direito"
+     },
+     {
+      "id": "d",
+      "text": "O que o usuário consegue fazer no sistema"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-2",
+   "lessonId": "req-funcionais",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "\"O sistema deve ser rápido\" é um bom requisito.",
+    "explanation": "Rápido para quem? Sem um número, não dá para testar nem para saber se foi atendido.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-3",
+   "lessonId": "req-funcionais",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual versão deste requisito pode ser testada?",
+    "explanation": "Tem medida, limite e proporção. Qualquer pessoa pode conferir se passou ou não.",
+    "options": [
+     {
+      "id": "a",
+      "text": "95% das buscas respondem em até 1 segundo"
+     },
+     {
+      "id": "b",
+      "text": "A busca precisa ser muito rápida, mesmo nos piores dias"
+     },
+     {
+      "id": "c",
+      "text": "A busca deve agradar a maioria dos usuários"
+     },
+     {
+      "id": "d",
+      "text": "A busca deve usar a tecnologia mais moderna"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-4",
+   "lessonId": "req-funcionais",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um sistema com 99% de disponibilidade pode ficar fora do ar por quanto tempo em 30 dias?",
+    "explanation": "30 dias são 720 horas, e 1% disso são 7,2 horas. Parece um número alto, até você calcular o tempo parado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cerca de 7 horas"
+     },
+     {
+      "id": "b",
+      "text": "Cerca de 7 minutos"
+     },
+     {
+      "id": "c",
+      "text": "Cerca de 1 hora"
+     },
+     {
+      "id": "d",
+      "text": "Cerca de 3 dias"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-5",
+   "lessonId": "req-funcionais",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O time quer 100% de disponibilidade para um blog interno. O que você diria?",
+    "explanation": "Requisito também é trade-off. Se uma hora fora do ar quase não afeta ninguém, o dinheiro rende mais em outro lugar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cada passo rumo aos 100% custa muito; vale ver o que uma queda causa"
+     },
+     {
+      "id": "b",
+      "text": "Concordaria, porque todo sistema sério precisa ficar sempre no ar"
+     },
+     {
+      "id": "c",
+      "text": "Diria que disponibilidade só importa para bancos"
+     },
+     {
+      "id": "d",
+      "text": "Diria que isso se resolve depois do lançamento"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-1",
+   "lessonId": "req-aceitacao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para que servem os critérios de aceitação?",
+    "explanation": "Eles alinham a expectativa de quem pede e de quem faz, e servem de base para os testes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Definir quando uma entrega está pronta"
+     },
+     {
+      "id": "b",
+      "text": "Escolher quem do time vai fazer cada parte do trabalho"
+     },
+     {
+      "id": "c",
+      "text": "Medir a velocidade de cada programador"
+     },
+     {
+      "id": "d",
+      "text": "Descrever o código depois de escrito"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-2",
+   "lessonId": "req-aceitacao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O melhor momento para escrever os critérios é depois de o código ficar pronto.",
+    "explanation": "Escritos antes, eles guiam a construção e revelam dúvidas cedo, quando mudar ainda é barato.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-3",
+   "lessonId": "req-aceitacao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual destes é o melhor critério de aceitação para um login?",
+    "explanation": "Ele diz a situação e o resultado esperado. Os outros dependem de opinião ou falam de prazo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Após 5 senhas erradas, o acesso fica bloqueado por 15 minutos"
+     },
+     {
+      "id": "b",
+      "text": "O login deve ser seguro, simples e agradável para qualquer pessoa"
+     },
+     {
+      "id": "c",
+      "text": "O login deve seguir as boas práticas do mercado"
+     },
+     {
+      "id": "d",
+      "text": "O login deve ser feito até sexta-feira"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-4",
+   "lessonId": "req-aceitacao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Critério: \"frete grátis em compras acima de R$ 100\". Qual caso ele deixa em dúvida?",
+    "explanation": "\"Acima de\" inclui o próprio 100? Perguntar sobre os limites, antes de programar, evita um erro clássico.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma compra de exatamente R$ 100"
+     },
+     {
+      "id": "b",
+      "text": "Uma compra de R$ 250 feita por um cliente antigo"
+     },
+     {
+      "id": "c",
+      "text": "Uma compra de R$ 30"
+     },
+     {
+      "id": "d",
+      "text": "Uma compra de R$ 101"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-5",
+   "lessonId": "req-aceitacao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "No meio do trabalho, você descobre um caso que os critérios não cobrem. O que fazer?",
+    "explanation": "Decidir em silêncio cria uma surpresa para depois. Uma pergunta rápida e a resposta registrada resolvem.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Perguntar a quem pediu e registrar a decisão"
+     },
+     {
+      "id": "b",
+      "text": "Escolher o que parecer melhor e seguir sem avisar ninguém"
+     },
+     {
+      "id": "c",
+      "text": "Ignorar, já que não estava no combinado"
+     },
+     {
+      "id": "d",
+      "text": "Parar tudo até a próxima reunião mensal"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-estrutura-1",
+   "lessonId": "sd-estrutura",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é o contrato entre dois módulos?",
+    "explanation": "Quem usa o módulo depende só do contrato. Os detalhes de dentro podem mudar sem afetar ninguém.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O combinado do que entra e do que sai"
+     },
+     {
+      "id": "b",
+      "text": "O documento que define o salário de cada equipe"
+     },
+     {
+      "id": "c",
+      "text": "A lista de todas as funções internas de cada um"
+     },
+     {
+      "id": "d",
+      "text": "A ordem em que eles foram criados"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-estrutura-2",
+   "lessonId": "sd-estrutura",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um bom desenho de sistema precisa detalhar cada função antes de começar.",
+    "explanation": "O objetivo é acertar o que é caro mudar: partes, fronteiras e dados. Os detalhes aparecem durante a construção.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "sd-estrutura-3",
+   "lessonId": "sd-estrutura",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O módulo de entregas lê direto a tabela interna do módulo de pedidos. Qual é o risco?",
+    "explanation": "A fronteira foi furada. O ideal é que entregas peça os dados pelo contrato do módulo de pedidos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Mudar a tabela de pedidos quebra as entregas"
+     },
+     {
+      "id": "b",
+      "text": "As entregas ficam sempre mais lentas do que os pedidos"
+     },
+     {
+      "id": "c",
+      "text": "Os pedidos deixam de ser gravados no banco"
+     },
+     {
+      "id": "d",
+      "text": "Nenhum, porque os dois usam o mesmo banco"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-estrutura-4",
+   "lessonId": "sd-estrutura",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você precisa explicar o sistema a uma pessoa nova. Qual desenho ajuda mais no primeiro dia?",
+    "explanation": "Primeiro o mapa, depois as ruas. Com a visão geral, a pessoa sabe onde procurar os detalhes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "As partes principais e as setas do que passa entre elas"
+     },
+     {
+      "id": "b",
+      "text": "Um diagrama com todas as classes, funções e variáveis do código"
+     },
+     {
+      "id": "c",
+      "text": "Uma lista das bibliotecas com as versões"
+     },
+     {
+      "id": "d",
+      "text": "O histórico de mudanças do último ano"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-estrutura-5",
+   "lessonId": "sd-estrutura",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em uma entrevista de system design, o que fazer nos primeiros minutos?",
+    "explanation": "O problema vem aberto de propósito. Delimitar o que importa faz parte da avaliação e guia todo o resto.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Esclarecer uso, escala e o que fica de fora"
+     },
+     {
+      "id": "b",
+      "text": "Desenhar a solução completa rápido, para mostrar segurança"
+     },
+     {
+      "id": "c",
+      "text": "Listar todas as tecnologias que você conhece"
+     },
+     {
+      "id": "d",
+      "text": "Perguntar qual é a resposta esperada"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-escala-1",
+   "lessonId": "sd-escala",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que faz um balanceador de carga?",
+    "explanation": "Ele também deixa de enviar pedidos a um servidor que parou, o que mantém o sistema no ar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Divide os pedidos entre vários servidores"
+     },
+     {
+      "id": "b",
+      "text": "Aumenta a memória do servidor quando ele fica cheio"
+     },
+     {
+      "id": "c",
+      "text": "Guarda uma cópia do banco de dados"
+     },
+     {
+      "id": "d",
+      "text": "Bloqueia pedidos de usuários sem conta"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-escala-2",
+   "lessonId": "sd-escala",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "A escala vertical tem um limite.",
+    "explanation": "Chega um ponto em que não existe máquina maior, ou o preço deixa de compensar. E ela continua sendo um ponto único de falha.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "sd-escala-3",
+   "lessonId": "sd-escala",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um servidor aguenta 200 pedidos por segundo. O pico é de 900. Quantos são necessários, no mínimo?",
+    "explanation": "900 dividido por 200 dá 4,5, então são 5. Na prática, use mais alguns, para aguentar a queda de um deles no pico.",
+    "options": [
+     {
+      "id": "a",
+      "text": "5"
+     },
+     {
+      "id": "b",
+      "text": "4"
+     },
+     {
+      "id": "c",
+      "text": "9"
+     },
+     {
+      "id": "d",
+      "text": "3"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-escala-4",
+   "lessonId": "sd-escala",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "As fotos dos produtos são 80% do tráfego e quase nunca mudam. O que alivia mais os servidores?",
+    "explanation": "CDN é uma rede de servidores que guarda cópias perto das pessoas. O tráfego sai do seu servidor, e a foto chega mais rápido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Servir as fotos por uma CDN"
+     },
+     {
+      "id": "b",
+      "text": "Guardar as fotos na memória do servidor principal"
+     },
+     {
+      "id": "c",
+      "text": "Pedir que os usuários acessem em horários diferentes"
+     },
+     {
+      "id": "d",
+      "text": "Reduzir o número de produtos na loja"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-escala-5",
+   "lessonId": "sd-escala",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Mandar um e-mail leva 3 segundos e trava a tela de compra. Como melhorar?",
+    "explanation": "O e-mail não precisa sair naquele instante. Com a fila, outro processo envia depois e tenta de novo se falhar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pôr o envio em uma fila e responder à pessoa na hora"
+     },
+     {
+      "id": "b",
+      "text": "Aumentar o tempo máximo de espera da tela para 10 segundos"
+     },
+     {
+      "id": "c",
+      "text": "Enviar o e-mail antes de confirmar a compra"
+     },
+     {
+      "id": "d",
+      "text": "Parar de enviar e-mails de confirmação"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-projeto-1",
+   "lessonId": "sd-projeto",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que um cache ajuda tanto em um encurtador?",
+    "explanation": "Um link que viraliza é pedido milhares de vezes. Guardá-lo na memória evita milhares de consultas iguais ao banco.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Poucos links concentram a maior parte dos acessos"
+     },
+     {
+      "id": "b",
+      "text": "O cache gera códigos mais curtos do que o banco geraria"
+     },
+     {
+      "id": "c",
+      "text": "O cache impede que dois links fiquem iguais"
+     },
+     {
+      "id": "d",
+      "text": "Links só podem ser lidos da memória"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-projeto-2",
+   "lessonId": "sd-projeto",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Dois endereços diferentes podem receber o mesmo código curto.",
+    "explanation": "O código identifica um único destino. Se repetir, alguém vai parar no site errado. A geração precisa garantir que ele seja único.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "sd-projeto-3",
+   "lessonId": "sd-projeto",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Com 62 caracteres possíveis (a-z, A-Z, 0-9), quantos códigos de 4 posições existem?",
+    "explanation": "São 62 x 62 x 62 x 62, quase 14,8 milhões. Se precisar de mais, uma posição extra multiplica por 62.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cerca de 15 milhões"
+     },
+     {
+      "id": "b",
+      "text": "Cerca de 248"
+     },
+     {
+      "id": "c",
+      "text": "Cerca de 15 mil"
+     },
+     {
+      "id": "d",
+      "text": "Cerca de 1 bilhão"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-projeto-4",
+   "lessonId": "sd-projeto",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O dono de um link quer trocar o endereço de destino. O que pode dar errado com o cache?",
+    "explanation": "O cache guarda uma cópia. Ao mudar o banco, remova ou atualize a cópia, ou defina um prazo curto de validade.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Ele continuar mandando as pessoas ao endereço antigo"
+     },
+     {
+      "id": "b",
+      "text": "Ele trocar o código curto de todos os outros links"
+     },
+     {
+      "id": "c",
+      "text": "Ele apagar o endereço novo do banco"
+     },
+     {
+      "id": "d",
+      "text": "Ele ficar mais lento do que o banco"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "sd-projeto-5",
+   "lessonId": "sd-projeto",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "\"E se o banco de dados do encurtador cair?\" Qual resposta mostra que você pensou no projeto?",
+    "explanation": "Toda parte pode falhar. O bom desenho diz o que continua funcionando, o que se perde e como volta.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O cache ainda atende os links populares, e uma réplica assume"
+     },
+     {
+      "id": "b",
+      "text": "O banco não cai se o servidor for bom e estiver bem configurado"
+     },
+     {
+      "id": "c",
+      "text": "Os usuários podem tentar outra vez mais tarde"
+     },
+     {
+      "id": "d",
+      "text": "Bastaria reiniciar o banco à mão"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-legivel-1",
+   "lessonId": "cod-legivel",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para que um comentário é mais útil?",
+    "explanation": "O código já diz o que faz, e o histórico já diz quem fez. O porquê é o que costuma se perder.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Explicar o motivo de uma decisão"
+     },
+     {
+      "id": "b",
+      "text": "Traduzir cada linha do código para o português"
+     },
+     {
+      "id": "c",
+      "text": "Guardar o código antigo que não é mais usado"
+     },
+     {
+      "id": "d",
+      "text": "Informar quem escreveu cada função"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-legivel-2",
+   "lessonId": "cod-legivel",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Menos linhas significam sempre um código mais legível.",
+    "explanation": "Espremer tudo em uma linha pode esconder a intenção. O objetivo é clareza, não economia de linhas.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "cod-legivel-3",
+   "lessonId": "cod-legivel",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual nome é melhor para uma função que diz se a pessoa pode votar?",
+    "explanation": "Ele se lê como uma pergunta de sim ou não: \"se podeVotar(pessoa)\". Os outros não dizem o que esperar da resposta.",
+    "options": [
+     {
+      "id": "a",
+      "text": "podeVotar"
+     },
+     {
+      "id": "b",
+      "text": "verificarDadosDaPessoaNoSistema"
+     },
+     {
+      "id": "c",
+      "text": "funcaoVoto2"
+     },
+     {
+      "id": "d",
+      "text": "checar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-legivel-4",
+   "lessonId": "cod-legivel",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O número 0.92 aparece em seis lugares do código. Qual é o melhor passo?",
+    "explanation": "Com um nome, todos sabem o que é, e a mudança acontece em um lugar só.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Criar uma constante com um nome que explique o valor"
+     },
+     {
+      "id": "b",
+      "text": "Colocar um comentário ao lado de cada uma das seis vezes"
+     },
+     {
+      "id": "c",
+      "text": "Trocar por 0.920, para chamar mais a atenção"
+     },
+     {
+      "id": "d",
+      "text": "Deixar, porque o valor está certo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-legivel-5",
+   "lessonId": "cod-legivel",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que você considera um código limpo?",
+    "explanation": "Código é comunicação entre pessoas. A medida é o esforço de quem precisa mexer nele depois.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O que outra pessoa entende e muda com segurança"
+     },
+     {
+      "id": "b",
+      "text": "O que usa os recursos mais avançados da linguagem"
+     },
+     {
+      "id": "c",
+      "text": "O que não tem nenhum comentário nem linha em branco"
+     },
+     {
+      "id": "d",
+      "text": "O que foi escrito mais rápido"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-refatorar-1",
+   "lessonId": "cod-refatorar",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que caracteriza uma refatoração?",
+    "explanation": "Muda a organização, não o resultado. Se o resultado muda, é correção ou funcionalidade nova.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O comportamento continua o mesmo"
+     },
+     {
+      "id": "b",
+      "text": "O programa ganha uma função nova para o usuário"
+     },
+     {
+      "id": "c",
+      "text": "O programa é reescrito em outra linguagem"
+     },
+     {
+      "id": "d",
+      "text": "O programa fica sempre mais rápido"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-refatorar-2",
+   "lessonId": "cod-refatorar",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Ter testes automatizados deixa a refatoração mais segura.",
+    "explanation": "Eles avisam na hora se o comportamento mudou. Sem eles, você só descobre quando alguém reclama.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "cod-refatorar-3",
+   "lessonId": "cod-refatorar",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você precisa mexer em uma função confusa que não tem testes. Qual é o primeiro passo?",
+    "explanation": "Esses testes fixam o comportamento atual, até o estranho. Depois disso, dá para mudar a estrutura com rede de proteção.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Escrever testes que registrem o que ela faz hoje"
+     },
+     {
+      "id": "b",
+      "text": "Apagar a função e escrever outra bem melhor no lugar"
+     },
+     {
+      "id": "c",
+      "text": "Dividir a função em cinco partes e ver se funciona"
+     },
+     {
+      "id": "d",
+      "text": "Pedir que outra pessoa mexa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-refatorar-4",
+   "lessonId": "cod-refatorar",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Este trecho aparece em três telas, sempre com a mesma regra. O que fazer?",
+    "explanation": "É a mesma regra, então deve ter um lugar só. Se ela mudar, você altera uma vez.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Extrair uma função e usá-la nas três"
+     },
+     {
+      "id": "b",
+      "text": "Deixar, porque mexer em três lugares é arriscado"
+     },
+     {
+      "id": "c",
+      "text": "Copiar para uma quarta tela, mantendo o padrão"
+     },
+     {
+      "id": "d",
+      "text": "Juntar as três telas em uma só"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "desconto = 0\nse total > 100:\n    desconto = total * 0.1\ntotal = total - desconto",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "cod-refatorar-5",
+   "lessonId": "cod-refatorar",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quando NÃO vale a pena refatorar?",
+    "explanation": "Refatorar é um investimento: se ninguém vai mexer ali, não há retorno. Melhore o que está no caminho do trabalho.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Quando o código funciona e quase nunca precisa mudar"
+     },
+     {
+      "id": "b",
+      "text": "Quando o código tem testes e muda toda semana"
+     },
+     {
+      "id": "c",
+      "text": "Quando outra pessoa escreveu o código que você vai usar"
+     },
+     {
+      "id": "d",
+      "text": "Quando a próxima tarefa passa por ele"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-composicao-1",
+   "lessonId": "cod-composicao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é composição?",
+    "explanation": "O objeto usa peças com responsabilidades próprias e pode trocar uma sem afetar as outras.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Montar um objeto usando outros objetos"
+     },
+     {
+      "id": "b",
+      "text": "Receber automaticamente tudo de uma classe mãe"
+     },
+     {
+      "id": "c",
+      "text": "Escrever todo o programa em um único arquivo"
+     },
+     {
+      "id": "d",
+      "text": "Juntar duas classes iguais em uma"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-composicao-2",
+   "lessonId": "cod-composicao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Na herança, mudar a classe mãe pode afetar todas as filhas.",
+    "explanation": "Esse é um dos riscos: uma mudança em cima se espalha por toda a família, às vezes onde ninguém esperava.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "cod-composicao-3",
+   "lessonId": "cod-composicao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um relatório pode sair em PDF, planilha ou e-mail. Qual desenho aceita um quarto formato com menos mudanças?",
+    "explanation": "Para o formato novo, basta criar outro exportador. O relatório nem precisa saber qual está usando.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O relatório recebe um exportador, e cada formato é um deles"
+     },
+     {
+      "id": "b",
+      "text": "O relatório tem um \"se\" para cada formato, tudo em uma única função"
+     },
+     {
+      "id": "c",
+      "text": "Três relatórios separados, com os dados copiados"
+     },
+     {
+      "id": "d",
+      "text": "Uma classe mãe com os três formatos dentro"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-composicao-4",
+   "lessonId": "cod-composicao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como testar uma compra sem cobrar de verdade?",
+    "explanation": "Se a compra recebe o pagamento como peça, no teste você troca a peça. Isso é um ganho direto da composição.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Passar um pagamento falso para a compra usar no teste"
+     },
+     {
+      "id": "b",
+      "text": "Usar o cartão da empresa e pedir o estorno depois"
+     },
+     {
+      "id": "c",
+      "text": "Comentar a linha do pagamento e testar o restante"
+     },
+     {
+      "id": "d",
+      "text": "Testar só depois de publicar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-composicao-5",
+   "lessonId": "cod-composicao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que se diz \"prefira composição a herança\"?",
+    "explanation": "É uma preferência, não uma lei. Herança ainda serve quando um tipo é mesmo uma variação estável do outro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Porque trocar peças é mais fácil que mudar uma família de classes"
+     },
+     {
+      "id": "b",
+      "text": "Porque a herança foi proibida nas linguagens mais modernas"
+     },
+     {
+      "id": "c",
+      "text": "Porque a composição sempre usa menos memória"
+     },
+     {
+      "id": "d",
+      "text": "Porque a herança não permite reaproveitar código"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-revisao-legado-1",
+   "lessonId": "cod-revisao-legado",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual é um benefício da revisão de código além de achar erros?",
+    "explanation": "O conhecimento se espalha. Se só uma pessoa entende uma parte, as férias dela viram um risco.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Mais gente passa a conhecer aquela parte do sistema"
+     },
+     {
+      "id": "b",
+      "text": "O autor deixa de ser responsável pelo código que escreveu"
+     },
+     {
+      "id": "c",
+      "text": "O programa passa a rodar mais rápido"
+     },
+     {
+      "id": "d",
+      "text": "Os testes deixam de ser necessários"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-revisao-legado-2",
+   "lessonId": "cod-revisao-legado",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Código legado é sempre um código ruim.",
+    "explanation": "Muitas vezes ele sustenta o negócio há anos. O desafio é a falta de testes e de contexto, não necessariamente a qualidade.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "cod-revisao-legado-3",
+   "lessonId": "cod-revisao-legado",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Chega para você uma revisão com 2.000 linhas. O que é melhor pedir?",
+    "explanation": "Mudanças enormes escondem erros, e quem revisa se cansa. Em partes pequenas, a leitura é de verdade.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Que seja dividida em partes menores"
+     },
+     {
+      "id": "b",
+      "text": "Mais uma semana, para ler cada linha com atenção"
+     },
+     {
+      "id": "c",
+      "text": "Que o autor explique tudo em uma reunião de três horas"
+     },
+     {
+      "id": "d",
+      "text": "Nada; aprovar, porque os testes passaram"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-revisao-legado-4",
+   "lessonId": "cod-revisao-legado",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você entrou em um projeto grande e precisa corrigir um erro. Por onde começar a ler?",
+    "explanation": "Ninguém precisa entender tudo. Seguir um caso real mostra as partes que importam e como elas se ligam.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pelo caminho do erro, da tela até onde ele acontece"
+     },
+     {
+      "id": "b",
+      "text": "Pelo primeiro arquivo, em ordem alfabética, até o último"
+     },
+     {
+      "id": "c",
+      "text": "Pelo código mais antigo do projeto"
+     },
+     {
+      "id": "d",
+      "text": "Pelas partes mais difíceis"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "cod-revisao-legado-5",
+   "lessonId": "cod-revisao-legado",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O time quer jogar fora o sistema antigo e reescrever do zero. Qual é o maior risco?",
+    "explanation": "Anos de casos especiais estão ali. Trocar aos poucos, parte por parte, costuma ser mais seguro que uma troca única.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Perder regras que só existem no código antigo"
+     },
+     {
+      "id": "b",
+      "text": "O sistema novo ficar parecido demais com o antigo"
+     },
+     {
+      "id": "c",
+      "text": "A linguagem nova ser mais difícil de aprender"
+     },
+     {
+      "id": "d",
+      "text": "Os usuários gostarem mais da versão nova"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-escolha-1",
+   "lessonId": "dad-escolha",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que mais deve pesar na escolha de um banco de dados?",
+    "explanation": "O padrão de uso define o que precisa ser rápido e o que precisa ser garantido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Como os dados serão lidos e gravados"
+     },
+     {
+      "id": "b",
+      "text": "Qual banco aparece mais nas vagas de emprego"
+     },
+     {
+      "id": "c",
+      "text": "Qual banco foi lançado mais recentemente"
+     },
+     {
+      "id": "d",
+      "text": "O tamanho da equipe de design"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-escolha-2",
+   "lessonId": "dad-escolha",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um mesmo sistema pode usar mais de um tipo de armazenamento.",
+    "explanation": "É comum: relacional para pedidos, arquivos para fotos e chave e valor para sessões. Cada um a mais também é mais um para cuidar.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "dad-escolha-3",
+   "lessonId": "dad-escolha",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você vai guardar a sessão de quem está logado: leitura constante, por um código, e pode expirar. O que combina?",
+    "explanation": "O acesso é sempre pela mesma chave e precisa ser muito rápido. Muitos desses bancos já apagam sozinhos o que expirou.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Chave e valor"
+     },
+     {
+      "id": "b",
+      "text": "Relacional, com cinco tabelas ligadas entre si"
+     },
+     {
+      "id": "c",
+      "text": "Armazenamento de arquivos"
+     },
+     {
+      "id": "d",
+      "text": "Uma planilha"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-escolha-4",
+   "lessonId": "dad-escolha",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Os preços são guardados como texto: \"R$ 9,90\". Qual problema aparece primeiro?",
+    "explanation": "Como texto, \"R$ 10\" vem antes de \"R$ 9\". Guarde o número, como os centavos em inteiro, e formate só na tela.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Não dá para somar nem ordenar direito"
+     },
+     {
+      "id": "b",
+      "text": "O banco passa a recusar produtos com preço baixo"
+     },
+     {
+      "id": "c",
+      "text": "O texto ocupa todo o espaço do servidor"
+     },
+     {
+      "id": "d",
+      "text": "Os clientes passam a ver o preço errado"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-escolha-5",
+   "lessonId": "dad-escolha",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "\"Vamos usar o banco X porque uma empresa gigante usa.\" Como responder?",
+    "explanation": "A empresa gigante tem problemas que você talvez nunca tenha. A pergunta é qual problema nosso ele resolve.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Comparar o nosso uso e volume com o que ele resolve"
+     },
+     {
+      "id": "b",
+      "text": "Concordar, porque o que serve para o maior serve para nós"
+     },
+     {
+      "id": "c",
+      "text": "Recusar, porque o que é popular costuma ser ruim"
+     },
+     {
+      "id": "d",
+      "text": "Sugerir usar dois bancos, por garantia"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-transacoes-1",
+   "lessonId": "dad-transacoes",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que acontece em um rollback?",
+    "explanation": "O banco volta ao ponto em que estava antes da transação, como se ela nunca tivesse começado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "As mudanças da transação são desfeitas"
+     },
+     {
+      "id": "b",
+      "text": "O banco volta para o backup do dia anterior"
+     },
+     {
+      "id": "c",
+      "text": "A última mudança é aplicada duas vezes"
+     },
+     {
+      "id": "d",
+      "text": "As mudanças são confirmadas de uma vez"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-transacoes-2",
+   "lessonId": "dad-transacoes",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Uma transação evita que só metade de uma operação seja gravada.",
+    "explanation": "Essa garantia se chama atomicidade: ou todas as mudanças valem, ou nenhuma vale.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "dad-transacoes-3",
+   "lessonId": "dad-transacoes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quais ações devem ficar na mesma transação?",
+    "explanation": "Pedido sem baixa no estoque deixa o sistema mentindo. As outras duplas funcionam bem separadas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Criar o pedido e baixar o estoque"
+     },
+     {
+      "id": "b",
+      "text": "Criar o pedido e enviar o e-mail de propaganda"
+     },
+     {
+      "id": "c",
+      "text": "Mostrar a tela inicial e contar as visitas"
+     },
+     {
+      "id": "d",
+      "text": "Trocar a foto e trocar a senha"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-transacoes-4",
+   "lessonId": "dad-transacoes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Resta 1 ingresso, e duas pessoas compram no mesmo segundo. O que pode acontecer com este código, sem proteção?",
+    "explanation": "As duas leem 1 antes de qualquer uma gravar. É uma condição de corrida; bloquear a linha ou conferir na hora de gravar resolve.",
+    "options": [
+     {
+      "id": "a",
+      "text": "As duas compram, e o estoque fica errado"
+     },
+     {
+      "id": "b",
+      "text": "Nenhuma das duas consegue comprar o ingresso"
+     },
+     {
+      "id": "c",
+      "text": "O banco escolhe quem mora mais perto"
+     },
+     {
+      "id": "d",
+      "text": "A segunda espera sozinha a primeira terminar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "n = ler(estoque)\nse n > 0:\n    vender()\n    gravar(estoque, n - 1)",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "dad-transacoes-5",
+   "lessonId": "dad-transacoes",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que não deixar uma transação aberta enquanto se espera a resposta de outro serviço?",
+    "explanation": "Se o serviço demorar, uma fila se forma atrás. Mantenha a transação curta e faça as chamadas externas fora dela.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Ela segura dados que outras operações precisam usar"
+     },
+     {
+      "id": "b",
+      "text": "Ela confirma sozinha depois de um segundo de espera"
+     },
+     {
+      "id": "c",
+      "text": "Porque serviços externos não aceitam transações"
+     },
+     {
+      "id": "d",
+      "text": "Porque o rollback deixa de existir nesse caso"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-consistencia-1",
+   "lessonId": "dad-consistencia",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é consistência eventual?",
+    "explanation": "\"Eventual\" aqui não quer dizer \"talvez\". Quer dizer que, sem novas mudanças, todas chegam ao mesmo valor.",
+    "options": [
+     {
+      "id": "a",
+      "text": "As cópias ficam iguais depois de um tempo"
+     },
+     {
+      "id": "b",
+      "text": "Os dados às vezes são gravados e às vezes não são"
+     },
+     {
+      "id": "c",
+      "text": "As cópias são sempre iguais no mesmo instante"
+     },
+     {
+      "id": "d",
+      "text": "O banco só funciona em alguns horários"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-consistencia-2",
+   "lessonId": "dad-consistencia",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um cache pode mostrar um valor que já mudou no banco.",
+    "explanation": "Ele é uma cópia. Por isso precisa de um prazo de validade ou de um aviso quando o original muda.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "dad-consistencia-3",
+   "lessonId": "dad-consistencia",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A pessoa salva o perfil e a tela seguinte mostra os dados antigos, lidos de uma réplica. O que resolve?",
+    "explanation": "Quem acabou de mudar espera ver a mudança. As outras pessoas podem continuar lendo das réplicas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Logo após salvar, ler do banco principal"
+     },
+     {
+      "id": "b",
+      "text": "Pedir que a pessoa espere um minuto e recarregue"
+     },
+     {
+      "id": "c",
+      "text": "Criar mais réplicas para dividir a leitura"
+     },
+     {
+      "id": "d",
+      "text": "Salvar duas vezes seguidas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-consistencia-4",
+   "lessonId": "dad-consistencia",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma consulta leva 500 ms no banco e 5 ms no cache. Com 90% das respostas vindas do cache, qual é a média aproximada?",
+    "explanation": "0,9 x 5 mais 0,1 x 500 dá 54,5 ms. Os 10% que vão ao banco pesam muito mais que os 90% do cache.",
+    "options": [
+     {
+      "id": "a",
+      "text": "55 ms"
+     },
+     {
+      "id": "b",
+      "text": "250 ms"
+     },
+     {
+      "id": "c",
+      "text": "5 ms"
+     },
+     {
+      "id": "d",
+      "text": "450 ms"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-consistencia-5",
+   "lessonId": "dad-consistencia",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quando você NÃO usaria cache?",
+    "explanation": "Se a cópia envelhece na hora, o cache quase não ajuda e ainda traz o risco de mostrar um valor errado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Quando o dado muda sempre e precisa estar certo na hora"
+     },
+     {
+      "id": "b",
+      "text": "Quando a mesma consulta é repetida milhares de vezes por minuto"
+     },
+     {
+      "id": "c",
+      "text": "Quando o banco está perto do limite de leituras"
+     },
+     {
+      "id": "d",
+      "text": "Quando o dado muda uma vez por mês"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-migracoes-1",
+   "lessonId": "dad-migracoes",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é uma migração de esquema?",
+    "explanation": "Por estar em código, ela pode ser revisada, testada e repetida igual em todos os ambientes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma mudança versionada na estrutura do banco"
+     },
+     {
+      "id": "b",
+      "text": "A troca do servidor por outro com mais memória"
+     },
+     {
+      "id": "c",
+      "text": "O backup diário de todas as tabelas"
+     },
+     {
+      "id": "d",
+      "text": "A mudança da equipe para outro projeto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-migracoes-2",
+   "lessonId": "dad-migracoes",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Remover a coluna antiga deve ser o primeiro passo.",
+    "explanation": "Enquanto alguma versão ainda usa a coluna, removê-la quebra o sistema. Ela sai só no final.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "dad-migracoes-3",
+   "lessonId": "dad-migracoes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual destas mudanças é a mais segura com o sistema no ar?",
+    "explanation": "Quem não conhece a coluna nova simplesmente a ignora. As outras mexem em algo que já é usado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Adicionar uma coluna que pode ficar vazia"
+     },
+     {
+      "id": "b",
+      "text": "Mudar o tipo de uma coluna que está em uso"
+     },
+     {
+      "id": "c",
+      "text": "Remover uma coluna que o app antigo ainda lê"
+     },
+     {
+      "id": "d",
+      "text": "Renomear a tabela principal"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-migracoes-4",
+   "lessonId": "dad-migracoes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Antes de rodar a migração em produção, qual teste revela mais problemas?",
+    "explanation": "Dados reais trazem valores vazios, repetidos e em grande volume. Em um banco vazio, tudo funciona.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Rodar em uma cópia com dados parecidos com os reais"
+     },
+     {
+      "id": "b",
+      "text": "Rodar em um banco vazio, que é bem mais rápido"
+     },
+     {
+      "id": "c",
+      "text": "Ler o código da migração mais uma vez"
+     },
+     {
+      "id": "d",
+      "text": "Rodar em produção com pouca gente usando"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dad-migracoes-5",
+   "lessonId": "dad-migracoes",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A migração falhou no meio, em produção. O que deveria existir antes disso acontecer?",
+    "explanation": "Voltar atrás precisa ser decidido com calma, antes. Um backup que nunca foi restaurado ainda não é uma garantia.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um plano de volta testado e um backup recente"
+     },
+     {
+      "id": "b",
+      "text": "Uma mensagem pronta pedindo desculpas aos usuários"
+     },
+     {
+      "id": "c",
+      "text": "Uma segunda migração, para tentar logo em seguida"
+     },
+     {
+      "id": "d",
+      "text": "Uma reunião marcada para o dia seguinte"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-validar-1",
+   "lessonId": "ver-validar",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual pergunta a validação responde?",
+    "explanation": "Ela olha para a necessidade de quem usa. As outras comparam o trabalho com um combinado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Estamos construindo a coisa certa?"
+     },
+     {
+      "id": "b",
+      "text": "O código segue o padrão combinado pelo time?"
+     },
+     {
+      "id": "c",
+      "text": "O sistema passou em todos os testes?"
+     },
+     {
+      "id": "d",
+      "text": "A entrega ficou pronta no prazo?"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-validar-2",
+   "lessonId": "ver-validar",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um sistema sem nenhum erro pode não servir para quem usa.",
+    "explanation": "Ele pode cumprir perfeitamente uma especificação que não resolve o problema real.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ver-validar-3",
+   "lessonId": "ver-validar",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você tem uma ideia de tela e uma semana. Qual é a forma mais barata de validar?",
+    "explanation": "Um protótipo mostra dúvidas em minutos, antes de existir código. O time não é o usuário.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Mostrar um desenho clicável a cinco usuários"
+     },
+     {
+      "id": "b",
+      "text": "Construir a tela completa e medir o uso depois de um mês"
+     },
+     {
+      "id": "c",
+      "text": "Escrever os testes automáticos da tela"
+     },
+     {
+      "id": "d",
+      "text": "Perguntar ao time se a ideia é boa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-validar-4",
+   "lessonId": "ver-validar",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Ler o código em busca de erros, sem executá-lo, é um exemplo de quê?",
+    "explanation": "Nem toda verificação executa o programa. Ler com atenção acha erros que um teste não procuraria.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Inspeção, uma forma de verificação"
+     },
+     {
+      "id": "b",
+      "text": "Validação com usuários reais do sistema"
+     },
+     {
+      "id": "c",
+      "text": "Teste de carga"
+     },
+     {
+      "id": "d",
+      "text": "Refatoração"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-validar-5",
+   "lessonId": "ver-validar",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quando é melhor descobrir que um requisito está errado?",
+    "explanation": "Mudar um texto leva minutos. Depois de pronto, a correção envolve código, testes, dados e a confiança de quem usa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Antes de escrever o código"
+     },
+     {
+      "id": "b",
+      "text": "Durante os testes finais, com tudo integrado"
+     },
+     {
+      "id": "c",
+      "text": "No primeiro mês de uso em produção"
+     },
+     {
+      "id": "d",
+      "text": "Tanto faz, porque o custo da correção é igual"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-casos-1",
+   "lessonId": "ver-casos",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um valor de borda?",
+    "explanation": "É ali que \"maior\" e \"maior ou igual\" fazem diferença, e onde os erros costumam se esconder.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um valor no limite em que a regra muda"
+     },
+     {
+      "id": "b",
+      "text": "O maior número que o computador consegue guardar"
+     },
+     {
+      "id": "c",
+      "text": "Um valor escolhido ao acaso para o teste"
+     },
+     {
+      "id": "d",
+      "text": "Um valor que nunca vai acontecer"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-casos-2",
+   "lessonId": "ver-casos",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Ter 100% do código coberto por testes garante que não há erros.",
+    "explanation": "Cobertura diz que a linha rodou, não que o resultado foi conferido nem que todos os casos foram pensados.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ver-casos-3",
+   "lessonId": "ver-casos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Entrada grátis para menores de 6 anos. Quais idades testar?",
+    "explanation": "O comportamento muda entre 5 e 6. Se esses dois estiverem certos, a regra foi escrita com o limite certo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "5 e 6"
+     },
+     {
+      "id": "b",
+      "text": "3 e 30"
+     },
+     {
+      "id": "c",
+      "text": "6 e 60"
+     },
+     {
+      "id": "d",
+      "text": "0 e 100"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-casos-4",
+   "lessonId": "ver-casos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Esta função deveria aprovar notas a partir de 7. Qual entrada revela o erro?",
+    "explanation": "Com 7, ela responde falso, porque usa \"maior\" em vez de \"maior ou igual\". As outras notas dão a resposta esperada.",
+    "options": [
+     {
+      "id": "a",
+      "text": "7"
+     },
+     {
+      "id": "b",
+      "text": "6"
+     },
+     {
+      "id": "c",
+      "text": "8"
+     },
+     {
+      "id": "d",
+      "text": "10"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "funcao aprovado(nota):\n    devolva nota > 7",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "ver-casos-5",
+   "lessonId": "ver-casos",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "\"Como você testaria um campo de idade?\" Qual resposta é mais completa?",
+    "explanation": "Mostra que você pensa no que pode dar errado, não só no caminho feliz, e sem gastar esforço com valores repetidos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Limites, vazio, negativo, texto e valores absurdos"
+     },
+     {
+      "id": "b",
+      "text": "Eu digitaria a minha idade e veria se o campo aceita"
+     },
+     {
+      "id": "c",
+      "text": "Eu testaria de 1 a 120, uma idade por vez"
+     },
+     {
+      "id": "d",
+      "text": "Eu esperaria o time de testes avisar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-regressao-1",
+   "lessonId": "ver-regressao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um teste instável (flaky)?",
+    "explanation": "Ele ensina o time a ignorar falhas. Costuma depender de horário, rede ou da ordem de execução. Conserte ou remova.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um que às vezes passa e às vezes falha, sem mudança no código"
+     },
+     {
+      "id": "b",
+      "text": "Um que falha sempre que o código tem um erro de verdade"
+     },
+     {
+      "id": "c",
+      "text": "Um que demora mais de um segundo para rodar"
+     },
+     {
+      "id": "d",
+      "text": "Um que foi escrito antes do código"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-regressao-2",
+   "lessonId": "ver-regressao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "É bom ver o teste falhar antes de corrigir o erro.",
+    "explanation": "Se ele passa mesmo com o erro presente, não está testando o que você pensa.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ver-regressao-3",
+   "lessonId": "ver-regressao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Os testes levam 40 minutos, e o time parou de rodá-los. Qual é a melhor saída?",
+    "explanation": "O valor está no aviso rápido. Os lentos continuam existindo, por exemplo antes de cada publicação.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Rodar os rápidos a cada mudança e os lentos em outro momento"
+     },
+     {
+      "id": "b",
+      "text": "Apagar os testes, já que ninguém está rodando mesmo"
+     },
+     {
+      "id": "c",
+      "text": "Pedir que todos esperem os 40 minutos a cada mudança"
+     },
+     {
+      "id": "d",
+      "text": "Rodar só no dia da entrega"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-regressao-4",
+   "lessonId": "ver-regressao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um teste falhou depois da sua mudança. Qual é o primeiro passo?",
+    "explanation": "Se a regra mudou, atualize o teste. Se não mudou, ele acabou de fazer o trabalho dele: achou um erro seu.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Entender se o erro está no código ou se a regra mudou"
+     },
+     {
+      "id": "b",
+      "text": "Mudar o resultado esperado no teste para ele passar"
+     },
+     {
+      "id": "c",
+      "text": "Rodar de novo até passar"
+     },
+     {
+      "id": "d",
+      "text": "Desligar o teste e abrir uma tarefa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ver-regressao-5",
+   "lessonId": "ver-regressao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que ter mais testes pequenos que testes de ponta a ponta?",
+    "explanation": "Um teste de ponta a ponta diz que algo quebrou; um pequeno diz o quê. Os dois têm lugar, em quantidades diferentes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "São mais rápidos e mostram onde está o erro"
+     },
+     {
+      "id": "b",
+      "text": "São os únicos que encontram erros reais no sistema"
+     },
+     {
+      "id": "c",
+      "text": "Testes de ponta a ponta não podem ser automatizados"
+     },
+     {
+      "id": "d",
+      "text": "Assim, a cobertura chega sempre a 100%"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-deploy-1",
+   "lessonId": "ope-deploy",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que a integração contínua faz?",
+    "explanation": "O problema aparece minutos depois da mudança, quando ainda está fresco na cabeça de quem a fez.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Junta e testa cada mudança automaticamente"
+     },
+     {
+      "id": "b",
+      "text": "Mantém todos os servidores ligados o tempo inteiro"
+     },
+     {
+      "id": "c",
+      "text": "Escreve os testes no lugar do programador"
+     },
+     {
+      "id": "d",
+      "text": "Avisa os usuários sobre cada versão nova"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-deploy-2",
+   "lessonId": "ope-deploy",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Publicar mudanças menores, com mais frequência, costuma reduzir o risco.",
+    "explanation": "Cada publicação traz pouca novidade. Se algo der errado, há poucos suspeitos e é fácil voltar.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ope-deploy-3",
+   "lessonId": "ope-deploy",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você quer publicar um código novo, mas só ligar a função na segunda-feira. O que usar?",
+    "explanation": "Isso se chama feature flag. Ela separa publicar de liberar, e desligar é imediato se houver problema.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma chave que liga e desliga a função, sem nova publicação"
+     },
+     {
+      "id": "b",
+      "text": "Uma tarefa na agenda para publicar na madrugada de segunda"
+     },
+     {
+      "id": "c",
+      "text": "Um aviso pedindo que ninguém use a função"
+     },
+     {
+      "id": "d",
+      "text": "Uma cópia do sistema inteiro só para segunda"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-deploy-4",
+   "lessonId": "ope-deploy",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Logo após uma publicação, os erros dispararam. Qual é a primeira ação?",
+    "explanation": "Primeiro pare o prejuízo de quem usa. Com o sistema estável, a investigação é feita com calma.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Voltar à versão anterior e investigar depois"
+     },
+     {
+      "id": "b",
+      "text": "Ler as mudanças uma a uma até achar a culpada"
+     },
+     {
+      "id": "c",
+      "text": "Esperar uma hora para ver se melhora"
+     },
+     {
+      "id": "d",
+      "text": "Publicar outra correção às pressas, sem testes"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-deploy-5",
+   "lessonId": "ope-deploy",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como você definiria um deploy bem-feito?",
+    "explanation": "Ele não deveria depender de herói nem de horário. Se só uma pessoa consegue publicar, o processo é frágil.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Automático, frequente, observado e fácil de desfazer"
+     },
+     {
+      "id": "b",
+      "text": "Feito pela pessoa mais experiente do time, com muita atenção"
+     },
+     {
+      "id": "c",
+      "text": "Raro, para não incomodar quem usa"
+     },
+     {
+      "id": "d",
+      "text": "Feito sempre de madrugada, por segurança"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-idempotencia-1",
+   "lessonId": "ope-idempotencia",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que significa uma operação ser idempotente?",
+    "explanation": "Ela pode ser executada várias vezes, com o mesmo efeito de uma. É isso que torna seguro tentar de novo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Repeti-la não muda o resultado"
+     },
+     {
+      "id": "b",
+      "text": "Ela nunca falha, mesmo com a internet ruim"
+     },
+     {
+      "id": "c",
+      "text": "Ela só pode ser executada uma única vez"
+     },
+     {
+      "id": "d",
+      "text": "Ela é mais rápida na segunda vez"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-idempotencia-2",
+   "lessonId": "ope-idempotencia",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Se a resposta não chegou, é certeza que a operação não aconteceu.",
+    "explanation": "O pedido pode ter funcionado, e só a resposta ter se perdido. Por isso repetir às cegas é perigoso.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ope-idempotencia-3",
+   "lessonId": "ope-idempotencia",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual código pode ser repetido sem estragar o resultado?",
+    "explanation": "Definir um valor fixo dá sempre no mesmo. Os outros mudam o resultado a cada execução.",
+    "options": [
+     {
+      "id": "a",
+      "text": "status = \"pago\""
+     },
+     {
+      "id": "b",
+      "text": "saldo = saldo - 50"
+     },
+     {
+      "id": "c",
+      "text": "contador = contador + 1"
+     },
+     {
+      "id": "d",
+      "text": "lista.adicionar(pedido)"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-idempotencia-4",
+   "lessonId": "ope-idempotencia",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Seu app chama um serviço que às vezes nunca responde. O que não pode faltar?",
+    "explanation": "Sem timeout, as esperas se acumulam até travar tudo. Com ele, dá para tentar de novo ou seguir por outro caminho.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um limite de tempo para desistir da espera"
+     },
+     {
+      "id": "b",
+      "text": "Uma tela de carregamento com uma animação bonita"
+     },
+     {
+      "id": "c",
+      "text": "Um servidor mais potente do seu lado"
+     },
+     {
+      "id": "d",
+      "text": "Uma segunda chamada feita ao mesmo tempo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-idempotencia-5",
+   "lessonId": "ope-idempotencia",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma fila entrega a mesma mensagem duas vezes. Como o consumidor deve lidar?",
+    "explanation": "Muitas filas garantem entregar pelo menos uma vez, não exatamente uma. O consumidor precisa ser idempotente.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Guardar o id das já processadas e ignorar as repetidas"
+     },
+     {
+      "id": "b",
+      "text": "Configurar a fila para nunca repetir e confiar nisso"
+     },
+     {
+      "id": "c",
+      "text": "Processar as duas e corrigir a diferença no fim do mês"
+     },
+     {
+      "id": "d",
+      "text": "Apagar a fila quando notar a repetição"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-observar-1",
+   "lessonId": "ope-observar",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual é a diferença entre um log e uma métrica?",
+    "explanation": "A métrica ajuda a perceber a mudança. O log ajuda a entender um caso específico.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O log detalha um fato; a métrica mostra um número no tempo"
+     },
+     {
+      "id": "b",
+      "text": "O log serve para erros; a métrica serve só para o financeiro"
+     },
+     {
+      "id": "c",
+      "text": "O log é automático; a métrica é sempre feita à mão"
+     },
+     {
+      "id": "d",
+      "text": "Nenhuma, são dois nomes para a mesma coisa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-observar-2",
+   "lessonId": "ope-observar",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Quanto mais alertas, mais seguro está o sistema.",
+    "explanation": "Com alertas demais, as pessoas param de olhar. O importante se perde no meio do ruído.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ope-observar-3",
+   "lessonId": "ope-observar",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual log ajuda mais a investigar?",
+    "explanation": "Diz o que houve, com qual pedido e por quê. O último expõe um dado que nunca deveria ser gravado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pagamento 812 recusado: cartão vencido"
+     },
+     {
+      "id": "b",
+      "text": "Erro!!! Algo deu errado aqui, verificar com urgência"
+     },
+     {
+      "id": "c",
+      "text": "Entrou na função de pagamento"
+     },
+     {
+      "id": "d",
+      "text": "Cartão 5555 4444 3333 1111 recusado"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-observar-4",
+   "lessonId": "ope-observar",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Os erros por minuto subiram de 2 para 90 às 14h. O que olhar primeiro?",
+    "explanation": "Publicação, configuração, pico de acesso ou queda de um parceiro: quase sempre há uma mudança por trás.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O que mudou perto das 14h"
+     },
+     {
+      "id": "b",
+      "text": "Os registros do primeiro dia do sistema"
+     },
+     {
+      "id": "c",
+      "text": "A quantidade de memória comprada no ano"
+     },
+     {
+      "id": "d",
+      "text": "A lista de tarefas da próxima semana"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-observar-5",
+   "lessonId": "ope-observar",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Depois de um incidente grave, qual é a melhor pergunta para o time?",
+    "explanation": "Culpar alguém ensina a esconder erros. Melhorar o processo evita que a próxima pessoa caia no mesmo buraco.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O que no processo permitiu que isso acontecesse?"
+     },
+     {
+      "id": "b",
+      "text": "Quem fez a mudança que derrubou o sistema ontem?"
+     },
+     {
+      "id": "c",
+      "text": "Como evitar que os clientes comentem o caso?"
+     },
+     {
+      "id": "d",
+      "text": "Quanto tempo falta para esquecerem o assunto?"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-manutencao-1",
+   "lessonId": "ope-manutencao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual é um exemplo de manutenção corretiva?",
+    "explanation": "Corretiva é arrumar o que não funciona como deveria. As outras são adaptativa, evolutiva e reengenharia.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Consertar um total calculado errado"
+     },
+     {
+      "id": "b",
+      "text": "Adaptar o app para uma nova versão do Android"
+     },
+     {
+      "id": "c",
+      "text": "Acrescentar o pagamento por aproximação"
+     },
+     {
+      "id": "d",
+      "text": "Reescrever o módulo mais antigo do sistema"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-manutencao-2",
+   "lessonId": "ope-manutencao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Depois da entrega, um sistema bem-feito não precisa mais de manutenção.",
+    "explanation": "Leis, aparelhos, bibliotecas e necessidades mudam. Um bom sistema é mais fácil de manter, não livre de manutenção.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ope-manutencao-3",
+   "lessonId": "ope-manutencao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um módulo antigo consome 60% do tempo do time em consertos. O que avaliar?",
+    "explanation": "Quando manter custa mais que refazer, a reengenharia entra na conta. Fazer por partes reduz o risco.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Reconstruí-lo aos poucos, comparando custo e ganho"
+     },
+     {
+      "id": "b",
+      "text": "Reescrever o sistema inteiro de uma só vez, sem pausa"
+     },
+     {
+      "id": "c",
+      "text": "Continuar consertando, porque ele ainda funciona"
+     },
+     {
+      "id": "d",
+      "text": "Pedir que os usuários deixem de usá-lo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-manutencao-4",
+   "lessonId": "ope-manutencao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Surge uma falha de segurança grave em uma biblioteca que você usa. Qual é a prioridade?",
+    "explanation": "Para quem usa, não importa de quem é o código. Falhas conhecidas são exploradas rapidamente.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Atualizar logo, conferindo se somos afetados"
+     },
+     {
+      "id": "b",
+      "text": "Esperar a próxima grande versão do sistema"
+     },
+     {
+      "id": "c",
+      "text": "Trocar todas as bibliotecas do projeto por código próprio"
+     },
+     {
+      "id": "d",
+      "text": "Ignorar, porque o erro não é nosso"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ope-manutencao-5",
+   "lessonId": "ope-manutencao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você vai encerrar uma função pouco usada. Qual é o jeito responsável?",
+    "explanation": "Cada função mantida tem custo, mas quem ainda usa precisa de tempo e de um caminho para seguir.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Medir o uso, avisar com prazo e oferecer uma alternativa"
+     },
+     {
+      "id": "b",
+      "text": "Remover em silêncio e ver se alguém sente falta"
+     },
+     {
+      "id": "c",
+      "text": "Manter para sempre, para não incomodar ninguém"
+     },
+     {
+      "id": "d",
+      "text": "Esconder o botão e deixar o código no lugar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-comunicacao-1",
+   "lessonId": "pes-comunicacao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um stakeholder?",
+    "explanation": "Pode ser quem usa, paga, aprova, dá suporte ou precisa cumprir a lei. Esquecer um deles costuma sair caro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Alguém afetado pelo projeto ou que decide sobre ele"
+     },
+     {
+      "id": "b",
+      "text": "Alguém que investe dinheiro na bolsa de valores"
+     },
+     {
+      "id": "c",
+      "text": "O programador mais experiente do time"
+     },
+     {
+      "id": "d",
+      "text": "O documento que descreve o projeto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-comunicacao-2",
+   "lessonId": "pes-comunicacao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Uma boa explicação técnica usa o máximo de termos técnicos, para mostrar domínio.",
+    "explanation": "Domínio aparece quando você consegue explicar de um jeito que a outra pessoa entenda e consiga decidir.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "pes-comunicacao-3",
+   "lessonId": "pes-comunicacao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você percebe na terça que não vai entregar tudo na sexta. O que fazer?",
+    "explanation": "Com opções, quem pediu escolhe o que é mais importante. Isso constrói mais confiança que uma promessa quebrada.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Avisar hoje, com opções do que pode ficar para depois"
+     },
+     {
+      "id": "b",
+      "text": "Trabalhar de madrugada e só avisar se não conseguir terminar"
+     },
+     {
+      "id": "c",
+      "text": "Esperar a sexta, porque ainda pode dar certo"
+     },
+     {
+      "id": "d",
+      "text": "Entregar incompleto e torcer para não notarem"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-comunicacao-4",
+   "lessonId": "pes-comunicacao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Vendas quer uma função nova já; o suporte pede correções. Como ajudar a decidir?",
+    "explanation": "Com os dados na mesa, a conversa sai de \"quem grita mais\" e vai para o que ajuda mais o negócio e os usuários.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Mostrar o custo e o impacto de cada uma, lado a lado"
+     },
+     {
+      "id": "b",
+      "text": "Atender quem pediu primeiro, para ser justo com todos"
+     },
+     {
+      "id": "c",
+      "text": "Fazer as duas ao mesmo tempo, com metade do time em cada"
+     },
+     {
+      "id": "d",
+      "text": "Escolher a mais interessante de programar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-comunicacao-5",
+   "lessonId": "pes-comunicacao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "\"Conte uma vez em que você discordou de uma decisão técnica.\" O que a resposta deve mostrar?",
+    "explanation": "Quem pergunta quer saber como você lida com pessoas. Discordar com respeito e seguir junto é sinal de maturidade.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Que você argumentou com dados e apoiou a decisão final"
+     },
+     {
+      "id": "b",
+      "text": "Que você estava certo e o tempo provou isso para todos"
+     },
+     {
+      "id": "c",
+      "text": "Que você evita discordar, para manter a paz"
+     },
+     {
+      "id": "d",
+      "text": "Que você fez do seu jeito e deu certo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-ciclos-1",
+   "lessonId": "pes-ciclos",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual é a característica do modelo cascata?",
+    "explanation": "Requisitos, projeto, construção, testes e entrega, em sequência. Voltar a uma fase anterior costuma ser caro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma fase começa quando a anterior termina"
+     },
+     {
+      "id": "b",
+      "text": "O sistema é entregue em partes a cada duas semanas"
+     },
+     {
+      "id": "c",
+      "text": "Não existe planejamento antes de programar"
+     },
+     {
+      "id": "d",
+      "text": "Os usuários testam o sistema todos os dias"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-ciclos-2",
+   "lessonId": "pes-ciclos",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Ser ágil significa não planejar.",
+    "explanation": "No ágil se planeja o tempo todo, em porções menores, ajustando com o que foi aprendido.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "pes-ciclos-3",
+   "lessonId": "pes-ciclos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você tem uma ideia nova de app e não sabe se alguém vai querer. Como começar?",
+    "explanation": "A maior incerteza é se há interesse. A versão mínima, ou MVP, responde isso com o menor gasto.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Lançar uma versão mínima e aprender com o uso"
+     },
+     {
+      "id": "b",
+      "text": "Construir todas as funções antes de mostrar a alguém"
+     },
+     {
+      "id": "c",
+      "text": "Escrever 200 páginas de especificação e seguir à risca"
+     },
+     {
+      "id": "d",
+      "text": "Copiar as funções dos três maiores concorrentes"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-ciclos-4",
+   "lessonId": "pes-ciclos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O time faz reunião diária, quadro e sprints, mas só mostra o produto ao cliente depois de 8 meses. O que falta?",
+    "explanation": "As cerimônias existem, mas o aprendizado não. Sem retorno frequente, é uma cascata com nomes novos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O retorno de quem usa, a cada ciclo"
+     },
+     {
+      "id": "b",
+      "text": "Uma segunda reunião diária, no fim da tarde"
+     },
+     {
+      "id": "c",
+      "text": "Um quadro com mais colunas e cores"
+     },
+     {
+      "id": "d",
+      "text": "Sprints mais longas, de dois meses"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-ciclos-5",
+   "lessonId": "pes-ciclos",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "\"Qual é a melhor metodologia?\" Como responder?",
+    "explanation": "É mais um trade-off. Dizer em que situação cada uma funciona mostra mais do que defender um nome.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Depende da incerteza, do risco e do custo de mudar"
+     },
+     {
+      "id": "b",
+      "text": "Ágil, porque a cascata já está totalmente ultrapassada"
+     },
+     {
+      "id": "c",
+      "text": "Cascata, porque planejar tudo evita qualquer erro"
+     },
+     {
+      "id": "d",
+      "text": "A que o time anterior usava"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-ia-1",
+   "lessonId": "pes-ia",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quem é responsável por um código gerado por IA que você publicou?",
+    "explanation": "Quem publica responde. Por isso, não aceite um código que você não consegue explicar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Você e o seu time"
+     },
+     {
+      "id": "b",
+      "text": "A empresa que criou a ferramenta de IA"
+     },
+     {
+      "id": "c",
+      "text": "Ninguém, porque foi gerado automaticamente"
+     },
+     {
+      "id": "d",
+      "text": "Quem encontrar o primeiro erro"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-ia-2",
+   "lessonId": "pes-ia",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um código gerado por IA que compila já está pronto para produção.",
+    "explanation": "Compilar só prova que a escrita é válida. Regra, segurança e casos de borda ainda precisam ser conferidos.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "pes-ia-3",
+   "lessonId": "pes-ia",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A IA sugeriu uma biblioteca que você não conhece. O que fazer antes de instalar?",
+    "explanation": "A IA pode inventar nomes, e alguém mal-intencionado pode publicar um pacote com esse nome. Verifique na fonte oficial.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Conferir se ela existe, quem mantém e se é confiável"
+     },
+     {
+      "id": "b",
+      "text": "Instalar e ver se o projeto continua compilando"
+     },
+     {
+      "id": "c",
+      "text": "Perguntar à mesma IA se ela é confiável"
+     },
+     {
+      "id": "d",
+      "text": "Instalar em produção, onde o teste é real"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-ia-4",
+   "lessonId": "pes-ia",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você quer aprender um assunto com ajuda da IA. Qual uso ensina mais?",
+    "explanation": "O aprendizado vem do esforço de resolver. A IA como revisora mostra o que você não viu, sem pensar no seu lugar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Tentar resolver e pedir críticas à sua solução"
+     },
+     {
+      "id": "b",
+      "text": "Pedir a resposta pronta e copiar com atenção"
+     },
+     {
+      "id": "c",
+      "text": "Pedir a resposta em outra linguagem de programação"
+     },
+     {
+      "id": "d",
+      "text": "Pedir um resumo e decorar os termos"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "pes-ia-5",
+   "lessonId": "pes-ia",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "\"Você usa IA para programar?\" Qual resposta passa mais confiança?",
+    "explanation": "Mostra produtividade e responsabilidade. O diferencial continua sendo entender o problema e julgar a solução.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Sim, para acelerar, e reviso e testo tudo o que entra"
+     },
+     {
+      "id": "b",
+      "text": "Sim, ela escreve quase tudo, e eu só publico o resultado"
+     },
+     {
+      "id": "c",
+      "text": "Não, porque isso é trapaça e ninguém deveria usar"
+     },
+     {
+      "id": "d",
+      "text": "Uso, mas prefiro não comentar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-tokens-1",
+   "lessonId": "ia-tokens",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que um LLM faz, passo a passo, para escrever uma resposta?",
+    "explanation": "Cada token gerado entra no texto e ajuda a prever o seguinte. Por isso a resposta aparece aos poucos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Prevê o próximo token várias vezes seguidas"
+     },
+     {
+      "id": "b",
+      "text": "Procura a resposta pronta em um banco de dados"
+     },
+     {
+      "id": "c",
+      "text": "Copia o primeiro resultado de uma busca"
+     },
+     {
+      "id": "d",
+      "text": "Escreve a frase inteira de uma vez"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-tokens-2",
+   "lessonId": "ia-tokens",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um LLM pode escrever algo falso com um texto muito convincente.",
+    "explanation": "Ele gera o que é provável, não o que foi conferido. Quando inventa informação, isso é chamado de alucinação.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-tokens-3",
+   "lessonId": "ia-tokens",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um serviço cobra 2 centavos por mil tokens, de entrada ou de saída. Quanto custa enviar 3.000 e receber 1.000?",
+    "explanation": "São 4.000 tokens no total: 4 vezes 2 centavos. Na prática, a saída costuma ter um preço maior que a entrada.",
+    "options": [
+     {
+      "id": "a",
+      "text": "8 centavos"
+     },
+     {
+      "id": "b",
+      "text": "6 centavos"
+     },
+     {
+      "id": "c",
+      "text": "2 centavos"
+     },
+     {
+      "id": "d",
+      "text": "4 centavos"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-tokens-4",
+   "lessonId": "ia-tokens",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você precisa do total exato de palavras de um texto. O que é mais confiável?",
+    "explanation": "Contar é uma tarefa exata, e o código acerta sempre. Use o modelo para o que exige linguagem.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Contar com código comum"
+     },
+     {
+      "id": "b",
+      "text": "Pedir para o modelo contar"
+     },
+     {
+      "id": "c",
+      "text": "Pedir três vezes e tirar a média"
+     },
+     {
+      "id": "d",
+      "text": "Pedir para ele contar com calma"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-tokens-5",
+   "lessonId": "ia-tokens",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que um mesmo texto pode ter custos diferentes em dois modelos, mesmo com o mesmo preço por token?",
+    "explanation": "Cada modelo tem o seu tokenizador. O idioma também pesa: textos em português costumam gerar mais tokens que em inglês.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cada modelo pode dividir o texto em tokens do seu jeito"
+     },
+     {
+      "id": "b",
+      "text": "O modelo mais novo sempre usa mais tokens para o mesmo texto"
+     },
+     {
+      "id": "c",
+      "text": "O preço depende da hora do dia"
+     },
+     {
+      "id": "d",
+      "text": "Tokens só existem em um deles"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-embeddings-1",
+   "lessonId": "ia-embeddings",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um embedding?",
+    "explanation": "Os números funcionam como coordenadas. A distância entre dois embeddings indica o quanto os textos se parecem.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma lista de números que representa um significado"
+     },
+     {
+      "id": "b",
+      "text": "Uma lista das palavras mais importantes de um texto"
+     },
+     {
+      "id": "c",
+      "text": "Uma tradução do texto para o inglês"
+     },
+     {
+      "id": "d",
+      "text": "Uma senha que protege o texto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-embeddings-2",
+   "lessonId": "ia-embeddings",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Dois textos sem nenhuma palavra em comum podem ter embeddings próximos.",
+    "explanation": "O que aproxima é o significado. \"Carro quebrado\" e \"automóvel com defeito\" ficam perto no mapa.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-embeddings-3",
+   "lessonId": "ia-embeddings",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Com base em 2 dimensões, qual ponto está mais perto de gato = (2, 3)?",
+    "explanation": "(2, 4) está a 1 de distância. Embeddings reais têm centenas ou milhares de dimensões, mas a ideia é a mesma.",
+    "options": [
+     {
+      "id": "a",
+      "text": "(2, 4)"
+     },
+     {
+      "id": "b",
+      "text": "(9, 1)"
+     },
+     {
+      "id": "c",
+      "text": "(0, 9)"
+     },
+     {
+      "id": "d",
+      "text": "(7, 7)"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-embeddings-4",
+   "lessonId": "ia-embeddings",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um cliente busca pelo código exato \"NF-48213\". Qual busca é a mais indicada?",
+    "explanation": "Códigos não têm um significado que ajude a aproximar. Por isso muitos sistemas combinam a busca exata com a semântica.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Busca por palavra exata"
+     },
+     {
+      "id": "b",
+      "text": "Busca só por significado"
+     },
+     {
+      "id": "c",
+      "text": "Busca por sinônimos"
+     },
+     {
+      "id": "d",
+      "text": "Busca pela data"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-embeddings-5",
+   "lessonId": "ia-embeddings",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você trocou o modelo que gera os embeddings. O que precisa fazer com os que já estão guardados?",
+    "explanation": "Cada modelo cria o próprio mapa. Comparar endereços de mapas diferentes dá resultados sem sentido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Gerar todos de novo com o modelo novo"
+     },
+     {
+      "id": "b",
+      "text": "Nada, números são sempre compatíveis"
+     },
+     {
+      "id": "c",
+      "text": "Gerar de novo só os que forem mais buscados"
+     },
+     {
+      "id": "d",
+      "text": "Multiplicar todos por dois"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-transformer-1",
+   "lessonId": "ia-transformer",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que o mecanismo de atenção calcula?",
+    "explanation": "É um peso de relevância entre tokens. Ele permite ligar palavras relacionadas, mesmo distantes na frase.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Quanto cada token importa para entender o outro"
+     },
+     {
+      "id": "b",
+      "text": "Quantas pessoas estão usando o modelo"
+     },
+     {
+      "id": "c",
+      "text": "Se o usuário está concentrado"
+     },
+     {
+      "id": "d",
+      "text": "Quantas vezes cada palavra aparece em todo o texto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-transformer-2",
+   "lessonId": "ia-transformer",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Em um LLM, a palavra \"manga\" é interpretada do mesmo jeito em qualquer frase.",
+    "explanation": "As palavras em volta mudam a interpretação: \"manga madura\" e \"manga da camisa\" levam a sentidos diferentes.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ia-transformer-3",
+   "lessonId": "ia-transformer",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em \"Ana entregou o livro a Bia porque ela pediu\", qual palavra mais ajuda a saber quem é \"ela\"?",
+    "explanation": "Quem pede é quem recebe, então \"ela\" é a Bia. O modelo precisa dar um peso alto a essa relação.",
+    "options": [
+     {
+      "id": "a",
+      "text": "pediu"
+     },
+     {
+      "id": "b",
+      "text": "livro"
+     },
+     {
+      "id": "c",
+      "text": "o"
+     },
+     {
+      "id": "d",
+      "text": "entregou"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-transformer-4",
+   "lessonId": "ia-transformer",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Se cada token é comparado com todos os outros, quantas comparações há em um texto de 1.000 tokens?",
+    "explanation": "São 1.000 x 1.000. É o O(n²) que você viu em Big O, e um dos motivos de textos longos custarem mais.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cerca de 1 milhão"
+     },
+     {
+      "id": "b",
+      "text": "Cerca de 1 mil"
+     },
+     {
+      "id": "c",
+      "text": "Cerca de 2 mil"
+     },
+     {
+      "id": "d",
+      "text": "Cerca de 10 mil"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-transformer-5",
+   "lessonId": "ia-transformer",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual vantagem ajudou o Transformer a substituir modelos que liam uma palavra por vez?",
+    "explanation": "Ler tudo em paralelo aproveita bem as placas de vídeo, e a atenção liga pontos distantes sem depender da ordem de leitura.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Processar os tokens de entrada em paralelo no treino"
+     },
+     {
+      "id": "b",
+      "text": "Guardar cada frase do treino para consultar na hora de responder"
+     },
+     {
+      "id": "c",
+      "text": "Funcionar sem fazer contas"
+     },
+     {
+      "id": "d",
+      "text": "Nunca cometer erros"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-contexto-1",
+   "lessonId": "ia-contexto",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que ocupa espaço na janela de contexto?",
+    "explanation": "Tudo o que é lido ou escrito naquela chamada conta. O que foi aprendido no treino não ocupa a janela.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Instruções, histórico, documentos e a resposta"
+     },
+     {
+      "id": "b",
+      "text": "Só a última pergunta"
+     },
+     {
+      "id": "c",
+      "text": "Só a pergunta atual, já que o resto fica na memória"
+     },
+     {
+      "id": "d",
+      "text": "Tudo o que o modelo viu no treino"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-contexto-2",
+   "lessonId": "ia-contexto",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Por padrão, o modelo se lembra sozinho de conversas anteriores.",
+    "explanation": "Cada chamada começa do zero. A memória é criada pelo aplicativo, que guarda informações e as envia de novo.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ia-contexto-3",
+   "lessonId": "ia-contexto",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A janela é de 8.000 tokens. Instruções usam 1.000, documentos 5.000 e a resposta precisa de 1.500. Quanto sobra para o histórico?",
+    "explanation": "8.000 menos 7.500 dá 500. Quando o espaço aperta, resumir o histórico antigo é uma saída comum.",
+    "options": [
+     {
+      "id": "a",
+      "text": "500 tokens"
+     },
+     {
+      "id": "b",
+      "text": "2.000 tokens"
+     },
+     {
+      "id": "c",
+      "text": "1.500 tokens"
+     },
+     {
+      "id": "d",
+      "text": "Nada"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-contexto-4",
+   "lessonId": "ia-contexto",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você quer que as respostas saiam sempre no mesmo formato. O que ajuda mais?",
+    "explanation": "Exemplos mostram exatamente o que se espera. Essa técnica é conhecida como few-shot.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Mostrar um ou dois exemplos prontos do formato"
+     },
+     {
+      "id": "b",
+      "text": "Escrever que o formato é muito importante e urgente"
+     },
+     {
+      "id": "c",
+      "text": "Deixar o prompt o mais curto possível"
+     },
+     {
+      "id": "d",
+      "text": "Repetir a pergunta três vezes"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-contexto-5",
+   "lessonId": "ia-contexto",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Se a janela é enorme, por que não enviar todos os documentos em todos os pedidos?",
+    "explanation": "Cada token enviado tem custo e tempo. E, no meio de muito texto, informações relevantes podem ser ignoradas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Custa mais, demora mais e pode esconder o que importa"
+     },
+     {
+      "id": "b",
+      "text": "O modelo se recusa a ler textos longos"
+     },
+     {
+      "id": "c",
+      "text": "Documentos não podem ser enviados"
+     },
+     {
+      "id": "d",
+      "text": "O modelo aprende com eles e passa a misturar os clientes"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-rag-1",
+   "lessonId": "ia-rag",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual problema o RAG ajuda a resolver?",
+    "explanation": "O modelo não conhece o que mudou depois do treino nem os seus documentos internos. O RAG leva isso até ele.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Responder sobre dados atuais ou privados"
+     },
+     {
+      "id": "b",
+      "text": "Deixar o modelo menor"
+     },
+     {
+      "id": "c",
+      "text": "Traduzir textos mais rápido"
+     },
+     {
+      "id": "d",
+      "text": "Fazer o modelo decorar documentos para sempre"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-rag-2",
+   "lessonId": "ia-rag",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Com RAG, o modelo nunca mais erra.",
+    "explanation": "Ele ainda pode interpretar mal um trecho, ou receber o trecho errado. O RAG reduz erros, mas não os elimina.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ia-rag-3",
+   "lessonId": "ia-rag",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A busca não encontrou nada sobre a pergunta. O que o assistente deve fazer?",
+    "explanation": "Sem fonte, a chance de inventar aumenta. A instrução de admitir que não sabe precisa estar no prompt.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Dizer que não encontrou e indicar outro caminho"
+     },
+     {
+      "id": "b",
+      "text": "Responder com o que parecer provável"
+     },
+     {
+      "id": "c",
+      "text": "Repetir a última resposta"
+     },
+     {
+      "id": "d",
+      "text": "Usar o que aprendeu no treino, sem avisar que não há fonte"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-rag-4",
+   "lessonId": "ia-rag",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O assistente citou a regra antiga, mas a nova já está no site. Onde procurar primeiro?",
+    "explanation": "Atualizar o site não atualiza a base sozinho. O documento novo precisa ser processado e o antigo, removido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Na base de busca, que pode não ter sido atualizada"
+     },
+     {
+      "id": "b",
+      "text": "Na velocidade da internet do cliente"
+     },
+     {
+      "id": "c",
+      "text": "No tamanho da resposta"
+     },
+     {
+      "id": "d",
+      "text": "No modelo, que precisa ser treinado de novo a cada mudança"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-rag-5",
+   "lessonId": "ia-rag",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma resposta do seu RAG veio errada. Qual é o primeiro passo para investigar?",
+    "explanation": "Isso separa as causas. Se o trecho certo não veio, o problema é a busca. Se veio, está no prompt ou no modelo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Ver se o trecho certo foi recuperado"
+     },
+     {
+      "id": "b",
+      "text": "Trocar o modelo por um maior"
+     },
+     {
+      "id": "c",
+      "text": "Aumentar o tamanho da resposta"
+     },
+     {
+      "id": "d",
+      "text": "Fazer fine-tuning com a resposta certa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-busca-1",
+   "lessonId": "ia-busca",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um chunk?",
+    "explanation": "Documentos longos são divididos em chunks para que a busca traga só a parte que interessa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um pedaço de documento preparado para a busca"
+     },
+     {
+      "id": "b",
+      "text": "Um erro na resposta do modelo"
+     },
+     {
+      "id": "c",
+      "text": "Um tipo de banco de dados"
+     },
+     {
+      "id": "d",
+      "text": "Um resumo que substitui o documento original na busca"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-busca-2",
+   "lessonId": "ia-busca",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "A sobreposição entre chunks ajuda a não cortar uma ideia ao meio.",
+    "explanation": "Repetir um trecho do fim de um pedaço no começo do outro mantém a frase completa em pelo menos um deles.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-busca-3",
+   "lessonId": "ia-busca",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A busca traz trechos sobre \"filtro\", mas nenhum diz de qual máquina. O que ajuda?",
+    "explanation": "Informações como título, produto e data são metadados. Elas dão contexto e permitem filtrar a busca.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Guardar em cada chunk o título e a máquina a que se refere"
+     },
+     {
+      "id": "b",
+      "text": "Dividir em pedaços ainda menores"
+     },
+     {
+      "id": "c",
+      "text": "Remover títulos e cabeçalhos, para a busca focar só no conteúdo"
+     },
+     {
+      "id": "d",
+      "text": "Pedir ao cliente que adivinhe"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-busca-4",
+   "lessonId": "ia-busca",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um texto de 1.000 tokens é dividido em chunks de 300, sem sobreposição. Quantos chunks são?",
+    "explanation": "Três chunks cobrem 900 tokens, e o quarto fica com os 100 restantes. Com sobreposição, haveria mais.",
+    "options": [
+     {
+      "id": "a",
+      "text": "4"
+     },
+     {
+      "id": "b",
+      "text": "3"
+     },
+     {
+      "id": "c",
+      "text": "5"
+     },
+     {
+      "id": "d",
+      "text": "300"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-busca-5",
+   "lessonId": "ia-busca",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Sua busca traz 20 trechos razoáveis, mas só 4 cabem bem no prompt. O que costuma melhorar a escolha?",
+    "explanation": "A primeira busca é rápida e ampla. Uma segunda etapa, chamada de reranking, compara cada trecho com a pergunta com mais cuidado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Reordenar os 20 com um modelo de relevância e usar os 4 melhores"
+     },
+     {
+      "id": "b",
+      "text": "Usar os 4 primeiros em ordem alfabética"
+     },
+     {
+      "id": "c",
+      "text": "Sortear 4 trechos"
+     },
+     {
+      "id": "d",
+      "text": "Enviar os 20 cortados pela metade"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-fine-tuning-1",
+   "lessonId": "ia-fine-tuning",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O fine-tuning é mais indicado para mudar o quê?",
+    "explanation": "Ele ensina um jeito de responder a partir de exemplos. Para fatos que mudam, a consulta é mais confiável.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Estilo, formato ou comportamento"
+     },
+     {
+      "id": "b",
+      "text": "O preço de um produto"
+     },
+     {
+      "id": "c",
+      "text": "O acesso a documentos que mudam todo dia"
+     },
+     {
+      "id": "d",
+      "text": "O limite da janela de contexto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-fine-tuning-2",
+   "lessonId": "ia-fine-tuning",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "RAG e fine-tuning podem ser usados juntos.",
+    "explanation": "Um cuida da informação e o outro do comportamento. É possível treinar o formato e ainda assim consultar documentos.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-fine-tuning-3",
+   "lessonId": "ia-fine-tuning",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O assistente acerta o conteúdo, mas às vezes esquece o formato pedido. O que tentar primeiro?",
+    "explanation": "Comece pelo mais barato e rápido de testar. Muitas vezes, dois bons exemplos resolvem.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Melhorar o prompt, com exemplos do formato"
+     },
+     {
+      "id": "b",
+      "text": "Fazer fine-tuning na hora"
+     },
+     {
+      "id": "c",
+      "text": "Criar um banco vetorial"
+     },
+     {
+      "id": "d",
+      "text": "Aumentar a quantidade de documentos na busca"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-fine-tuning-4",
+   "lessonId": "ia-fine-tuning",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um funcionário saiu e os dados dele precisam ser apagados. Em qual caso isso é mais simples?",
+    "explanation": "Do índice, basta remover o documento. O que foi absorvido no treino não sai com um simples apagar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Quando os dados estão em documentos consultados por RAG"
+     },
+     {
+      "id": "b",
+      "text": "Quando os dados foram usados no fine-tuning"
+     },
+     {
+      "id": "c",
+      "text": "É igual nos dois casos"
+     },
+     {
+      "id": "d",
+      "text": "Não é possível em nenhum"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-fine-tuning-5",
+   "lessonId": "ia-fine-tuning",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um colega quer fazer fine-tuning para o modelo \"decorar\" o manual do produto. O que você responde?",
+    "explanation": "Fine-tuning não garante que fatos sejam lembrados com exatidão e precisa ser refeito a cada versão do manual.",
+    "options": [
+     {
+      "id": "a",
+      "text": "RAG: o manual muda, e assim dá para citar a fonte"
+     },
+     {
+      "id": "b",
+      "text": "Boa ideia, é o único jeito"
+     },
+     {
+      "id": "c",
+      "text": "É melhor não usar o manual"
+     },
+     {
+      "id": "d",
+      "text": "Boa ideia: depois do treino, ele cita o manual palavra por palavra"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-ferramentas-1",
+   "lessonId": "ia-ferramentas",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "No tool calling, quem executa a função?",
+    "explanation": "O modelo só devolve o nome da função e os dados. Executar, validar e recusar são tarefas do seu código.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O código da aplicação"
+     },
+     {
+      "id": "b",
+      "text": "O próprio modelo"
+     },
+     {
+      "id": "c",
+      "text": "O usuário"
+     },
+     {
+      "id": "d",
+      "text": "O banco de dados, sozinho"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-ferramentas-2",
+   "lessonId": "ia-ferramentas",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Uma boa descrição ajuda o modelo a escolher a ferramenta certa.",
+    "explanation": "É pela descrição que ele sabe quando usar cada uma. Nomes vagos ou parecidos levam a escolhas erradas.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-ferramentas-3",
+   "lessonId": "ia-ferramentas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O modelo pediu transferir(valor = -500). O que o código deve fazer?",
+    "explanation": "Dados vindos do modelo são como os de um formulário: precisam ser validados. Um erro claro permite que ele corrija.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Recusar e devolver um erro explicando o motivo"
+     },
+     {
+      "id": "b",
+      "text": "Executar e registrar, já que o modelo tinha o contexto"
+     },
+     {
+      "id": "c",
+      "text": "Trocar para 500 e executar"
+     },
+     {
+      "id": "d",
+      "text": "Encerrar o aplicativo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-ferramentas-4",
+   "lessonId": "ia-ferramentas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual descrição de ferramenta é a mais útil para o modelo?",
+    "explanation": "Ela diz o que faz, o que recebe e o que devolve. Com isso, o modelo sabe quando ela serve.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Busca pedidos de um cliente pelo CPF; devolve os 10 últimos"
+     },
+     {
+      "id": "b",
+      "text": "Função de pedidos"
+     },
+     {
+      "id": "c",
+      "text": "Faz várias coisas com clientes"
+     },
+     {
+      "id": "d",
+      "text": "Ferramenta 2"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-ferramentas-5",
+   "lessonId": "ia-ferramentas",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um assistente vai poder cancelar pedidos. Qual cuidado é o mais importante?",
+    "explanation": "Instrução no prompt pode falhar. Ações difíceis de desfazer pedem barreiras no código e a confirmação de alguém.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Conferir a permissão no código e pedir confirmação à pessoa"
+     },
+     {
+      "id": "b",
+      "text": "Escrever no prompt que ele só cancele quando tiver certeza absoluta"
+     },
+     {
+      "id": "c",
+      "text": "Usar o maior modelo disponível"
+     },
+     {
+      "id": "d",
+      "text": "Esconder a ferramenta na documentação"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-agentes-fluxos-1",
+   "lessonId": "ia-agentes-fluxos",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que diferencia um agente de um fluxo fixo?",
+    "explanation": "No fluxo, a ordem está no código. No agente, ela é decidida durante a execução.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O modelo decide qual é o próximo passo"
+     },
+     {
+      "id": "b",
+      "text": "O agente não usa ferramentas"
+     },
+     {
+      "id": "c",
+      "text": "O fluxo fixo não pode usar IA"
+     },
+     {
+      "id": "d",
+      "text": "O agente responde sem precisar de um modelo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-agentes-fluxos-2",
+   "lessonId": "ia-agentes-fluxos",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um agente é sempre melhor que um fluxo com passos fixos.",
+    "explanation": "Quando os passos são conhecidos, o fluxo é mais barato, rápido e previsível.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ia-agentes-fluxos-3",
+   "lessonId": "ia-agentes-fluxos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um agente ficou repetindo a mesma busca sem parar. Qual proteção faltou?",
+    "explanation": "Agentes podem entrar em ciclos. Um limite encerra a execução e permite passar o caso para uma pessoa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um limite de passos e de custo"
+     },
+     {
+      "id": "b",
+      "text": "Um prompt mais curto"
+     },
+     {
+      "id": "c",
+      "text": "Uma ferramenta de busca a mais"
+     },
+     {
+      "id": "d",
+      "text": "Uma resposta mais longa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-agentes-fluxos-4",
+   "lessonId": "ia-agentes-fluxos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Cada passo de um agente acerta 90% das vezes. Em uma tarefa de 5 passos, qual é a chance aproximada de acertar todos?",
+    "explanation": "0,9 multiplicado por si mesmo cinco vezes dá cerca de 0,59. Pequenos erros se acumulam, e menos passos ajudam.",
+    "options": [
+     {
+      "id": "a",
+      "text": "59%"
+     },
+     {
+      "id": "b",
+      "text": "90%"
+     },
+     {
+      "id": "c",
+      "text": "50%"
+     },
+     {
+      "id": "d",
+      "text": "85%"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-agentes-fluxos-5",
+   "lessonId": "ia-agentes-fluxos",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quando você escolheria um agente em vez de um fluxo fixo?",
+    "explanation": "A autonomia se paga quando o caminho depende do que for descoberto. Fora disso, ela só adiciona incerteza.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Quando não dá para prever os passos de antemão"
+     },
+     {
+      "id": "b",
+      "text": "Quando a tarefa é simples e repetida"
+     },
+     {
+      "id": "c",
+      "text": "Quando o custo precisa ser mínimo"
+     },
+     {
+      "id": "d",
+      "text": "Quando os passos são fixos, mas a tarefa é importante"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-falhas-1",
+   "lessonId": "ia-falhas",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um fallback?",
+    "explanation": "Pode ser outro modelo, uma resposta guardada ou o encaminhamento a uma pessoa. O importante é não deixar ninguém sem saída.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um plano B para quando a opção principal falha"
+     },
+     {
+      "id": "b",
+      "text": "Uma repetição sem limite"
+     },
+     {
+      "id": "c",
+      "text": "Um tipo de modelo menor"
+     },
+     {
+      "id": "d",
+      "text": "Uma nova tentativa com exatamente o mesmo pedido"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-falhas-2",
+   "lessonId": "ia-falhas",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Consultar um saldo pode ser repetido sem risco de mudar o resultado da conta.",
+    "explanation": "Só ler não altera nada, então é idempotente. Transferir dinheiro não é, a menos que haja uma proteção.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-falhas-3",
+   "lessonId": "ia-falhas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O serviço do modelo respondeu \"muitas requisições\". O que fazer?",
+    "explanation": "O limite é temporário. Insistir na hora só aumenta a fila; esperar cada vez mais dá tempo para o serviço se recuperar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Esperar um pouco e tentar de novo, com espera crescente"
+     },
+     {
+      "id": "b",
+      "text": "Enviar vários pedidos ao mesmo tempo, para um deles passar"
+     },
+     {
+      "id": "c",
+      "text": "Desistir na primeira vez"
+     },
+     {
+      "id": "d",
+      "text": "Trocar a pergunta do usuário"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-falhas-4",
+   "lessonId": "ia-falhas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O modelo deveria devolver JSON, mas o texto veio quebrado. Qual é uma boa reação?",
+    "explanation": "Dizer o que estava errado aumenta a chance de acerto. O limite de tentativas evita custo sem fim.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Validar, informar o erro ao modelo e tentar de novo uma vez"
+     },
+     {
+      "id": "b",
+      "text": "Salvar assim mesmo"
+     },
+     {
+      "id": "c",
+      "text": "Aceitar o que veio e completar as partes que faltam com um palpite"
+     },
+     {
+      "id": "d",
+      "text": "Tentar para sempre até funcionar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-falhas-5",
+   "lessonId": "ia-falhas",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O modelo principal está fora do ar. Qual comportamento é melhor para quem usa o app?",
+    "explanation": "Funcionar com menos recursos é melhor do que parar. E, quando não der, um aviso honesto evita frustração.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Usar um modelo reserva ou avisar com um caminho alternativo"
+     },
+     {
+      "id": "b",
+      "text": "Mostrar a tela de carregamento sem fim"
+     },
+     {
+      "id": "c",
+      "text": "Fechar o app"
+     },
+     {
+      "id": "d",
+      "text": "Repetir o pedido em silêncio até o modelo voltar, demore o quanto for"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-porque-1",
+   "lessonId": "ia-evals-porque",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um eval?",
+    "explanation": "Ele junta casos, critérios e uma nota. É para a IA o que os testes automatizados são para o código.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um teste sistemático da qualidade das respostas"
+     },
+     {
+      "id": "b",
+      "text": "Um modelo treinado para avaliar pessoas"
+     },
+     {
+      "id": "c",
+      "text": "Um tipo de prompt"
+     },
+     {
+      "id": "d",
+      "text": "Uma pergunta feita ao modelo sobre a própria qualidade"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-porque-2",
+   "lessonId": "ia-evals-porque",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Testar três perguntas à mão basta para publicar uma mudança de prompt.",
+    "explanation": "Uma mudança pode melhorar alguns casos e piorar outros. Só um conjunto variado mostra os dois lados.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-porque-3",
+   "lessonId": "ia-evals-porque",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A versão A acertou 42 de 50 casos e a B, 45 de 50. Qual é a taxa de acerto da B?",
+    "explanation": "45 dividido por 50 é 0,9. Antes de comemorar, veja também quais casos a B errou que a A acertava.",
+    "options": [
+     {
+      "id": "a",
+      "text": "90%"
+     },
+     {
+      "id": "b",
+      "text": "84%"
+     },
+     {
+      "id": "c",
+      "text": "45%"
+     },
+     {
+      "id": "d",
+      "text": "95%"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-porque-4",
+   "lessonId": "ia-evals-porque",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você vai criar o primeiro eval de um assistente de suporte. De onde tirar os casos?",
+    "explanation": "Casos reais mostram como as pessoas perguntam de verdade. Inclua os difíceis e os que já deram problema.",
+    "options": [
+     {
+      "id": "a",
+      "text": "De perguntas reais de clientes, sem dados pessoais"
+     },
+     {
+      "id": "b",
+      "text": "Só de perguntas fáceis"
+     },
+     {
+      "id": "c",
+      "text": "De perguntas de outra empresa"
+     },
+     {
+      "id": "d",
+      "text": "De exemplos que o assistente já acerta, para a nota começar alta"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-porque-5",
+   "lessonId": "ia-evals-porque",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Seu chefe diz: \"testei e achei melhor, pode publicar\". Qual é a resposta mais profissional?",
+    "explanation": "A impressão é um bom sinal, mas a comparação mostra se algo piorou. Isso dá segurança para quem decide.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Rodar o conjunto de testes e mostrar a comparação"
+     },
+     {
+      "id": "b",
+      "text": "Testar mais duas perguntas junto com ele e então publicar"
+     },
+     {
+      "id": "c",
+      "text": "Recusar sem explicar"
+     },
+     {
+      "id": "d",
+      "text": "Perguntar a opinião de outro colega"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-metricas-1",
+   "lessonId": "ia-evals-metricas",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em um RAG, o que significa a resposta ser fiel às fontes?",
+    "explanation": "Fidelidade mede se a resposta se apoia no material. Uma afirmação que não está nas fontes é um alerta de invenção.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Tudo o que ela afirma está nos trechos recuperados"
+     },
+     {
+      "id": "b",
+      "text": "Ela copia o documento inteiro"
+     },
+     {
+      "id": "c",
+      "text": "Ela está correta, mesmo que use informações de fora deles"
+     },
+     {
+      "id": "d",
+      "text": "Ela usa palavras difíceis"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-metricas-2",
+   "lessonId": "ia-evals-metricas",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um modelo pode ser usado para avaliar as respostas de outro.",
+    "explanation": "Funciona melhor com critérios claros. É preciso conferir uma amostra com pessoas, porque ele também erra e tem vieses.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-metricas-3",
+   "lessonId": "ia-evals-metricas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A busca trouxe 5 trechos e 4 eram relevantes. Qual é a precisão?",
+    "explanation": "Precisão é quanto do que veio serve: 4 de 5. Se havia outros trechos bons que não vieram, isso aparece em outra métrica, a revocação.",
+    "options": [
+     {
+      "id": "a",
+      "text": "80%"
+     },
+     {
+      "id": "b",
+      "text": "50%"
+     },
+     {
+      "id": "c",
+      "text": "40%"
+     },
+     {
+      "id": "d",
+      "text": "100%"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-metricas-4",
+   "lessonId": "ia-evals-metricas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual critério é o mais fácil de avaliar sempre do mesmo jeito?",
+    "explanation": "Ele pode ser conferido com sim ou não. Palavras como \"boa\" mudam de sentido para cada avaliador.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cita o prazo correto e o link da página de troca"
+     },
+     {
+      "id": "b",
+      "text": "É uma resposta clara, completa e que ajuda de verdade o cliente"
+     },
+     {
+      "id": "c",
+      "text": "Parece simpática"
+     },
+     {
+      "id": "d",
+      "text": "Tem qualidade"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-metricas-5",
+   "lessonId": "ia-evals-metricas",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Seu detector de fraude acerta 99% dos casos, mas só 1% deles é fraude. Por que desconfiar?",
+    "explanation": "Quando um caso é raro, o acerto geral engana. Veja quantas fraudes foram encontradas e quantos alarmes foram falsos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Dizer sempre \"não é fraude\" também acertaria 99%"
+     },
+     {
+      "id": "b",
+      "text": "Porque 99% é um número baixo"
+     },
+     {
+      "id": "c",
+      "text": "Porque um detector só é confiável quando chega a 100%"
+     },
+     {
+      "id": "d",
+      "text": "Porque faltou usar um modelo maior"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-regressao-1",
+   "lessonId": "ia-evals-regressao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é uma regressão?",
+    "explanation": "Ela costuma passar despercebida, porque ninguém testa de novo o que já funcionava. Os evals fazem isso por você.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Algo que funcionava e deixou de funcionar após uma mudança"
+     },
+     {
+      "id": "b",
+      "text": "Uma resposta mais curta que o normal"
+     },
+     {
+      "id": "c",
+      "text": "Um modelo que ficou mais barato"
+     },
+     {
+      "id": "d",
+      "text": "Uma versão antiga que volta a ser usada para economizar recursos"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-regressao-2",
+   "lessonId": "ia-evals-regressao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Mudar o tamanho dos chunks pode piorar respostas que antes estavam certas.",
+    "explanation": "A mudança altera o que a busca encontra. Por isso o índice também passa pelos evals, não só o prompt.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-regressao-3",
+   "lessonId": "ia-evals-regressao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A nota geral subiu de 80% para 86%, mas a de pagamentos caiu de 95% para 70%. O que fazer?",
+    "explanation": "A média esconde quedas em áreas críticas. Olhe a nota por categoria e defina um mínimo para as mais importantes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Segurar a publicação e investigar pagamentos"
+     },
+     {
+      "id": "b",
+      "text": "Publicar, porque o ganho geral compensa a queda em uma área"
+     },
+     {
+      "id": "c",
+      "text": "Apagar os casos de pagamento"
+     },
+     {
+      "id": "d",
+      "text": "Voltar a medir daqui a um mês"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-regressao-4",
+   "lessonId": "ia-evals-regressao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você mudou o prompt, o modelo e o índice de uma vez, e a nota caiu. Qual é o problema?",
+    "explanation": "Uma mudança por vez transforma o resultado em aprendizado. Agora será preciso voltar e testar cada uma.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Não dá para saber qual mudança causou a queda"
+     },
+     {
+      "id": "b",
+      "text": "O conjunto de testes ficou inválido"
+     },
+     {
+      "id": "c",
+      "text": "A nota sempre cai na primeira vez"
+     },
+     {
+      "id": "d",
+      "text": "O modelo novo é pior, então basta voltar só com ele"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-evals-regressao-5",
+   "lessonId": "ia-evals-regressao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um usuário relatou uma resposta errada, e você corrigiu o prompt. O que falta?",
+    "explanation": "O caso novo impede que o erro volte. Rodar os outros mostra se a correção não estragou nada.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Incluir o caso no conjunto de testes e rodar todos"
+     },
+     {
+      "id": "b",
+      "text": "Nada, o erro foi corrigido"
+     },
+     {
+      "id": "c",
+      "text": "Apagar o relato"
+     },
+     {
+      "id": "d",
+      "text": "Testar a mesma pergunta mais uma vez e encerrar o relato"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-custos-1",
+   "lessonId": "ia-custos",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para que serve o rate limit?",
+    "explanation": "Ele protege contra abuso, erro em laço e contas inesperadas, e mantém o serviço disponível para todos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Limitar quantos pedidos alguém faz em um período"
+     },
+     {
+      "id": "b",
+      "text": "Deixar o modelo mais inteligente"
+     },
+     {
+      "id": "c",
+      "text": "Limitar o tamanho de cada resposta para gastar menos tokens"
+     },
+     {
+      "id": "d",
+      "text": "Traduzir os pedidos"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-custos-2",
+   "lessonId": "ia-custos",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Mostrar a resposta aos poucos diminui a espera percebida.",
+    "explanation": "O tempo total pode ser o mesmo, mas a pessoa começa a ler logo. Essa técnica se chama streaming.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-custos-3",
+   "lessonId": "ia-custos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Cada conversa custa R$ 0,02, e o app tem 5.000 conversas por dia. Quanto dá em 30 dias?",
+    "explanation": "5.000 x 0,02 são R$ 100 por dia, ou R$ 3.000 em 30 dias. Faça essa conta antes de lançar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "R$ 3.000"
+     },
+     {
+      "id": "b",
+      "text": "R$ 300"
+     },
+     {
+      "id": "c",
+      "text": "R$ 100"
+     },
+     {
+      "id": "d",
+      "text": "R$ 30.000"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-custos-4",
+   "lessonId": "ia-custos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual resposta NÃO deve ir para um cache compartilhado entre todos?",
+    "explanation": "É um dado pessoal: outra pessoa poderia receber o saldo errado. Cache compartilhado só serve para o que é igual para todos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O saldo da conta de um cliente"
+     },
+     {
+      "id": "b",
+      "text": "O horário de atendimento nos feriados"
+     },
+     {
+      "id": "c",
+      "text": "O endereço da loja"
+     },
+     {
+      "id": "d",
+      "text": "A política de troca"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-custos-5",
+   "lessonId": "ia-custos",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O tempo médio de resposta é 2 segundos, mas há muitas reclamações de lentidão. O que olhar?",
+    "explanation": "A média esconde os extremos. O p95 mostra o tempo que 95% dos pedidos não ultrapassam; os outros 5% esperam ainda mais.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O tempo dos pedidos mais lentos, como o p95"
+     },
+     {
+      "id": "b",
+      "text": "Só a média, que está boa"
+     },
+     {
+      "id": "c",
+      "text": "O tempo do pedido mais rápido, para saber do que ele é capaz"
+     },
+     {
+      "id": "d",
+      "text": "O tamanho do logotipo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-seguranca-1",
+   "lessonId": "ia-seguranca",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é prompt injection?",
+    "explanation": "Pode vir do usuário ou estar escondido em páginas, e-mails e documentos que o modelo lê.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um texto que tenta mudar as instruções do modelo"
+     },
+     {
+      "id": "b",
+      "text": "Um prompt longo demais"
+     },
+     {
+      "id": "c",
+      "text": "Um comando que o programador escreve para configurar o modelo"
+     },
+     {
+      "id": "d",
+      "text": "Um jeito de deixar o modelo mais rápido"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-seguranca-2",
+   "lessonId": "ia-seguranca",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um e-mail lido por um assistente pode conter um ataque, mesmo que a pessoa não perceba.",
+    "explanation": "É a injeção indireta: a instrução chega pelo conteúdo, não por quem está usando o assistente.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ia-seguranca-3",
+   "lessonId": "ia-seguranca",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um RAG responde sobre documentos da empresa. Onde garantir que cada um só veja o que pode?",
+    "explanation": "O que não chega ao modelo não pode vazar. O filtro vem antes, com as mesmas permissões do sistema original.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Na busca, filtrando pelos acessos da pessoa"
+     },
+     {
+      "id": "b",
+      "text": "No prompt, pedindo sigilo"
+     },
+     {
+      "id": "c",
+      "text": "Na resposta, escrevendo \"confidencial\""
+     },
+     {
+      "id": "d",
+      "text": "No prompt, listando o que cada pessoa pode ou não perguntar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-seguranca-4",
+   "lessonId": "ia-seguranca",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um assistente lê e-mails e também pode enviá-los. Qual barreira reduz mais o risco?",
+    "explanation": "Um e-mail malicioso poderia mandar o assistente encaminhar dados. Com a confirmação, a ação não acontece escondida.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pedir a confirmação da pessoa antes de enviar"
+     },
+     {
+      "id": "b",
+      "text": "Pedir no prompt que ele ignore e-mails suspeitos"
+     },
+     {
+      "id": "c",
+      "text": "Limitar o tamanho da resposta"
+     },
+     {
+      "id": "d",
+      "text": "Ler os e-mails duas vezes"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-seguranca-5",
+   "lessonId": "ia-seguranca",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como você protegeria um agente que acessa dados de clientes?",
+    "explanation": "Cada camada cobre a falha da outra. O princípio é dar só o acesso necessário para aquela tarefa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Acesso mínimo, validação no código, registro e confirmação"
+     },
+     {
+      "id": "b",
+      "text": "Acesso total, com um prompt detalhado sobre o que é proibido fazer"
+     },
+     {
+      "id": "c",
+      "text": "Dando acesso total, com monitoramento anual"
+     },
+     {
+      "id": "d",
+      "text": "Trocando de modelo todo mês"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-monitoramento-1",
+   "lessonId": "ia-monitoramento",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é drift?",
+    "explanation": "O sistema continua igual, mas a realidade em volta muda. Por isso, só observar o código não basta.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A qualidade cair porque o mundo ou os dados mudaram"
+     },
+     {
+      "id": "b",
+      "text": "O modelo ficar mais rápido com o uso"
+     },
+     {
+      "id": "c",
+      "text": "Um erro de digitação no prompt"
+     },
+     {
+      "id": "d",
+      "text": "O modelo mudar as próprias respostas de propósito, para aprender"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-monitoramento-2",
+   "lessonId": "ia-monitoramento",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Se ninguém mexeu no código, a qualidade das respostas não pode cair.",
+    "explanation": "As perguntas, os documentos e até o modelo do fornecedor podem mudar sem nenhuma alteração sua.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ia-monitoramento-3",
+   "lessonId": "ia-monitoramento",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um cliente recebeu uma resposta errada ontem. O que você precisa ter registrado para investigar?",
+    "explanation": "Com isso dá para refazer o caminho e ver onde falhou. Sem registro, resta adivinhar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A pergunta, os trechos usados e a versão do prompt"
+     },
+     {
+      "id": "b",
+      "text": "Só a data"
+     },
+     {
+      "id": "c",
+      "text": "Só a resposta final, já que foi ela que o cliente recebeu"
+     },
+     {
+      "id": "d",
+      "text": "O total de usuários do mês"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-monitoramento-4",
+   "lessonId": "ia-monitoramento",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você quer guardar as conversas para análise. Qual cuidado vem primeiro?",
+    "explanation": "Conversas costumam ter nome, documento e até dados de saúde. Guarde só o necessário, com acesso restrito e prazo para apagar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Remover ou proteger os dados pessoais"
+     },
+     {
+      "id": "b",
+      "text": "Guardar tudo para sempre"
+     },
+     {
+      "id": "c",
+      "text": "Publicar as melhores conversas"
+     },
+     {
+      "id": "d",
+      "text": "Guardar com nome e CPF, para saber quem perguntou"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ia-monitoramento-5",
+   "lessonId": "ia-monitoramento",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quais sinais você acompanharia em um assistente em produção?",
+    "explanation": "Cada sinal mostra um tipo de problema. Um sistema pode ser rápido e barato e, ainda assim, responder errado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Qualidade em amostras, erros, tempo e custo por pedido"
+     },
+     {
+      "id": "b",
+      "text": "Só o número de usuários"
+     },
+     {
+      "id": "c",
+      "text": "Só o custo do mês"
+     },
+     {
+      "id": "d",
+      "text": "Só o tempo de resposta e os erros, que já mostram a qualidade"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
    }
   }
  ]
