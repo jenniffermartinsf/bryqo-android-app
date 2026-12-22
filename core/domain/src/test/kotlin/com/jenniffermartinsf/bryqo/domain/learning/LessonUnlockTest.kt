@@ -1,6 +1,8 @@
 package com.jenniffermartinsf.bryqo.domain.learning
 
 import com.jenniffermartinsf.bryqo.core.testing.TestContent
+import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.model.Track
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -36,5 +38,32 @@ class LessonUnlockTest {
     @Test
     fun `finishing a unit reveals nothing new when every unit was already open`() {
         assertNull(LessonUnlock.newlyUnlocked(units, setOf("l1"), setOf("l1", "l2"), allUnitsOpen = true))
+    }
+
+    private val ai = Track("ia", "IA", "")
+    private val withTracks = units + listOf(
+        LearningUnit("ai1", "IA 1", "", listOf(TestContent.lesson("a1")), ai),
+        LearningUnit("ai2", "IA 2", "", listOf(TestContent.lesson("a2")), ai),
+    )
+
+    @Test
+    fun `another track opens after the first base unit and does not wait for the whole base`() {
+        assertEquals(2, LessonUnlock.lessonsToOpenTrack(withTracks, "ia", emptySet()))
+        assertEquals(1, LessonUnlock.lessonsToOpenTrack(withTracks, "ia", setOf("l1")))
+        assertEquals(listOf("l2"), LessonUnlock.startableLessonIds(withTracks, setOf("l1")))
+        assertEquals(listOf("l3", "a1"), LessonUnlock.startableLessonIds(withTracks, setOf("l1", "l2")))
+    }
+
+    @Test
+    fun `each track unlocks its own units in order`() {
+        val completed = setOf("l1", "l2", "a1")
+        assertEquals(listOf("l3", "a2"), LessonUnlock.startableLessonIds(withTracks, completed))
+        assertEquals("a2", LessonUnlock.newlyUnlocked(withTracks, setOf("l1", "l2"), completed))
+    }
+
+    @Test
+    fun `the base and every track for experienced people are always open`() {
+        assertEquals(0, LessonUnlock.lessonsToOpenTrack(withTracks, Track.Base.id, emptySet()))
+        assertEquals(0, LessonUnlock.lessonsToOpenTrack(withTracks, "ia", emptySet(), allUnitsOpen = true))
     }
 }

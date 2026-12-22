@@ -2,10 +2,12 @@ package com.jenniffermartinsf.bryqo.domain.learning
 
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.Lesson
+import com.jenniffermartinsf.bryqo.domain.model.Track
 
 /**
- * Quais lições estão liberadas: em ordem dentro da unidade, e uma unidade só depois da anterior.
- * Com `allUnitsOpen`, todas as unidades começam abertas.
+ * Quais lições estão liberadas: em ordem dentro da unidade, e uma unidade só depois da anterior da
+ * mesma trilha. As trilhas além da base abrem com a primeira unidade dela concluída, para quem está
+ * começando não ter de escolher um caminho no primeiro dia. Com `allUnitsOpen`, tudo começa aberto.
  */
 object LessonUnlock {
     fun canStart(lesson: Lesson, unit: LearningUnit, completed: Set<String>): Boolean {
@@ -19,7 +21,27 @@ object LessonUnlock {
         index: Int,
         completed: Set<String>,
         allUnitsOpen: Boolean = false,
-    ): Boolean = allUnitsOpen || index == 0 || units[index - 1].lessons.all { it.id in completed }
+    ): Boolean {
+        val track = units[index].track
+        val previous = units.take(index).lastOrNull { it.track.id == track.id }
+        return when {
+            allUnitsOpen -> true
+            previous != null -> previous.lessons.all { it.id in completed }
+            else -> lessonsToOpenTrack(units, track.id, completed) == 0
+        }
+    }
+
+    /** Quantas lições da base ainda faltam para a trilha abrir; zero com ela aberta. */
+    fun lessonsToOpenTrack(
+        units: List<LearningUnit>,
+        trackId: String,
+        completed: Set<String>,
+        allUnitsOpen: Boolean = false,
+    ): Int {
+        if (allUnitsOpen || trackId == Track.Base.id) return 0
+        val firstBaseUnit = units.firstOrNull { it.track.id == Track.Base.id } ?: return 0
+        return firstBaseUnit.lessons.count { it.id !in completed }
+    }
 
     /** Lições que dá para abrir agora e ainda não foram concluídas, em todas as unidades liberadas. */
     fun startableLessonIds(
@@ -29,7 +51,7 @@ object LessonUnlock {
     ): List<String> {
         val ids = mutableListOf<String>()
         for ((index, unit) in units.withIndex()) {
-            if (!isUnitOpen(units, index, completed, allUnitsOpen)) break
+            if (!isUnitOpen(units, index, completed, allUnitsOpen)) continue
             ids += unit.lessons.filter { it.id !in completed && canStart(it, unit, completed) }.map { it.id }
         }
         return ids

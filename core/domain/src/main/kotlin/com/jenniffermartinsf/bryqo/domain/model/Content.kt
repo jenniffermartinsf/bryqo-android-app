@@ -1,7 +1,21 @@
 package com.jenniffermartinsf.bryqo.domain.model
 
 /** Uma unidade da trilha (ex.: "Lógica de programação"), com as lições em ordem. */
-data class LearningUnit(val id: String, val title: String, val subtitle: String, val lessons: List<Lesson>)
+data class LearningUnit(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val lessons: List<Lesson>,
+    val track: Track = Track.Base,
+)
+
+/** Um caminho de estudo, com as próprias unidades em ordem. */
+data class Track(val id: String, val title: String, val subtitle: String) {
+    companion object {
+        /** A trilha das unidades que não dizem a qual pertencem. */
+        val Base = Track("base", "Base da programação", "Do primeiro algoritmo ao banco de dados.")
+    }
+}
 
 data class Lesson(
     val id: String,
