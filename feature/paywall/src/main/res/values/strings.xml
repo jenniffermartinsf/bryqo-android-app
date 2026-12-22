@@ -27,6 +27,7 @@
     <string name="feature_paywall_benefit_challenges">Desafios com código que você monta e executa</string>
     <string name="feature_paywall_benefit_training">Treino novo todo dia, em poucos minutos</string>
     <string name="feature_paywall_benefit_fundamentals">%1$d fundamentos em %2$d lições, do zero</string>
+    <string name="feature_paywall_benefit_tracks">%1$d trilhas com %2$d lições, do zero</string>
     <string name="feature_paywall_benefit_reviews">Revisão pouco antes de você esquecer</string>
 
     <!-- Prova social de verdade: trocar por avaliações reais quando existirem, nunca por inventadas -->

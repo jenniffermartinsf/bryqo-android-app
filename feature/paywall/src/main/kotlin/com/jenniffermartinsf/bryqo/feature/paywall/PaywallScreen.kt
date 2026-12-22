@@ -241,8 +241,11 @@ private fun FirstClassNote() {
 private fun benefitText(benefit: PaywallBenefit, uiState: PaywallUiState): String = when (benefit) {
     PaywallBenefit.CHALLENGES -> stringResource(R.string.feature_paywall_benefit_challenges)
     PaywallBenefit.DAILY_TRAINING -> stringResource(R.string.feature_paywall_benefit_training)
-    PaywallBenefit.FUNDAMENTALS ->
+    PaywallBenefit.FUNDAMENTALS -> if (uiState.trackCount > 1) {
+        stringResource(R.string.feature_paywall_benefit_tracks, uiState.trackCount, uiState.lessonCount)
+    } else {
         stringResource(R.string.feature_paywall_benefit_fundamentals, uiState.unitCount, uiState.lessonCount)
+    }
     PaywallBenefit.REVIEWS -> stringResource(R.string.feature_paywall_benefit_reviews)
 }
 
@@ -492,6 +495,7 @@ private fun PaywallPreview() {
                 name = "Jenni",
                 goal = LearningGoal.SOLID_FOUNDATION,
                 benefits = PaywallBenefit.orderFor(null),
+                trackCount = 1,
                 unitCount = 12,
                 lessonCount = 41,
                 completedLessons = 0,

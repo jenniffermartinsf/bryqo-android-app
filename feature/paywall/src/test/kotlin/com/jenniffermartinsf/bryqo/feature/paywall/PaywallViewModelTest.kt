@@ -8,7 +8,10 @@ import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeSubscriptionRepository
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
+import com.jenniffermartinsf.bryqo.core.testing.TestContent
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
+import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
 import com.jenniffermartinsf.bryqo.domain.subscription.Price
 import com.jenniffermartinsf.bryqo.domain.subscription.PurchaseResult
@@ -29,11 +32,14 @@ class PaywallViewModelTest {
 
     private val store = FakeSubscriptionRepository()
 
-    private fun viewModel(handle: SavedStateHandle = SavedStateHandle()) = PaywallViewModel(
+    private fun viewModel(
+        handle: SavedStateHandle = SavedStateHandle(),
+        units: List<LearningUnit> = TestContent.units,
+    ) = PaywallViewModel(
         subscriptionRepository = store,
         progressRepository = FakeProgressRepository(),
         preferencesRepository = FakePreferencesRepository(),
-        contentRepository = FakeContentRepository(),
+        contentRepository = FakeContentRepository(units),
         authRepository = FakeAuthRepository(),
         savedStateHandle = handle,
     )
@@ -51,6 +57,17 @@ class PaywallViewModelTest {
         }
         viewModel(handle).uiState.test {
             assertEquals(PlanPeriod.MONTHLY, expectMostRecentItem()?.selected)
+        }
+    }
+
+    @Test
+    fun `it counts every track the subscription opens`() = runTest {
+        val ai = LearningUnit("ai1", "IA 1", "", listOf(TestContent.lesson("a1")), Track("ia", "IA", ""))
+        listOf(TestContent.units to (1 to 3), TestContent.units + ai to (2 to 4)).forEach { (units, expected) ->
+            viewModel(units = units).uiState.test {
+                val state = expectMostRecentItem()!!
+                assertEquals(expected, state.trackCount to state.lessonCount)
+            }
         }
     }
 
