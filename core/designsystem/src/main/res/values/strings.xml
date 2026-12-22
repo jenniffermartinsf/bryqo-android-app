@@ -2,4 +2,21 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="core_designsystem_show_password">Mostrar senha</string>
     <string name="core_designsystem_hide_password">Esconder senha</string>
+
+    <!-- Perguntas da lição e do treino -->
+    <string name="core_designsystem_correct">Correto!</string>
+    <string name="core_designsystem_wrong">Ops! Quase lá.</string>
+    <string name="core_designsystem_option_correct">resposta certa</string>
+    <string name="core_designsystem_option_wrong">resposta errada</string>
+
+    <!-- Treino do dia -->
+    <string name="core_designsystem_training_label">Treino do dia</string>
+    <string name="core_designsystem_training_ready_title">Hora de firmar a base</string>
+    <string name="core_designsystem_training_ready_detail">5 perguntas rápidas sobre o que você já aprendeu.</string>
+    <string name="core_designsystem_training_start">Treinar agora</string>
+    <string name="core_designsystem_training_done_title">Treino de hoje feito</string>
+    <string name="core_designsystem_training_done_detail">Sua sequência está garantida. Quer treinar mais?</string>
+    <string name="core_designsystem_training_again">Treinar mais</string>
+    <string name="core_designsystem_training_locked_title">Começa depois da primeira lição</string>
+    <string name="core_designsystem_training_locked_detail">Conclua uma lição e o Brix prepara perguntas sobre ela.</string>
 </resources>
