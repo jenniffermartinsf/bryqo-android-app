@@ -5,6 +5,7 @@ import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,5 +59,28 @@ class ValleyUiStateTest {
     @Test
     fun `an empty catalog has no project`() {
         assertNull(valleyUiState(emptyList(), user()).project)
+    }
+
+    private fun foundations(completed: Set<String>, mastery: Map<String, MasteryLevel> = emptyMap()) = foundations(
+        units = units,
+        completedLessonIds = completed,
+        lessonsWithQuestions = setOf("l1", "l2"),
+        mastery = mastery,
+        dueLessonIds = setOf("l2"),
+    )
+
+    @Test
+    fun `a foundation shows up with the first lesson and counts the firm levels`() {
+        assertTrue(foundations(completed = emptySet()).isEmpty())
+        val mastery = mapOf("l1" to MasteryLevel.APPLY, "l2" to MasteryLevel.UNDERSTAND)
+        val foundation = foundations(completed = setOf("l1"), mastery = mastery).single()
+        assertEquals(listOf(3, 6), listOf(foundation.firmLevels, foundation.totalLevels))
+        assertEquals(0.5f, foundation.progress)
+        assertTrue(foundation.needsReinforcement)
+    }
+
+    @Test
+    fun `a unit without questions has no foundation to show`() {
+        assertEquals(listOf("u1"), foundations(completed = setOf("l1", "l2", "l3")).map { it.unitId })
     }
 }

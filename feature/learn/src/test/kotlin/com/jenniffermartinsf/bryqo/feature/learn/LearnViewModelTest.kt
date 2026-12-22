@@ -2,13 +2,18 @@ package com.jenniffermartinsf.bryqo.feature.learn
 
 import app.cash.turbine.test
 import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeQuestionRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
 import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
+import com.jenniffermartinsf.bryqo.domain.usecase.ObserveTrainingStatusUseCase
+import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -18,13 +23,17 @@ class LearnViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val clock = MutableClock.at("2026-12-11T10:00:00")
     private val progress = FakeProgressRepository()
+    private val questions = FakeQuestionRepository()
+    private val practice = FakePracticeRepository()
 
     private fun viewModel() = LearnViewModel(
         contentRepository = FakeContentRepository(),
         progressRepository = progress,
         reviewRepository = FakeReviewRepository(),
-        clock = MutableClock.at("2026-12-11T10:00:00"),
+        observeTrainingStatus = ObserveTrainingStatusUseCase(questions, progress, practice, clock),
+        clock = clock,
     )
 
     @Test
@@ -67,6 +76,14 @@ class LearnViewModelTest {
             assertEquals(0.5f, unit.progress)
             assertEquals(20, unit.lessons.first().xpReward)
         }
+    }
+
+    @Test
+    fun `the training opens with the first lesson and remembers the ones done today`() = runTest {
+        viewModel().uiState.test { assertEquals(TrainingStatus.NeedsLesson, awaitReady().training) }
+        progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1")))
+        practice.addTraining(LocalDate.now(clock))
+        viewModel().uiState.test { assertEquals(TrainingStatus.Ready(1), awaitReady().training) }
     }
 
     private suspend fun app.cash.turbine.ReceiveTurbine<LearnUiState>.awaitReady(): LearnUiState.Ready {

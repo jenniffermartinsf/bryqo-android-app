@@ -18,17 +18,22 @@ data object LearnRoute
 fun NavController.navigateToLearn(navOptions: NavOptions? = null) = navigate(LearnGraph, navOptions)
 
 /**
- * [nestedDestinations] recebe as telas que a trilha abre (lição, revisão). Assim esta feature não
+ * [nestedDestinations] recebe as telas que a trilha abre (lição, treino, revisão). Assim esta feature não
  * depende das outras: quem as liga é o `app`.
  */
 fun NavGraphBuilder.learnSection(
     onLessonClick: (String) -> Unit,
     onReviewClick: () -> Unit,
+    onTrainingClick: () -> Unit,
     nestedDestinations: NavGraphBuilder.() -> Unit,
 ) {
     navigation<LearnGraph>(startDestination = LearnRoute) {
         composable<LearnRoute> {
-            LearnScreen(onLessonClick = onLessonClick, onReviewClick = onReviewClick)
+            LearnScreen(
+                onLessonClick = onLessonClick,
+                onReviewClick = onReviewClick,
+                onTrainingClick = onTrainingClick,
+            )
         }
         nestedDestinations()
     }

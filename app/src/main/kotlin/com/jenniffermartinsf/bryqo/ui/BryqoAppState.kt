@@ -19,6 +19,8 @@ import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
+import com.jenniffermartinsf.bryqo.feature.practice.navigation.ConceptReviewRoute
+import com.jenniffermartinsf.bryqo.feature.practice.navigation.TrainingRoute
 import com.jenniffermartinsf.bryqo.feature.profile.navigation.AccountRoute
 import com.jenniffermartinsf.bryqo.feature.review.navigation.navigateToReview
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
@@ -88,6 +90,8 @@ fun NavDestination?.isInHierarchyOf(destination: TopLevelDestination): Boolean =
 
 private val fullScreenRoutes = listOf(
     LessonRoute::class,
+    TrainingRoute::class,
+    ConceptReviewRoute::class,
     OnboardingRoute::class,
     PaywallRoute::class,
     AccountRoute::class,

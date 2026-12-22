@@ -6,6 +6,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.QuestionRepository
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.RefreshDayUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.SyncProgressUseCase
@@ -28,6 +29,7 @@ class MainActivityViewModel @Inject constructor(
     preferencesRepository: PreferencesRepository,
     private val authRepository: AuthRepository,
     private val contentRepository: ContentRepository,
+    private val questionRepository: QuestionRepository,
     private val refreshDay: RefreshDayUseCase,
     private val syncProgress: SyncProgressUseCase,
 ) : ViewModel() {
@@ -58,6 +60,7 @@ class MainActivityViewModel @Inject constructor(
             // Progresso feito em outro aparelho (ou no iPhone) chega ao voltar para o app.
             syncProgress()
             contentRepository.refresh()
+            questionRepository.refresh()
         }
     }
 

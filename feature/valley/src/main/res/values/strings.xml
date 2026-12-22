@@ -36,11 +36,16 @@
     <string name="feature_valley_track_count">%1$d / %2$d</string>
     <string name="feature_valley_track_continue">Continuar construindo</string>
     <string name="feature_valley_track_done_title">Vale completo!</string>
-    <string name="feature_valley_track_done_description">Você concluiu todas as lições. As revisões mantêm tudo afiado.</string>
+    <string name="feature_valley_track_done_description">Você concluiu todas as lições. O treino do dia e as revisões mantêm a base firme.</string>
 
     <!-- Meta -->
     <string name="feature_valley_goal_label">Meta · %1$s</string>
     <string name="feature_valley_goal_value">%1$d / %2$d XP</string>
     <string name="feature_valley_goal_reached">Meta atingida hoje!</string>
     <string name="feature_valley_goal_remaining">Faltam %1$d XP para a meta de hoje</string>
+
+    <!-- Firmeza -->
+    <string name="feature_valley_foundation_label">Firmeza da base</string>
+    <string name="feature_valley_foundation_description">Acertar em dias diferentes firma cada conceito.</string>
+    <string name="feature_valley_foundation_reinforce">Precisa de reforço: há revisão esperando</string>
 </resources>

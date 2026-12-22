@@ -5,9 +5,16 @@ import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
+import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.QuestionRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
+import com.jenniffermartinsf.bryqo.domain.usecase.ObserveTrainingStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,12 +25,36 @@ import kotlinx.coroutines.flow.stateIn
 class ValleyViewModel @Inject constructor(
     contentRepository: ContentRepository,
     progressRepository: ProgressRepository,
+    questionRepository: QuestionRepository,
+    practiceRepository: PracticeRepository,
+    reviewRepository: ReviewRepository,
+    observeTrainingStatus: ObserveTrainingStatusUseCase,
+    clock: Clock,
 ) : ViewModel() {
-    val uiState: StateFlow<ValleyUiState?> = combine(contentRepository.units, progressRepository.userState) {
-            units,
-            user,
-        ->
-        valleyUiState(units, user)
+    private val foundations = combine(
+        contentRepository.units,
+        progressRepository.userState,
+        questionRepository.questions,
+        practiceRepository.mastery,
+        reviewRepository.reviews,
+    ) { units, user, questions, mastery, reviews ->
+        val now = clock.instant()
+        foundations(
+            units = units,
+            completedLessonIds = user.progress.completedLessonIds,
+            lessonsWithQuestions = questions.map { it.lessonId }.toSet(),
+            mastery = mastery,
+            dueLessonIds = reviews.filter { it.isDue(now) }.map { it.lessonId }.toSet(),
+        )
+    }
+
+    val uiState: StateFlow<ValleyUiState?> = combine(
+        contentRepository.units,
+        progressRepository.userState,
+        observeTrainingStatus(),
+        foundations,
+    ) { units, user, training, foundations ->
+        valleyUiState(units, user).copy(training = training, foundations = foundations)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
@@ -35,6 +66,9 @@ data class ValleyUiState(
     val project: ValleyProject?,
     val dailyGoal: DailyGoal,
     val dailyXp: Int,
+    val training: TrainingStatus = TrainingStatus.Unavailable,
+    /** A firmeza de cada obra já começada. */
+    val foundations: List<Foundation> = emptyList(),
 ) {
     val dailyGoalReached: Boolean get() = dailyXp >= dailyGoal.xp
 
@@ -54,6 +88,18 @@ data class ValleyProject(
     val nextLesson: NextLesson?,
 ) {
     val progress: Float get() = if (totalLessons > 0) completedLessons.toFloat() / totalLessons else 0f
+}
+
+/** Quanto da base de uma unidade está firme: os níveis firmados sobre todos os que ela tem. */
+data class Foundation(
+    val unitId: String,
+    val unitTitle: String,
+    val firmLevels: Int,
+    val totalLevels: Int,
+    /** Há revisão vencida em algum conceito da unidade. */
+    val needsReinforcement: Boolean,
+) {
+    val progress: Float get() = firmLevels.toFloat() / totalLevels
 }
 
 data class NextLesson(val id: String, val title: String)
@@ -83,5 +129,25 @@ internal fun valleyUiState(units: List<LearningUnit>, user: UserState): ValleyUi
         project = project,
         dailyGoal = DailyGoal.fromMinutes(user.profile?.dailyGoalMinutes),
         dailyXp = user.progress.dailyXpEarned,
+    )
+}
+
+/** Uma obra entra na lista com a primeira lição concluída, e só conta os conceitos que têm perguntas. */
+internal fun foundations(
+    units: List<LearningUnit>,
+    completedLessonIds: Set<String>,
+    lessonsWithQuestions: Set<String>,
+    mastery: Map<String, MasteryLevel>,
+    dueLessonIds: Set<String>,
+): List<Foundation> = units.mapNotNull { unit ->
+    val lessonIds = unit.lessons.map { it.id }
+    val trainable = lessonIds.filter { it in lessonsWithQuestions }
+    if (trainable.isEmpty() || lessonIds.none { it in completedLessonIds }) return@mapNotNull null
+    Foundation(
+        unitId = unit.id,
+        unitTitle = unit.title,
+        firmLevels = trainable.sumOf { mastery[it]?.number ?: 0 },
+        totalLevels = trainable.size * MasteryLevel.entries.size,
+        needsReinforcement = lessonIds.any { it in dueLessonIds },
     )
 }

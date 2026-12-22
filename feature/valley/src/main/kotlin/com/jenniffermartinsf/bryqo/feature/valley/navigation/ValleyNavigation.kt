@@ -12,6 +12,6 @@ data object ValleyRoute
 
 fun NavController.navigateToValley(navOptions: NavOptions? = null) = navigate(ValleyRoute, navOptions)
 
-fun NavGraphBuilder.valleyScreen(onLessonClick: (String) -> Unit) {
-    composable<ValleyRoute> { ValleyScreen(onLessonClick = onLessonClick) }
+fun NavGraphBuilder.valleyScreen(onLessonClick: (String) -> Unit, onTrainingClick: () -> Unit) {
+    composable<ValleyRoute> { ValleyScreen(onLessonClick = onLessonClick, onTrainingClick = onTrainingClick) }
 }

@@ -56,9 +56,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoProgressBar
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTrainingCard
+import com.jenniffermartinsf.bryqo.core.designsystem.component.TrainingCardState
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
+import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
 
 private object LearnColors {
     val ActiveBorder = Color(0xFF735D2A)
@@ -80,14 +83,20 @@ internal val MonoSmall = TextStyle(
 internal fun LearnScreen(
     onLessonClick: (String) -> Unit,
     onReviewClick: () -> Unit,
+    onTrainingClick: () -> Unit,
     viewModel: LearnViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    LearnContent(uiState, onLessonClick, onReviewClick)
+    LearnContent(uiState, onLessonClick, onReviewClick, onTrainingClick)
 }
 
 @Composable
-internal fun LearnContent(uiState: LearnUiState, onLessonClick: (String) -> Unit, onReviewClick: () -> Unit) {
+internal fun LearnContent(
+    uiState: LearnUiState,
+    onLessonClick: (String) -> Unit,
+    onReviewClick: () -> Unit,
+    onTrainingClick: () -> Unit,
+) {
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier
@@ -96,22 +105,31 @@ internal fun LearnContent(uiState: LearnUiState, onLessonClick: (String) -> Unit
     ) {
         when (uiState) {
             LearnUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            is LearnUiState.Ready -> LearnTrail(uiState, onLessonClick, onReviewClick)
+            is LearnUiState.Ready -> LearnTrail(uiState, onLessonClick, onReviewClick, onTrainingClick)
         }
     }
 }
 
 @Composable
-private fun LearnTrail(state: LearnUiState.Ready, onLessonClick: (String) -> Unit, onReviewClick: () -> Unit) {
+private fun LearnTrail(
+    state: LearnUiState.Ready,
+    onLessonClick: (String) -> Unit,
+    onReviewClick: () -> Unit,
+    onTrainingClick: () -> Unit,
+) {
     val listState = rememberLazyListState()
     // Unidades concluídas ficam recolhidas; o aluno abre as que quiser rever.
     var expanded by rememberSaveable { mutableStateOf(listOf<String>()) }
     var scrolledToActive by rememberSaveable { mutableStateOf(false) }
     val showReviews = state.dueReviewCount > 0
+    val trainingCard = state.training.card
     val activeIndex = state.units.indexOfFirst { it.status == UnitStatus.ACTIVE }
 
+    // O que fazer hoje fica junto da unidade ativa: a trilha abre nela, e o topo sairia da tela.
+    val cardsIndex = activeIndex.coerceAtLeast(0)
+
     LaunchedEffect(activeIndex) {
-        if (!scrolledToActive && activeIndex > 0) listState.scrollToItem(activeIndex + if (showReviews) 1 else 0)
+        if (!scrolledToActive && activeIndex > 0) listState.scrollToItem(cardsIndex)
         scrolledToActive = true
     }
 
@@ -123,10 +141,15 @@ private fun LearnTrail(state: LearnUiState.Ready, onLessonClick: (String) -> Uni
             .widthIn(max = BryqoLayout.readableWidth)
             .fillMaxWidth(),
     ) {
-        if (showReviews) {
-            item(key = "reviews") { ReviewCard(state.dueReviewCount, onReviewClick) }
-        }
-        state.units.forEach { unit ->
+        state.units.forEachIndexed { index, unit ->
+            if (index == cardsIndex) {
+                if (trainingCard != null) {
+                    item(key = "training") { BryqoTrainingCard(trainingCard, onTrainingClick) }
+                }
+                if (showReviews) {
+                    item(key = "reviews") { ReviewCard(state.dueReviewCount, onReviewClick) }
+                }
+            }
             item(key = unit.id) {
                 when (unit.status) {
                     UnitStatus.LOCKED -> LockedUnitCard(unit)
@@ -156,6 +179,15 @@ private fun LearnTrail(state: LearnUiState.Ready, onLessonClick: (String) -> Uni
         }
     }
 }
+
+/** Sem perguntas para o que já foi concluído, o cartão não aparece. */
+private val TrainingStatus.card: TrainingCardState?
+    get() = when (this) {
+        TrainingStatus.NeedsLesson -> TrainingCardState.NEEDS_LESSON
+        TrainingStatus.Unavailable -> null
+        is TrainingStatus.Ready ->
+            if (completedToday > 0) TrainingCardState.DONE_TODAY else TrainingCardState.READY
+    }
 
 /**
  * Cabeçalho de uma unidade liberada. A ativa tem borda dourada e barra âmbar; as concluídas
@@ -345,9 +377,11 @@ private fun LearnScreenPreview() {
                     UnitUi("u3", 3, "Big O Notation", "", UnitStatus.LOCKED, emptyList()),
                 ),
                 dueReviewCount = 0,
+                training = TrainingStatus.Ready(0),
             ),
             onLessonClick = {},
             onReviewClick = {},
+            onTrainingClick = {},
         )
     }
 }

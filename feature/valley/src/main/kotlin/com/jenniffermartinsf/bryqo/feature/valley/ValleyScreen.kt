@@ -55,9 +55,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoProgressBar
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTrainingCard
+import com.jenniffermartinsf.bryqo.core.designsystem.component.TrainingCardState
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
+import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
 
 private val PillBackground = Color(0xFF262B27)
 private val PillText = Color(0xFFD5D9D2)
@@ -66,13 +70,17 @@ private val TrackLabel = Color(0xFF7FB6E1)
 private val GoalCircle = Color(0xFF2D3C31)
 
 @Composable
-internal fun ValleyScreen(onLessonClick: (String) -> Unit, viewModel: ValleyViewModel = hiltViewModel()) {
+internal fun ValleyScreen(
+    onLessonClick: (String) -> Unit,
+    onTrainingClick: () -> Unit,
+    viewModel: ValleyViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    uiState?.let { ValleyContent(it, onLessonClick) }
+    uiState?.let { ValleyContent(it, onLessonClick, onTrainingClick) }
 }
 
 @Composable
-internal fun ValleyContent(uiState: ValleyUiState, onLessonClick: (String) -> Unit) {
+internal fun ValleyContent(uiState: ValleyUiState, onLessonClick: (String) -> Unit, onTrainingClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier
@@ -89,11 +97,13 @@ internal fun ValleyContent(uiState: ValleyUiState, onLessonClick: (String) -> Un
         ) {
             ValleyHeader(uiState)
             uiState.project?.let { project ->
-                val name = projectName(project)
+                val name = projectName(project.unitId, project.unitTitle)
                 ValleyScene(project, name)
                 TrackCard(project, onLessonClick)
             }
+            uiState.training.card?.let { BryqoTrainingCard(it, onTrainingClick) }
             GoalCard(uiState)
+            if (uiState.foundations.isNotEmpty()) FoundationsCard(uiState.foundations)
         }
     }
 }
@@ -253,6 +263,67 @@ private fun GoalCard(uiState: ValleyUiState) {
     }
 }
 
+/** Sem perguntas para o que já foi concluído, o cartão não aparece. */
+private val TrainingStatus.card: TrainingCardState?
+    get() = when (this) {
+        TrainingStatus.NeedsLesson -> TrainingCardState.NEEDS_LESSON
+        TrainingStatus.Unavailable -> null
+        is TrainingStatus.Ready ->
+            if (completedToday > 0) TrainingCardState.DONE_TODAY else TrainingCardState.READY
+    }
+
+/** A firmeza da base: cada obra começada, com o quanto dela já ficou firme nos treinos e revisões. */
+@Composable
+private fun FoundationsCard(foundations: List<Foundation>) {
+    val colors = BryqoTheme.colors
+    ValleyCard {
+        Text(
+            stringResource(R.string.feature_valley_foundation_label).uppercase(),
+            style = MonoSmall,
+            color = colors.textSecondary,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(R.string.feature_valley_foundation_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+        )
+        foundations.forEach { foundation ->
+            Spacer(Modifier.height(18.dp))
+            FoundationRow(foundation)
+        }
+    }
+}
+
+@Composable
+private fun FoundationRow(foundation: Foundation) {
+    val colors = BryqoTheme.colors
+    val percent = (foundation.progress * 100).toInt()
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                projectName(foundation.unitId, foundation.unitTitle),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.feature_valley_percent, percent), style = MonoSmall, color = colors.sun)
+        }
+        Spacer(Modifier.height(8.dp))
+        BryqoProgressBar(foundation.progress, Modifier.clearAndSetSemantics {})
+        if (foundation.needsReinforcement) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                stringResource(R.string.feature_valley_foundation_reinforce),
+                style = MaterialTheme.typography.bodySmall,
+                color = Coral,
+            )
+        }
+    }
+}
+
 /** Círculo da meta: anel que enche com o XP do dia e vira um "check" quando completa. */
 @Composable
 private fun GoalBadge(reached: Boolean, progress: Float) {
@@ -309,8 +380,8 @@ private fun ValleyCard(content: @Composable () -> Unit) {
 
 /** O nome da obra de cada unidade. Uma unidade nova no catálogo usa o próprio título. */
 @Composable
-private fun projectName(project: ValleyProject): String {
-    val res = when (project.unitId) {
+private fun projectName(unitId: String, unitTitle: String): String {
+    val res = when (unitId) {
         "logica-programacao" -> R.string.feature_valley_project_logic
         "algoritmos" -> R.string.feature_valley_project_algorithms
         "big-o-notation" -> R.string.feature_valley_project_big_o
@@ -325,7 +396,7 @@ private fun projectName(project: ValleyProject): String {
         "engenharia-software" -> R.string.feature_valley_project_software_engineering
         else -> null
     }
-    return if (res != null) stringResource(res) else project.unitTitle
+    return if (res != null) stringResource(res) else unitTitle
 }
 
 @Preview(widthDp = 390, heightDp = 860)
@@ -346,8 +417,11 @@ private fun ValleyPreview() {
                 ),
                 dailyGoal = DailyGoal.REGULAR,
                 dailyXp = 30,
+                training = TrainingStatus.Ready(0),
+                foundations = listOf(Foundation("logica-programacao", "Lógica de Programação", 4, 9, true)),
             ),
             onLessonClick = {},
+            onTrainingClick = {},
         )
     }
 }

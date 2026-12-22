@@ -15,12 +15,17 @@ import com.jenniffermartinsf.bryqo.feature.auth.navigation.signUpScreen
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.backpackScreen
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.navigateToBackpackNotes
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.learnSection
+import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.lessonScreen
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.navigateToLesson
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.onboardingScreen
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.paywallScreen
+import com.jenniffermartinsf.bryqo.feature.practice.navigation.ConceptReviewRoute
+import com.jenniffermartinsf.bryqo.feature.practice.navigation.navigateToConceptReview
+import com.jenniffermartinsf.bryqo.feature.practice.navigation.navigateToTraining
+import com.jenniffermartinsf.bryqo.feature.practice.navigation.practiceScreens
 import com.jenniffermartinsf.bryqo.feature.profile.navigation.accountScreen
 import com.jenniffermartinsf.bryqo.feature.profile.navigation.navigateToAccount
 import com.jenniffermartinsf.bryqo.feature.profile.navigation.profileScreen
@@ -29,6 +34,9 @@ import com.jenniffermartinsf.bryqo.feature.review.navigation.reviewScreen
 import com.jenniffermartinsf.bryqo.feature.valley.navigation.valleyScreen
 import com.jenniffermartinsf.bryqo.ui.BryqoAppState
 import com.jenniffermartinsf.bryqo.ui.route
+
+/** A lição entra no lugar da revisão: fechar volta para a agenda, e não para as perguntas. */
+private val replacingConceptReview = navOptions { popUpTo<ConceptReviewRoute> { inclusive = true } }
 
 /** Liga as features entre si. Nenhuma feature conhece outra: as rotas se encontram aqui. */
 @Composable
@@ -88,20 +96,29 @@ fun BryqoNavHost(
             },
             onAuthenticated = onAuthenticated,
         )
-        valleyScreen(onLessonClick = { navController.navigateToLesson(it) })
+        valleyScreen(
+            onLessonClick = { navController.navigateToLesson(it) },
+            onTrainingClick = { navController.navigateToTraining() },
+        )
         learnSection(
             onLessonClick = { navController.navigateToLesson(it) },
             onReviewClick = { navController.navigateToReview() },
+            onTrainingClick = { navController.navigateToTraining() },
         ) {
             lessonScreen(onClose = { navController.popBackStack() })
+            practiceScreens(
+                onClose = { navController.popBackStack() },
+                onLessonReview = { navController.navigate(LessonRoute(it, isReview = true), replacingConceptReview) },
+                onReadLesson = { navController.navigate(LessonRoute(it), replacingConceptReview) },
+            )
             reviewScreen(
-                onLessonClick = { navController.navigateToLesson(it, isReview = true) },
+                onLessonClick = { navController.navigateToConceptReview(it) },
                 onBack = { navController.popBackStack() },
             )
         }
         backpackScreen(
             onReviewClick = { navController.navigateToReview() },
-            onLessonReviewClick = { navController.navigateToLesson(it, isReview = true) },
+            onLessonReviewClick = { navController.navigateToConceptReview(it) },
             onNotesClick = { navController.navigateToBackpackNotes(it) },
             onBack = { navController.popBackStack() },
         )

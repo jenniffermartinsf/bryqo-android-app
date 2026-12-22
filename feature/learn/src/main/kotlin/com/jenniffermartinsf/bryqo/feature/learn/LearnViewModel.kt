@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
 import com.jenniffermartinsf.bryqo.domain.learning.LessonUnlock
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
+import com.jenniffermartinsf.bryqo.domain.usecase.ObserveTrainingStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
@@ -21,16 +23,19 @@ class LearnViewModel @Inject constructor(
     contentRepository: ContentRepository,
     progressRepository: ProgressRepository,
     reviewRepository: ReviewRepository,
+    observeTrainingStatus: ObserveTrainingStatusUseCase,
     clock: Clock,
 ) : ViewModel() {
     val uiState: StateFlow<LearnUiState> = combine(
         contentRepository.units,
         progressRepository.userState,
         reviewRepository.observeDueCount(clock.instant()),
-    ) { units, user, dueCount ->
+        observeTrainingStatus(),
+    ) { units, user, dueCount, training ->
         LearnUiState.Ready(
             units = units.toUi(user.progress.completedLessonIds, user.opensAllUnits),
             dueReviewCount = dueCount,
+            training = training,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearnUiState.Loading)
 }
@@ -38,7 +43,7 @@ class LearnViewModel @Inject constructor(
 sealed interface LearnUiState {
     data object Loading : LearnUiState
 
-    data class Ready(val units: List<UnitUi>, val dueReviewCount: Int) : LearnUiState
+    data class Ready(val units: List<UnitUi>, val dueReviewCount: Int, val training: TrainingStatus) : LearnUiState
 }
 
 enum class UnitStatus { COMPLETED, ACTIVE, LOCKED }
