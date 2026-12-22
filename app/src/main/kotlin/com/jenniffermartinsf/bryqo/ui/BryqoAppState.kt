@@ -18,6 +18,7 @@ import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnGraph
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnRoute
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.TrackMapRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
+import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.AgeRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.feature.practice.navigation.ChallengeRoute
@@ -66,7 +67,7 @@ class BryqoAppState(val navController: NavHostController) {
     }
 
     /**
-     * Muda de etapa: onboarding, paywall, conta ou app. A pilha inteira some, e voltar fecha o app em
+     * Muda de etapa: idade, onboarding, paywall, conta ou app. A pilha inteira some, e voltar fecha o app em
      * vez de reabrir a etapa anterior.
      */
     fun navigateTo(destination: StartDestination) {
@@ -96,6 +97,7 @@ private val fullScreenRoutes = listOf(
     ConceptReviewRoute::class,
     ChallengeRoute::class,
     TrackMapRoute::class,
+    AgeRoute::class,
     OnboardingRoute::class,
     PaywallRoute::class,
     AccountRoute::class,
@@ -106,6 +108,7 @@ private val fullScreenRoutes = listOf(
 /** A tela que abre cada etapa do app. */
 val StartDestination.route: Any
     get() = when (this) {
+        StartDestination.AGE -> AgeRoute
         StartDestination.ONBOARDING -> OnboardingRoute
         StartDestination.PAYWALL -> PaywallRoute
         StartDestination.SIGN_UP -> SignUpRoute

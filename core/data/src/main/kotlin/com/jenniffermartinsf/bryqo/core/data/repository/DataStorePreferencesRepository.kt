@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import javax.inject.Inject
@@ -16,6 +17,14 @@ import kotlinx.coroutines.flow.map
 @Singleton
 class DataStorePreferencesRepository @Inject constructor(private val dataStore: DataStore<Preferences>) :
     PreferencesRepository {
+    override val ageCheck: Flow<AgeCheck> = dataStore.data
+        .map { data -> AgeCheck.entries.find { it.name == data[AGE_CHECK] } ?: AgeCheck.PENDING }
+        .distinctUntilChanged()
+
+    override suspend fun setAgeCheck(check: AgeCheck) {
+        dataStore.edit { it[AGE_CHECK] = check.name }
+    }
+
     override val dailyReminderEnabled: Flow<Boolean> = dataStore.data
         .map { it[DAILY_REMINDER] ?: false }
         .distinctUntilChanged()
@@ -49,6 +58,7 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
     }
 
     private companion object {
+        val AGE_CHECK = stringPreferencesKey("age_check")
         val DAILY_REMINDER = booleanPreferencesKey("daily_reminder_enabled")
         val SYNCED_ACCOUNT = stringPreferencesKey("synced_account_id")
         val LEARNING_OBSTACLE = stringPreferencesKey("learning_obstacle")

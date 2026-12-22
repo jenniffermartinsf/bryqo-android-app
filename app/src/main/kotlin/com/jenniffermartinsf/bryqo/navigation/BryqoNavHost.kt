@@ -21,6 +21,7 @@ import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.lessonScreen
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.navigateToLesson
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
+import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.ageScreen
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.onboardingScreen
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.paywallScreen
@@ -79,6 +80,7 @@ fun BryqoNavHost(
         startDestination = startDestination.route,
         modifier = modifier,
     ) {
+        ageScreen()
         onboardingScreen(onSignInClick = { navController.navigate(LoginRoute) })
         paywallScreen(
             onSignInClick = { navController.navigate(LoginRoute) },

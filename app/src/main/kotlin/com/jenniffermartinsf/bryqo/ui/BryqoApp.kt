@@ -29,6 +29,7 @@ import com.jenniffermartinsf.bryqo.R
 import com.jenniffermartinsf.bryqo.StartDestination
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
+import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.AgeRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.navigation.BryqoNavHost
@@ -66,25 +67,27 @@ fun BryqoApp(
         wasSignedIn = isSignedIn
     }
 
-    // Só a exclusão da conta apaga o perfil: o app recomeça do zero, pelo onboarding.
+    // Só a exclusão da conta apaga o perfil: o app recomeça do zero.
     var wasOnboarded by remember { mutableStateOf(hasCompletedOnboarding) }
     val context = LocalContext.current
     LaunchedEffect(hasCompletedOnboarding) {
         if (wasOnboarded && !hasCompletedOnboarding) {
             Toast.makeText(context, R.string.app_account_deleted, Toast.LENGTH_LONG).show()
-            appState.navigateTo(StartDestination.ONBOARDING)
+            appState.navigateTo(startDestination)
         }
         wasOnboarded = hasCompletedOnboarding
     }
 
     // Cada etapa da entrada termina quando o estado muda, não quando a tela avisa: vale para quem
     // aceitou o plano, para o perfil que chegou da nuvem e para a compra confirmada mais tarde.
+    val onAge = currentDestination?.hasRoute<AgeRoute>() == true
     val onOnboarding = currentDestination?.hasRoute<OnboardingRoute>() == true
     val onPaywall = currentDestination?.hasRoute<PaywallRoute>() == true
-    LaunchedEffect(startDestination, onOnboarding, onPaywall) {
+    LaunchedEffect(startDestination, onAge, onOnboarding, onPaywall) {
+        val ageIsOver = onAge && state.isAdult
         val onboardingIsOver = onOnboarding && hasCompletedOnboarding
         val paywallIsOver = onPaywall && state.isSubscribed
-        if (onboardingIsOver || paywallIsOver) appState.navigateTo(startDestination)
+        if (ageIsOver || onboardingIsOver || paywallIsOver) appState.navigateTo(startDestination)
     }
 
     // A assinatura acabou com o app aberto. Uma lição em andamento termina antes.

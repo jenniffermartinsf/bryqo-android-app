@@ -5,11 +5,18 @@ import org.junit.Test
 
 class StartDestinationTest {
     private fun start(
+        adult: Boolean = true,
         onboarding: Boolean = true,
         subscribed: Boolean = true,
         signedIn: Boolean = true,
         hadAccount: Boolean = true,
-    ) = MainUiState.Ready(onboarding, subscribed, signedIn, hadAccount).startDestination
+    ) = MainUiState.Ready(adult, onboarding, subscribed, signedIn, hadAccount).startDestination
+
+    @Test
+    fun `nothing opens before the age is known, not even for whoever has everything else`() {
+        assertEquals(StartDestination.AGE, start(adult = false))
+        assertEquals(StartDestination.AGE, start(adult = false, onboarding = false, subscribed = false))
+    }
 
     @Test
     fun `a first launch starts with the onboarding, with or without an account`() {

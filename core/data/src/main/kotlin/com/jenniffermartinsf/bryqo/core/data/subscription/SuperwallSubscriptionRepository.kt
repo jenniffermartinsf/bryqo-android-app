@@ -12,7 +12,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import com.jenniffermartinsf.bryqo.core.data.cloud.ForegroundActivity
 import com.jenniffermartinsf.bryqo.core.data.di.ApplicationScope
+import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
 import com.jenniffermartinsf.bryqo.domain.subscription.Price
 import com.jenniffermartinsf.bryqo.domain.subscription.PurchaseResult
@@ -40,15 +42,21 @@ import javax.inject.Singleton
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Assinatura pelo Google Play, com a Superwall conferindo as compras e os acessos liberados no
@@ -58,16 +66,26 @@ import kotlinx.coroutines.launch
 @Singleton
 class SuperwallSubscriptionRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    @SuperwallPublicKey publicKey: String,
+    @param:SuperwallPublicKey private val publicKey: String,
     private val dataStore: DataStore<Preferences>,
     private val foregroundActivity: ForegroundActivity,
     private val authRepository: AuthRepository,
+    private val preferencesRepository: PreferencesRepository,
     private val clock: Clock,
     @ApplicationScope private val scope: CoroutineScope,
 ) : SubscriptionRepository {
-    private val superwall: Superwall
+    /** A Superwall recebe dados do aparelho assim que liga: só depois de a pessoa dizer que é maior de idade. */
+    private val superwall: Deferred<Superwall> = scope.async {
+        preferencesRepository.ageCheck.first { it == AgeCheck.ADULT }
+        withContext(Dispatchers.Main.immediate) { start() }
+    }
 
     init {
+        scope.launch { followAccount(superwall.await()) }
+        scope.launch { rememberAccess(superwall.await()) }
+    }
+
+    private fun start(): Superwall {
         Superwall.configure(
             applicationContext = context.applicationContext as Application,
             apiKey = publicKey,
@@ -81,36 +99,45 @@ class SuperwallSubscriptionRepository @Inject constructor(
                 override fun getCurrentActivity(): Activity? = foregroundActivity.activity
             },
         )
-        superwall = Superwall.instance
-        scope.launch { followAccount() }
-        scope.launch { rememberAccess() }
+        return Superwall.instance
     }
 
     /**
      * Na primeira abertura a situação leva um instante para chegar, e sem internet pode não chegar:
      * depois de um tempo o app segue como não assinante, e muda sozinho se a resposta vier.
      */
-    private val storeStatus: Flow<StoreStatus> = superwall.subscriptionStatus.transformLatest { status ->
-        if (status is StoreStatus.Unknown) {
-            delay(FIRST_ANSWER_TIMEOUT)
-            emit(StoreStatus.Inactive)
-        } else {
-            emit(status)
+    private fun storeStatus(superwall: Superwall): Flow<StoreStatus> =
+        superwall.subscriptionStatus.transformLatest { status ->
+            if (status is StoreStatus.Unknown) {
+                delay(FIRST_ANSWER_TIMEOUT)
+                emit(StoreStatus.Inactive)
+            } else {
+                emit(status)
+            }
         }
-    }
 
-    override val status: Flow<SubscriptionStatus> =
-        combine(storeStatus, superwall.customerInfo, dataStore.data) { status, customer, preferences ->
+    override val status: Flow<SubscriptionStatus> = preferencesRepository.ageCheck.flatMapLatest { age ->
+        if (age ==
+            AgeCheck.ADULT
+        ) {
+            knownStatus(superwall.await())
+        } else {
+            flowOf(SubscriptionStatus.Inactive(expired = false))
+        }
+    }.distinctUntilChanged()
+
+    private fun knownStatus(superwall: Superwall): Flow<SubscriptionStatus> =
+        combine(storeStatus(superwall), superwall.customerInfo, dataStore.data) { status, customer, preferences ->
             when {
                 status is StoreStatus.Active ->
                     activeStatus(status.entitlements, customer.subscriptions, LocalDate.now(clock), clock.zone)
                 isPending(preferences) -> SubscriptionStatus.Pending
                 else -> SubscriptionStatus.Inactive(expired = preferences[HAD_ACCESS] == true)
             }
-        }.distinctUntilChanged()
+        }
 
     override suspend fun loadPlans(): SubscriptionPlans? {
-        val products = superwall.getProducts(PlanPeriod.ANNUAL.productId, PlanPeriod.MONTHLY.productId)
+        val products = superwall.await().getProducts(PlanPeriod.ANNUAL.productId, PlanPeriod.MONTHLY.productId)
             .getOrNull()
             ?: return null
         return SubscriptionPlans(
@@ -120,7 +147,7 @@ class SuperwallSubscriptionRepository @Inject constructor(
     }
 
     override suspend fun purchase(period: PlanPeriod): PurchaseResult =
-        when (superwall.purchase(period.productId).getOrNull()) {
+        when (superwall.await().purchase(period.productId).getOrNull()) {
             is StorePurchaseResult.Purchased -> PurchaseResult.PURCHASED
             is StorePurchaseResult.Pending -> {
                 dataStore.edit { it[PENDING_SINCE] = clock.millis() }
@@ -132,10 +159,11 @@ class SuperwallSubscriptionRepository @Inject constructor(
 
     /** Também desfaz uma espera de pagamento que o Google recusou, para a pessoa poder tentar de novo. */
     override suspend fun restore(): RestoreResult {
+        val superwall = superwall.await()
         if (superwall.restorePurchases().getOrNull() !is RestorationResult.Restored) return RestoreResult.FAILED
         dataStore.edit { it.remove(PENDING_SINCE) }
         // "Restored" só quer dizer que a consulta deu certo, não que havia assinatura.
-        return if (storeStatus.first() is StoreStatus.Active) {
+        return if (storeStatus(superwall).first() is StoreStatus.Active) {
             RestoreResult.RESTORED
         } else {
             RestoreResult.NOTHING_TO_RESTORE
@@ -151,7 +179,7 @@ class SuperwallSubscriptionRepository @Inject constructor(
     }
 
     /** O acesso liberado no painel vale para a conta do Bryqo, então a Superwall precisa saber qual é. */
-    private suspend fun followAccount() {
+    private suspend fun followAccount(superwall: Superwall) {
         authRepository.account.map { it?.uid }.distinctUntilChanged().collect { uid ->
             when {
                 uid != null -> superwall.identify(uid)
@@ -161,7 +189,7 @@ class SuperwallSubscriptionRepository @Inject constructor(
     }
 
     /** Guarda que houve acesso: o Google não conta que uma assinatura existiu depois que ela vence. */
-    private suspend fun rememberAccess() {
+    private suspend fun rememberAccess(superwall: Superwall) {
         superwall.subscriptionStatus.collect { status ->
             if (status is StoreStatus.Active) {
                 dataStore.edit {

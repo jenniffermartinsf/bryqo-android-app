@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.domain.usecase
 
+import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
 import com.jenniffermartinsf.bryqo.domain.auth.AuthError
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
@@ -51,6 +52,8 @@ class DeleteAccountUseCase @Inject constructor(
             preferencesRepository.setDailyReminderEnabled(false)
             preferencesRepository.setSyncedAccountId(null)
             preferencesRepository.setLearningObstacle(null)
+            // O próximo a usar o aparelho pode ser outra pessoa.
+            preferencesRepository.setAgeCheck(AgeCheck.PENDING)
             reviewRepository.deleteAll()
             practiceRepository.deleteAll()
             photoRepository.remove()

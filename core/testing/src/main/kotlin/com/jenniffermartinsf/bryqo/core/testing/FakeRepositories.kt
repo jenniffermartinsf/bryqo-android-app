@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.core.testing
 
+import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
 import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
@@ -128,6 +129,14 @@ class FakePracticeRepository : PracticeRepository {
 }
 
 class FakePreferencesRepository : PreferencesRepository {
+    val ageState = MutableStateFlow(AgeCheck.PENDING)
+
+    override val ageCheck: Flow<AgeCheck> = ageState
+
+    override suspend fun setAgeCheck(check: AgeCheck) {
+        ageState.value = check
+    }
+
     val reminderState = MutableStateFlow(false)
 
     override val dailyReminderEnabled: Flow<Boolean> = reminderState

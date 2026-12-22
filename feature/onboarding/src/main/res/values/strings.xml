@@ -122,4 +122,18 @@
     <string name="feature_onboarding_plan_in_order">Uma lição de cada vez, da primeira à última.</string>
     <string name="feature_onboarding_plan_all_open">Todas as unidades abertas: comece pela que quiser.</string>
     <string name="feature_onboarding_plan_start">Quero este plano</string>
+
+    <!-- Idade: a primeira tela do app -->
+    <string name="feature_onboarding_age_tag">Antes de começar</string>
+    <string name="feature_onboarding_age_title">Quando você nasceu?</string>
+    <string name="feature_onboarding_age_description">Serve só para conferir a sua idade. A data não é guardada nem enviada.</string>
+    <string name="feature_onboarding_age_label">Data de nascimento: dia, mês e ano</string>
+    <string name="feature_onboarding_age_placeholder">dd/mm/aaaa</string>
+    <string name="feature_onboarding_age_invalid">Essa data não parece certa. Confira o dia, o mês e o ano.</string>
+    <string name="feature_onboarding_age_confirm_title">Confira a data</string>
+    <string name="feature_onboarding_age_confirm_message">Você nasceu em %1$s?</string>
+    <string name="feature_onboarding_age_confirm_yes">Sim, está certa</string>
+    <string name="feature_onboarding_age_confirm_fix">Corrigir</string>
+    <string name="feature_onboarding_age_blocked_title">O Bryqo é para maiores de %1$d anos.</string>
+    <string name="feature_onboarding_age_blocked_message">Por isso, não dá para continuar agora. Sua data de nascimento não foi guardada.</string>
 </resources>

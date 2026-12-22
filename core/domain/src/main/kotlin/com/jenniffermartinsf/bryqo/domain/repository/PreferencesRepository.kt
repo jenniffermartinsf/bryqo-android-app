@@ -1,10 +1,16 @@
 package com.jenniffermartinsf.bryqo.domain.repository
 
+import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import kotlinx.coroutines.flow.Flow
 
 /** Preferências do aparelho, que não vão para a nuvem. */
 interface PreferencesRepository {
+    /** Se a pessoa já disse ser maior de idade neste aparelho. */
+    val ageCheck: Flow<AgeCheck>
+
+    suspend fun setAgeCheck(check: AgeCheck)
+
     val dailyReminderEnabled: Flow<Boolean>
 
     suspend fun setDailyReminderEnabled(enabled: Boolean)

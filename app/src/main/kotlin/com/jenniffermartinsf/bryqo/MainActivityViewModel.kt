@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ChallengeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
@@ -40,8 +41,10 @@ class MainActivityViewModel @Inject constructor(
         authRepository.account,
         subscriptionRepository.status,
         preferencesRepository.syncedAccountId,
-    ) { user, account, subscription, syncedAccountId ->
+        preferencesRepository.ageCheck,
+    ) { user, account, subscription, syncedAccountId, ageCheck ->
         MainUiState.Ready(
+            isAdult = ageCheck == AgeCheck.ADULT,
             hasCompletedOnboarding = user.hasCompletedOnboarding,
             isSubscribed = subscription.isActive,
             isSignedIn = account != null,
@@ -80,14 +83,16 @@ sealed interface MainUiState {
     data object Loading : MainUiState
 
     data class Ready(
+        val isAdult: Boolean,
         val hasCompletedOnboarding: Boolean,
         val isSubscribed: Boolean,
         val isSignedIn: Boolean,
         /** Este aparelho já teve uma conta: é mais provável a pessoa entrar do que criar outra. */
         val hasHadAccount: Boolean,
     ) : MainUiState {
-        /** O app abre com três coisas, nesta ordem: onboarding feito, assinatura ativa e conta. */
+        /** O app abre com quatro coisas, nesta ordem: idade, onboarding feito, assinatura ativa e conta. */
         val startDestination: StartDestination = when {
+            !isAdult -> StartDestination.AGE
             !hasCompletedOnboarding -> StartDestination.ONBOARDING
             !isSubscribed -> StartDestination.PAYWALL
             !isSignedIn -> if (hasHadAccount) StartDestination.SIGN_IN else StartDestination.SIGN_UP
@@ -96,4 +101,4 @@ sealed interface MainUiState {
     }
 }
 
-enum class StartDestination { ONBOARDING, PAYWALL, SIGN_UP, SIGN_IN, APP }
+enum class StartDestination { AGE, ONBOARDING, PAYWALL, SIGN_UP, SIGN_IN, APP }

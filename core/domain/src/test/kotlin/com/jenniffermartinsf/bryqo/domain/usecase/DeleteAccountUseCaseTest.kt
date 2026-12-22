@@ -8,6 +8,7 @@ import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReminderScheduler
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
+import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
 import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthError
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
@@ -36,6 +37,7 @@ class DeleteAccountUseCaseTest {
     private val preferences = FakePreferencesRepository().apply {
         syncedAccount.value = "a"
         reminderState.value = true
+        ageState.value = AgeCheck.ADULT
     }
     private val scheduler = FakeReminderScheduler().apply { scheduled = true }
     private val delete =
@@ -53,6 +55,7 @@ class DeleteAccountUseCaseTest {
         assertEquals(1, practice.masteryState.value.size)
         assertNotNull(photos.state.value)
         assertEquals("a", preferences.syncedAccount.value)
+        assertEquals(AgeCheck.ADULT, preferences.ageState.value)
         assertTrue(scheduler.scheduled)
     }
 
@@ -68,6 +71,7 @@ class DeleteAccountUseCaseTest {
         assertTrue(practice.masteryState.value.isEmpty())
         assertNull(photos.state.value)
         assertNull(preferences.syncedAccount.value)
+        assertEquals(AgeCheck.PENDING, preferences.ageState.value)
         assertFalse(preferences.reminderState.value)
         assertFalse(scheduler.scheduled)
     }
