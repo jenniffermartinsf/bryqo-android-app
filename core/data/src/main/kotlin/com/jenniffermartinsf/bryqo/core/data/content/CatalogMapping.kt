@@ -12,7 +12,13 @@ import com.jenniffermartinsf.bryqo.domain.model.VariableTraceExercise
 import com.jenniffermartinsf.bryqo.domain.model.VariableTraceStep
 
 /** As unidades válidas e os ids das lições descartadas, para reportar conteúdo quebrado. */
-data class MappedCatalog(val version: Int, val units: List<LearningUnit>, val droppedLessonIds: List<String>)
+data class MappedCatalog(
+    override val version: Int,
+    val units: List<LearningUnit>,
+    val droppedLessonIds: List<String>,
+) : Versioned {
+    override val isEmpty: Boolean get() = units.isEmpty()
+}
 
 /**
  * O catálogo vem da rede, então é validado lição por lição. Uma lição com um passo inválido é
@@ -62,18 +68,6 @@ object CatalogMapping {
         else -> null
     }
 
-    private fun ExerciseDto.toDomain(): Exercise? {
-        val optionIds = options.map { it.id }.toSet()
-        if (options.isEmpty() || correctOptionIds.isEmpty() || !optionIds.containsAll(correctOptionIds)) return null
-        return Exercise(
-            prompt = prompt,
-            options = options.map { ExerciseOption(it.id, it.text) },
-            correctOptionIds = correctOptionIds,
-            explanation = explanation,
-            codeSnippet = codeSnippet?.let { CodeSnippet(it.code, CodeLanguage.fromWireValue(it.language)) },
-        )
-    }
-
     private fun VariableTraceDto.toDomain(): VariableTraceExercise? {
         val valid = steps.isNotEmpty() &&
             steps.all { it.highlightedLine in codeLines.indices && it.correctAnswer in it.options }
@@ -99,4 +93,17 @@ object CatalogMapping {
         if (array.isEmpty() || array != array.sorted()) return null
         return BinarySearchExercise(intro, array, target)
     }
+}
+
+/** Uma resposta certa que não está entre as opções torna o exercício impossível. */
+internal fun ExerciseDto.toDomain(): Exercise? {
+    val optionIds = options.map { it.id }.toSet()
+    if (options.isEmpty() || correctOptionIds.isEmpty() || !optionIds.containsAll(correctOptionIds)) return null
+    return Exercise(
+        prompt = prompt,
+        options = options.map { ExerciseOption(it.id, it.text) },
+        correctOptionIds = correctOptionIds,
+        explanation = explanation,
+        codeSnippet = codeSnippet?.let { CodeSnippet(it.code, CodeLanguage.fromWireValue(it.language)) },
+    )
 }

@@ -1,0 +1,1531 @@
+{
+ "version": 1,
+ "questions": [
+  {
+   "id": "logica-instrucoes-1",
+   "lessonId": "logica-instrucoes",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que um computador faz quando a instrução está errada, mas dá para executar?",
+    "explanation": "O computador não adivinha a intenção. Se a instrução pode ser executada, ele executa, mesmo que o resultado não seja o que você queria.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Executa exatamente o que foi escrito"
+     },
+     {
+      "id": "b",
+      "text": "Corrige e segue em frente"
+     },
+     {
+      "id": "c",
+      "text": "Pergunta o que você quis dizer"
+     },
+     {
+      "id": "d",
+      "text": "Ignora a instrução"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "logica-instrucoes-2",
+   "lessonId": "logica-instrucoes",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Trocar a ordem de duas instruções pode mudar o resultado do programa.",
+    "explanation": "As instruções rodam em sequência. Calçar o sapato antes da meia usa os mesmos passos, mas termina diferente.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "logica-instrucoes-3",
+   "lessonId": "logica-instrucoes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual valor este código devolve?",
+    "explanation": "x começa em 5, vira 7 com a soma e só então 7 vira o valor guardado em y. Depois x muda para 10, e é x que volta.",
+    "options": [
+     {
+      "id": "a",
+      "text": "10"
+     },
+     {
+      "id": "b",
+      "text": "7"
+     },
+     {
+      "id": "c",
+      "text": "5"
+     },
+     {
+      "id": "d",
+      "text": "12"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "x = 5\nx = x + 2\ny = x\nx = 10\ndevolva x",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "logica-instrucoes-4",
+   "lessonId": "logica-instrucoes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Este código deveria trocar os valores de a e b, mas falha. Por quê?",
+    "explanation": "Depois de a = b, os dois guardam o mesmo valor. Para trocar, guarde o valor antigo de a em uma variável auxiliar antes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O valor antigo de a se perde na primeira linha"
+     },
+     {
+      "id": "b",
+      "text": "Falta somar a e b"
+     },
+     {
+      "id": "c",
+      "text": "b nunca recebe um valor"
+     },
+     {
+      "id": "d",
+      "text": "As duas linhas rodam ao mesmo tempo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "a = b\nb = a",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "logica-instrucoes-5",
+   "lessonId": "logica-instrucoes",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Pediram a você: \"mostre os clientes mais recentes\". O que fazer antes de programar?",
+    "explanation": "O pedido tem duas lacunas: a quantidade e o critério. Esclarecer antes de codificar é parte da solução, e entrevistadores observam isso.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Perguntar quantos clientes e qual data define \"recente\""
+     },
+     {
+      "id": "b",
+      "text": "Mostrar os 10 últimos, que é o comum"
+     },
+     {
+      "id": "c",
+      "text": "Mostrar todos, para não faltar nenhum"
+     },
+     {
+      "id": "d",
+      "text": "Ordenar por nome e entregar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "logica-decisoes-1",
+   "lessonId": "logica-decisoes",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quando a condição de um \"se\" é falsa e existe um \"senão\", o que acontece?",
+    "explanation": "\"Se\" e \"senão\" são caminhos exclusivos: em cada passagem, só um deles roda.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Só o bloco do \"senão\" executa"
+     },
+     {
+      "id": "b",
+      "text": "Os dois blocos executam"
+     },
+     {
+      "id": "c",
+      "text": "Nenhum bloco executa"
+     },
+     {
+      "id": "d",
+      "text": "O programa para com erro"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "logica-decisoes-2",
+   "lessonId": "logica-decisoes",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "A condição \"idade >= 18\" é verdadeira quando idade vale 18.",
+    "explanation": ">= quer dizer \"maior ou igual\". Com > o 18 ficaria de fora.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "logica-decisoes-3",
+   "lessonId": "logica-decisoes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que este código devolve quando nota = 7?",
+    "explanation": "7 >= 7 é verdadeiro, então a primeira condição já decide e as outras nem são testadas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "\"aprovado\""
+     },
+     {
+      "id": "b",
+      "text": "\"recuperação\""
+     },
+     {
+      "id": "c",
+      "text": "\"reprovado\""
+     },
+     {
+      "id": "d",
+      "text": "Nada"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "se nota >= 7:\n    devolva \"aprovado\"\nsenão se nota >= 5:\n    devolva \"recuperação\"\nsenão:\n    devolva \"reprovado\"",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "logica-decisoes-4",
+   "lessonId": "logica-decisoes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O frete é grátis para compras a partir de R$ 100 ou para assinantes. Qual condição está certa?",
+    "explanation": "Basta uma das duas situações, então é \"ou\". E \"a partir de\" inclui o próprio 100, então é >=.",
+    "options": [
+     {
+      "id": "a",
+      "text": "total >= 100 ou assinante"
+     },
+     {
+      "id": "b",
+      "text": "total >= 100 e assinante"
+     },
+     {
+      "id": "c",
+      "text": "total > 100 ou assinante"
+     },
+     {
+      "id": "d",
+      "text": "não assinante ou total >= 100"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "logica-decisoes-5",
+   "lessonId": "logica-decisoes",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Este código dá \"D\" para nota 95. Qual é a correção mais simples?",
+    "explanation": "95 também é >= 60, então a primeira condição captura tudo. Em condições em cadeia, a mais restrita vem primeiro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Testar da maior nota para a menor"
+     },
+     {
+      "id": "b",
+      "text": "Trocar >= por >"
+     },
+     {
+      "id": "c",
+      "text": "Juntar as condições com \"ou\""
+     },
+     {
+      "id": "d",
+      "text": "Repetir o código para cada nota"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "se nota >= 60: devolva \"D\"\nsenão se nota >= 80: devolva \"B\"\nsenão se nota >= 90: devolva \"A\"",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "logica-loops-1",
+   "lessonId": "logica-loops",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como se chama cada repetição de um loop?",
+    "explanation": "Um loop que roda 5 vezes faz 5 iterações.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Iteração"
+     },
+     {
+      "id": "b",
+      "text": "Condição"
+     },
+     {
+      "id": "c",
+      "text": "Variável"
+     },
+     {
+      "id": "d",
+      "text": "Função"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "logica-loops-2",
+   "lessonId": "logica-loops",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um \"enquanto\" cuja condição já começa falsa executa o bloco uma vez.",
+    "explanation": "A condição é testada antes da primeira volta. Se já começa falsa, o bloco não roda nenhuma vez.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "logica-loops-3",
+   "lessonId": "logica-loops",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual valor este código devolve?",
+    "explanation": "O total recebe 1, depois 2, depois 3: 1 + 2 + 3 = 6. Quando i chega a 4, a condição fica falsa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "6"
+     },
+     {
+      "id": "b",
+      "text": "3"
+     },
+     {
+      "id": "c",
+      "text": "4"
+     },
+     {
+      "id": "d",
+      "text": "10"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "total = 0\ni = 1\nenquanto i <= 3:\n    total = total + i\n    i = i + 1\ndevolva total",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "logica-loops-4",
+   "lessonId": "logica-loops",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que este loop nunca termina?",
+    "explanation": "Sem i = i + 1, i vale 0 para sempre. Todo \"enquanto\" precisa de algo que aproxime a condição de ficar falsa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "i nunca muda, e a condição continua verdadeira"
+     },
+     {
+      "id": "b",
+      "text": "A condição começa falsa"
+     },
+     {
+      "id": "c",
+      "text": "O loop precisa de um \"senão\""
+     },
+     {
+      "id": "d",
+      "text": "i deveria começar em 1"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "i = 0\nenquanto i < 5:\n    mostre i",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "logica-loops-5",
+   "lessonId": "logica-loops",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A lista tem 4 itens, com índices de 0 a 3. O que há de errado?",
+    "explanation": "Com <=, i chega a 4. É o clássico erro de \"um a mais\". Com índices a partir de 0, a condição é i < tamanho.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A última volta acessa o índice 4, que não existe"
+     },
+     {
+      "id": "b",
+      "text": "O primeiro item é pulado"
+     },
+     {
+      "id": "c",
+      "text": "O loop não termina"
+     },
+     {
+      "id": "d",
+      "text": "Nada, o código está certo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "i = 0\nenquanto i <= tamanho(lista):\n    mostre lista[i]\n    i = i + 1",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "alg-conceito-1",
+   "lessonId": "alg-conceito",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual destas opções é um algoritmo?",
+    "explanation": "Um algoritmo é uma sequência finita de passos bem definidos que leva a um resultado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Passos numerados para trocar um pneu"
+     },
+     {
+      "id": "b",
+      "text": "A foto de um pneu trocado"
+     },
+     {
+      "id": "c",
+      "text": "O preço de um pneu novo"
+     },
+     {
+      "id": "d",
+      "text": "A vontade de trocar o pneu"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-conceito-2",
+   "lessonId": "alg-conceito",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O mesmo algoritmo pode ser escrito em linguagens de programação diferentes.",
+    "explanation": "O algoritmo é a ideia, e a linguagem é a tradução. Busca binária é a mesma em Python ou em Kotlin.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "alg-conceito-3",
+   "lessonId": "alg-conceito",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para listas não vazias, o que este algoritmo devolve?",
+    "explanation": "Ele guarda o primeiro valor e troca sempre que encontra um maior. No fim, sobra o maior de todos.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O maior valor da lista"
+     },
+     {
+      "id": "b",
+      "text": "O último valor da lista"
+     },
+     {
+      "id": "c",
+      "text": "A soma dos valores"
+     },
+     {
+      "id": "d",
+      "text": "A quantidade de valores"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "m = lista[0]\npara cada n em lista:\n    se n > m:\n        m = n\ndevolva m",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "alg-conceito-4",
+   "lessonId": "alg-conceito",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "\"Some 1 ao número e repita.\" O que falta para isto ser um algoritmo?",
+    "explanation": "Um algoritmo precisa terminar. Sem dizer quando parar, estes passos continuam para sempre.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma condição de parada"
+     },
+     {
+      "id": "b",
+      "text": "Uma linguagem de programação"
+     },
+     {
+      "id": "c",
+      "text": "Um computador"
+     },
+     {
+      "id": "d",
+      "text": "Um número maior"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-conceito-5",
+   "lessonId": "alg-conceito",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para achar o maior valor, alguém começa com \"m = 0\" em vez de \"m = lista[0]\". Com qual lista o resultado sai errado?",
+    "explanation": "Com todos os números negativos, nenhum é maior que 0, e a resposta seria 0, que nem está na lista. Testar casos extremos revela esse tipo de erro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "[-5, -2, -9]"
+     },
+     {
+      "id": "b",
+      "text": "[0, 3, 1]"
+     },
+     {
+      "id": "c",
+      "text": "[7]"
+     },
+     {
+      "id": "d",
+      "text": "[4, 4, 4]"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-linear-1",
+   "lessonId": "alg-busca-linear",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como a busca linear procura um item?",
+    "explanation": "Ela percorre a lista do início até encontrar o item ou chegar ao fim.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Olha um por um, na ordem"
+     },
+     {
+      "id": "b",
+      "text": "Começa sempre pelo meio"
+     },
+     {
+      "id": "c",
+      "text": "Sorteia posições"
+     },
+     {
+      "id": "d",
+      "text": "Vai direto à posição certa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-linear-2",
+   "lessonId": "alg-busca-linear",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "A busca linear só funciona em listas ordenadas.",
+    "explanation": "Ela funciona em qualquer lista, porque olha todos os itens. Quem precisa de ordem é a busca binária.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-linear-3",
+   "lessonId": "alg-busca-linear",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quantas comparações a busca linear faz para achar 9 em [4, 7, 9, 2]?",
+    "explanation": "Ela compara com 4, depois com 7 e então com 9, onde para.",
+    "options": [
+     {
+      "id": "a",
+      "text": "3"
+     },
+     {
+      "id": "b",
+      "text": "1"
+     },
+     {
+      "id": "c",
+      "text": "2"
+     },
+     {
+      "id": "d",
+      "text": "4"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-linear-4",
+   "lessonId": "alg-busca-linear",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que este código devolve com lista = [5, 8, 8] e alvo = 8?",
+    "explanation": "O \"devolva\" encerra na primeira vez que encontra o alvo: posição 1, contando a partir de 0.",
+    "options": [
+     {
+      "id": "a",
+      "text": "1"
+     },
+     {
+      "id": "b",
+      "text": "2"
+     },
+     {
+      "id": "c",
+      "text": "8"
+     },
+     {
+      "id": "d",
+      "text": "-1"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "para cada posição i da lista:\n    se lista[i] == alvo:\n        devolva i\ndevolva -1",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "alg-busca-linear-5",
+   "lessonId": "alg-busca-linear",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você vai procurar um único valor em uma lista grande e fora de ordem. O que custa menos?",
+    "explanation": "Para uma busca só, percorrer é O(n), e ordenar já custaria O(n log n). Ordenar compensa quando haverá muitas buscas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Fazer uma busca linear"
+     },
+     {
+      "id": "b",
+      "text": "Ordenar e fazer uma busca binária"
+     },
+     {
+      "id": "c",
+      "text": "Fazer uma busca binária direto"
+     },
+     {
+      "id": "d",
+      "text": "Ordenar duas vezes"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-binaria-1",
+   "lessonId": "alg-busca-binaria",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que a lista precisa ter para a busca binária funcionar?",
+    "explanation": "É a ordem que permite descartar metade: se o alvo é maior que o meio, ele só pode estar à direita.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Estar ordenada"
+     },
+     {
+      "id": "b",
+      "text": "Ter tamanho par"
+     },
+     {
+      "id": "c",
+      "text": "Não ter repetidos"
+     },
+     {
+      "id": "d",
+      "text": "Ter só números"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-binaria-2",
+   "lessonId": "alg-busca-binaria",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Dobrar o tamanho da lista dobra o número de comparações da busca binária.",
+    "explanation": "Dobrar a lista acrescenta só uma comparação, porque cada passo elimina metade.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-binaria-3",
+   "lessonId": "alg-busca-binaria",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Na lista [2, 5, 8, 12, 16, 23, 38], o alvo é 23. Depois de comparar com o meio (12), onde continuar?",
+    "explanation": "23 é maior que 12, então o alvo está à direita. O 12 já foi comparado e também sai.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Em [16, 23, 38]"
+     },
+     {
+      "id": "b",
+      "text": "Em [2, 5, 8]"
+     },
+     {
+      "id": "c",
+      "text": "Em [12, 16, 23, 38]"
+     },
+     {
+      "id": "d",
+      "text": "Na lista inteira"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-binaria-4",
+   "lessonId": "alg-busca-binaria",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quantas comparações, no máximo, a busca binária faz em uma lista de 15 itens?",
+    "explanation": "Restam 15, 7, 3 e 1 itens: são 4 comparações no pior caso.",
+    "options": [
+     {
+      "id": "a",
+      "text": "4"
+     },
+     {
+      "id": "b",
+      "text": "15"
+     },
+     {
+      "id": "c",
+      "text": "7"
+     },
+     {
+      "id": "d",
+      "text": "8"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-busca-binaria-5",
+   "lessonId": "alg-busca-binaria",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O alvo não está na lista. Como esta busca binária descobre que acabou?",
+    "explanation": "A cada passo, a janela encolhe. Quando início > fim, não há mais onde procurar, e a condição do \"enquanto\" fica falsa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O início passa do fim"
+     },
+     {
+      "id": "b",
+      "text": "O meio chega a zero"
+     },
+     {
+      "id": "c",
+      "text": "O alvo fica igual ao meio"
+     },
+     {
+      "id": "d",
+      "text": "Ela nunca descobre"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "enquanto início <= fim:\n    meio = (início + fim) / 2, sem a parte decimal\n    se lista[meio] == alvo: devolva meio\n    se lista[meio] < alvo: início = meio + 1\n    senão: fim = meio - 1\ndevolva -1",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "alg-ordenacao-1",
+   "lessonId": "alg-ordenacao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual é a ideia do Selection Sort?",
+    "explanation": "Ele repete a escolha do menor até acabar a lista. Dividir e juntar é a ideia do Merge Sort.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Achar o menor do que resta e colocar na frente"
+     },
+     {
+      "id": "b",
+      "text": "Dividir ao meio e juntar em ordem"
+     },
+     {
+      "id": "c",
+      "text": "Trocar itens ao acaso"
+     },
+     {
+      "id": "d",
+      "text": "Comparar só o primeiro com o último"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-ordenacao-2",
+   "lessonId": "alg-ordenacao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Merge Sort cresce mais devagar que Bubble Sort em listas grandes.",
+    "explanation": "Merge Sort é O(n log n), e Bubble Sort é O(n²). Quanto maior a lista, maior a diferença.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "alg-ordenacao-3",
+   "lessonId": "alg-ordenacao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O Bubble Sort compara vizinhos e troca os que estão fora de ordem. Como fica [5, 1, 4] depois de uma passada?",
+    "explanation": "5 e 1 trocam: [1, 5, 4]. Depois 5 e 4 trocam: [1, 4, 5]. O maior sempre chega ao fim na primeira passada.",
+    "options": [
+     {
+      "id": "a",
+      "text": "[1, 4, 5]"
+     },
+     {
+      "id": "b",
+      "text": "[1, 5, 4]"
+     },
+     {
+      "id": "c",
+      "text": "[5, 4, 1]"
+     },
+     {
+      "id": "d",
+      "text": "[4, 1, 5]"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-ordenacao-4",
+   "lessonId": "alg-ordenacao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O Merge Sort vai juntar [2, 7] e [3, 5], já ordenadas. Qual é o resultado?",
+    "explanation": "Ele compara o primeiro de cada lista e pega o menor: 2, depois 3, depois 5 e, por fim, 7.",
+    "options": [
+     {
+      "id": "a",
+      "text": "[2, 3, 5, 7]"
+     },
+     {
+      "id": "b",
+      "text": "[2, 7, 3, 5]"
+     },
+     {
+      "id": "c",
+      "text": "[3, 5, 2, 7]"
+     },
+     {
+      "id": "d",
+      "text": "[7, 5, 3, 2]"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "alg-ordenacao-5",
+   "lessonId": "alg-ordenacao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma ordenação é \"estável\". O que isso garante?",
+    "explanation": "Se você ordena por nome e depois, com um algoritmo estável, por cidade, os nomes continuam em ordem dentro de cada cidade. Merge Sort costuma ser estável.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Itens com chaves iguais mantêm a ordem original"
+     },
+     {
+      "id": "b",
+      "text": "Ela nunca passa de O(n)"
+     },
+     {
+      "id": "c",
+      "text": "Ela não usa memória extra"
+     },
+     {
+      "id": "d",
+      "text": "Ela só funciona com números"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-intro-1",
+   "lessonId": "bigo-intro",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que o Big O descreve?",
+    "explanation": "Segundos dependem da máquina. O padrão de crescimento é do algoritmo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Como o custo cresce quando a entrada aumenta"
+     },
+     {
+      "id": "b",
+      "text": "Quantos segundos o código leva"
+     },
+     {
+      "id": "c",
+      "text": "Quantas linhas o código tem"
+     },
+     {
+      "id": "d",
+      "text": "Qual linguagem é mais rápida"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-intro-2",
+   "lessonId": "bigo-intro",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um algoritmo O(n) é sempre mais rápido que um O(n²), até com 3 itens.",
+    "explanation": "Com entradas pequenas, o O(n²) pode ganhar por ter passos mais simples. O Big O fala do crescimento, e a diferença aparece quando n aumenta.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "bigo-intro-3",
+   "lessonId": "bigo-intro",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual é a complexidade deste código para uma lista de n itens?",
+    "explanation": "O bloco executa uma vez para cada item. Dobrou a lista, dobrou o trabalho.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O(n)"
+     },
+     {
+      "id": "b",
+      "text": "O(1)"
+     },
+     {
+      "id": "c",
+      "text": "O(n²)"
+     },
+     {
+      "id": "d",
+      "text": "O(log n)"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "soma = 0\npara cada x em lista:\n    soma = soma + x\ndevolva soma",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "bigo-intro-4",
+   "lessonId": "bigo-intro",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um código percorre a lista inteira e, quando termina, percorre de novo. Qual é a complexidade?",
+    "explanation": "São 2n passos. Constantes saem da conta, então 2n é O(n). Seria O(n²) se um loop estivesse dentro do outro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O(n)"
+     },
+     {
+      "id": "b",
+      "text": "O(n²)"
+     },
+     {
+      "id": "c",
+      "text": "O(2ⁿ)"
+     },
+     {
+      "id": "d",
+      "text": "O(log n)"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-intro-5",
+   "lessonId": "bigo-intro",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um algoritmo faz n² + 100n + 5000 passos. Qual é o Big O?",
+    "explanation": "Quando n cresce, n² domina e os outros termos perdem importância. O Big O fica só com o termo que cresce mais rápido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O(n²)"
+     },
+     {
+      "id": "b",
+      "text": "O(100n)"
+     },
+     {
+      "id": "c",
+      "text": "O(5000)"
+     },
+     {
+      "id": "d",
+      "text": "O(n² + n)"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-eficiente-1",
+   "lessonId": "bigo-eficiente",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual operação é O(1)?",
+    "explanation": "O índice leva direto à posição, não importa quantos itens existam.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Ler o item de índice 7 de um array"
+     },
+     {
+      "id": "b",
+      "text": "Procurar um nome em uma lista sem ordem"
+     },
+     {
+      "id": "c",
+      "text": "Somar todos os itens"
+     },
+     {
+      "id": "d",
+      "text": "Ordenar uma lista"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-eficiente-2",
+   "lessonId": "bigo-eficiente",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O(1) significa que o algoritmo executa uma única instrução.",
+    "explanation": "Significa que o número de passos não depende da entrada. Podem ser 3 ou 50 passos, sempre os mesmos.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "bigo-eficiente-3",
+   "lessonId": "bigo-eficiente",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual é a complexidade deste código?",
+    "explanation": "n cai pela metade a cada volta: 16, 8, 4, 2, 1. Dividir por 2 até acabar é a marca do O(log n).",
+    "options": [
+     {
+      "id": "a",
+      "text": "O(log n)"
+     },
+     {
+      "id": "b",
+      "text": "O(n)"
+     },
+     {
+      "id": "c",
+      "text": "O(1)"
+     },
+     {
+      "id": "d",
+      "text": "O(n²)"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "enquanto n > 1:\n    n = n / 2",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "bigo-eficiente-4",
+   "lessonId": "bigo-eficiente",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma busca O(log n) leva cerca de 10 passos com 1.000 itens. E com 1.000.000?",
+    "explanation": "1.000 é perto de 2¹⁰, e 1.000.000 é perto de 2²⁰. A entrada ficou mil vezes maior, e os passos só dobraram.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cerca de 20"
+     },
+     {
+      "id": "b",
+      "text": "Cerca de 100"
+     },
+     {
+      "id": "c",
+      "text": "Cerca de 1.000"
+     },
+     {
+      "id": "d",
+      "text": "Cerca de 10.000"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-eficiente-5",
+   "lessonId": "bigo-eficiente",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um sistema faz milhares de buscas por dia em uma lista que quase não muda. Qual é a melhor estratégia?",
+    "explanation": "O custo de ordenar é pago uma vez e se dilui nas buscas, que passam de O(n) para O(log n). Ordenar a cada busca jogaria o ganho fora.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Manter a lista ordenada e usar busca binária"
+     },
+     {
+      "id": "b",
+      "text": "Fazer busca linear em cada consulta"
+     },
+     {
+      "id": "c",
+      "text": "Ordenar a lista antes de cada busca"
+     },
+     {
+      "id": "d",
+      "text": "Embaralhar a lista para equilibrar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-ruim-1",
+   "lessonId": "bigo-ruim",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual estrutura costuma gerar O(n²)?",
+    "explanation": "Para cada um dos n itens, o loop de dentro roda n vezes: n × n.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um loop dentro de outro, os dois percorrendo a lista"
+     },
+     {
+      "id": "b",
+      "text": "Dois loops, um depois do outro"
+     },
+     {
+      "id": "c",
+      "text": "Um único acesso por índice"
+     },
+     {
+      "id": "d",
+      "text": "Uma condição \"se\""
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-ruim-2",
+   "lessonId": "bigo-ruim",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Em um algoritmo O(2ⁿ), aumentar a entrada em 1 item dobra o trabalho.",
+    "explanation": "2ⁿ⁺¹ é o dobro de 2ⁿ. Por isso, com 40 itens já são mais de 1 trilhão de passos.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "bigo-ruim-3",
+   "lessonId": "bigo-ruim",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um algoritmo O(n²) leva 1 segundo com 1.000 itens. Quanto deve levar com 10.000?",
+    "explanation": "A entrada cresceu 10 vezes, e o trabalho cresce 10² = 100 vezes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cerca de 100 segundos"
+     },
+     {
+      "id": "b",
+      "text": "Cerca de 10 segundos"
+     },
+     {
+      "id": "c",
+      "text": "Cerca de 2 segundos"
+     },
+     {
+      "id": "d",
+      "text": "Cerca de 1.000 segundos"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bigo-ruim-4",
+   "lessonId": "bigo-ruim",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Com lista = [1, 2, 3], quantas vezes a linha \"mostre\" executa?",
+    "explanation": "São 3 voltas no loop de fora e, em cada uma, 3 no de dentro: 3 × 3 = 9.",
+    "options": [
+     {
+      "id": "a",
+      "text": "9"
+     },
+     {
+      "id": "b",
+      "text": "3"
+     },
+     {
+      "id": "c",
+      "text": "6"
+     },
+     {
+      "id": "d",
+      "text": "27"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "para cada a em lista:\n    para cada b em lista:\n        mostre a, b",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "bigo-ruim-5",
+   "lessonId": "bigo-ruim",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Este código procura repetidos comparando todos os pares, em O(n²). Como chegar a O(n), em média?",
+    "explanation": "Consultar um conjunto (hash) custa O(1) em média. Uma passada pela lista basta, trocando um pouco de memória por muito tempo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Guardar os já vistos em um conjunto e consultar a cada item"
+     },
+     {
+      "id": "b",
+      "text": "Trocar \"para cada\" por \"enquanto\""
+     },
+     {
+      "id": "c",
+      "text": "Comparar cada par duas vezes"
+     },
+     {
+      "id": "d",
+      "text": "Usar um computador mais rápido"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "para cada par (i, j), com i < j:\n    se lista[i] == lista[j]:\n        devolva verdadeiro\ndevolva falso",
+     "language": "Código"
+    }
+   }
+  }
+ ]
+}

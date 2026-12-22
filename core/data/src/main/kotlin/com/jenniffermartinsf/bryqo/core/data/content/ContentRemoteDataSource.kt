@@ -15,10 +15,10 @@ sealed interface RemoteCatalog {
 }
 
 class ContentRemoteDataSource @Inject constructor(private val api: CatalogApi) {
-    suspend fun fetch(etag: String?, random: Random = Random.Default): RemoteCatalog {
+    suspend fun fetch(file: ContentFile, etag: String?, random: Random = Random.Default): RemoteCatalog {
         var attempt = 1
         while (true) {
-            val result = fetchOnce(etag)
+            val result = fetchOnce(file, etag)
             val failure = (result as? RemoteCatalog.Failed)?.failure
             if (failure == null || !failure.isRetryable || attempt >= RetryPolicy.MAX_ATTEMPTS) return result
             delay(RetryPolicy.delayBefore(attempt, failure, random.nextDouble()))
@@ -26,8 +26,8 @@ class ContentRemoteDataSource @Inject constructor(private val api: CatalogApi) {
         }
     }
 
-    private suspend fun fetchOnce(etag: String?): RemoteCatalog = try {
-        val response = api.catalog(etag)
+    private suspend fun fetchOnce(file: ContentFile, etag: String?): RemoteCatalog = try {
+        val response = api.file(file.fileName, etag)
         when {
             response.code() == 304 -> RemoteCatalog.NotModified
             response.isSuccessful -> {
