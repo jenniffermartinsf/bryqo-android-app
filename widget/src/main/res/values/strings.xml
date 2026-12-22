@@ -11,7 +11,7 @@
     <string name="widget_start">O Brix está te esperando</string>
     <string name="widget_first_log">Bora pôr o primeiro tronco?</string>
     <string name="widget_keep_building">Faltam %1$d XP para a barragem</string>
-    <string name="widget_last_call">Uma lição salva sua sequência</string>
+    <string name="widget_last_call">Um treino salva sua sequência</string>
     <string name="widget_done">Barragem pronta. Até amanhã!</string>
     <plurals name="widget_reviews">
         <item quantity="one">%d revisão esperando</item>
