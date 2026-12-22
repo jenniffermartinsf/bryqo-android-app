@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.domain.usecase
 
 import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
+import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
@@ -12,6 +13,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthError
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
@@ -29,6 +31,7 @@ class DeleteAccountUseCaseTest {
     private val cloud = FakeCloudBackup()
     private val progress = FakeProgressRepository(UserState(progress = UserProgress(xp = 100)))
     private val reviews = FakeReviewRepository()
+    private val practice = FakePracticeRepository()
     private val photos = FakeProfilePhotoRepository()
     private val preferences = FakePreferencesRepository().apply {
         syncedAccount.value = "a"
@@ -36,16 +39,18 @@ class DeleteAccountUseCaseTest {
     }
     private val scheduler = FakeReminderScheduler().apply { scheduled = true }
     private val delete =
-        DeleteAccountUseCase(auth, cloud, progress, reviews, photos, preferences, scheduler)
+        DeleteAccountUseCase(auth, cloud, progress, reviews, practice, photos, preferences, scheduler)
 
     private suspend fun fillDevice() {
         reviews.upsert(ReviewState(lessonId = "l1", lastReviewedAt = Instant.EPOCH, nextReviewAt = Instant.EPOCH))
+        practice.setMastery(mapOf("l1" to MasteryLevel.UNDERSTAND))
         photos.save("content://foto")
     }
 
     private fun assertDeviceUntouched() {
         assertEquals(100, progress.state.value.progress.xp)
         assertEquals(1, reviews.state.value.size)
+        assertEquals(1, practice.masteryState.value.size)
         assertNotNull(photos.state.value)
         assertEquals("a", preferences.syncedAccount.value)
         assertTrue(scheduler.scheduled)
@@ -60,6 +65,7 @@ class DeleteAccountUseCaseTest {
         assertNull(auth.accountState.value)
         assertEquals(UserState(), progress.state.value)
         assertTrue(reviews.state.value.isEmpty())
+        assertTrue(practice.masteryState.value.isEmpty())
         assertNull(photos.state.value)
         assertNull(preferences.syncedAccount.value)
         assertFalse(preferences.reminderState.value)

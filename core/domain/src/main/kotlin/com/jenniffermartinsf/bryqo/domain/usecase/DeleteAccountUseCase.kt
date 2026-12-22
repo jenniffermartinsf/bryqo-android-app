@@ -7,6 +7,7 @@ import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
+import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
@@ -21,7 +22,7 @@ import kotlinx.coroutines.withContext
  * 1. confirma a pessoa, sem apagar nada se a senha estiver errada ou faltar internet;
  * 2. apaga o backup, enquanto ainda há uma conta com permissão para isso;
  * 3. apaga o login;
- * 4. limpa o aparelho: progresso, revisões, foto e lembrete.
+ * 4. limpa o aparelho: progresso, revisões, treinos, foto e lembrete.
  *
  * Se parar no 2 ou no 3, o progresso continua no aparelho e dá para tentar de novo.
  */
@@ -30,6 +31,7 @@ class DeleteAccountUseCase @Inject constructor(
     private val cloudBackup: CloudBackup,
     private val progressRepository: ProgressRepository,
     private val reviewRepository: ReviewRepository,
+    private val practiceRepository: PracticeRepository,
     private val photoRepository: ProfilePhotoRepository,
     private val preferencesRepository: PreferencesRepository,
     private val reminderScheduler: ReminderScheduler,
@@ -50,6 +52,7 @@ class DeleteAccountUseCase @Inject constructor(
             preferencesRepository.setSyncedAccountId(null)
             preferencesRepository.setLearningObstacle(null)
             reviewRepository.deleteAll()
+            practiceRepository.deleteAll()
             photoRepository.remove()
             progressRepository.update { UserState() }
         }

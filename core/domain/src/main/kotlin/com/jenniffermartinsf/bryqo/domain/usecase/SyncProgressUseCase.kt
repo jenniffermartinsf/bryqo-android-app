@@ -3,8 +3,10 @@ package com.jenniffermartinsf.bryqo.domain.usecase
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryRules
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
+import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
@@ -24,13 +26,14 @@ import kotlinx.coroutines.sync.withLock
  *
  * - Mesma conta (ou progresso que ainda não tem dono): os dois lados se somam pelo [ProgressMerge].
  * - Outra conta: o progresso de quem saiu não entra na conta nova. Vale o da nuvem, ou um começo
- *   do zero se a conta nova ainda não tem backup; as revisões agendadas seguem a mesma regra.
+ *   do zero se a conta nova ainda não tem backup; as revisões agendadas e a firmeza seguem a mesma regra.
  * - Nuvem indisponível: nada muda e nada é gravado, até a próxima tentativa.
  */
 class SyncProgressUseCase @Inject constructor(
     private val authRepository: AuthRepository,
     private val progressRepository: ProgressRepository,
     private val reviewRepository: ReviewRepository,
+    private val practiceRepository: PracticeRepository,
     private val preferencesRepository: PreferencesRepository,
     private val cloudBackup: CloudBackup,
     private val clock: Clock,
@@ -57,9 +60,15 @@ class SyncProgressUseCase @Inject constructor(
                 if (sameOwner) local else UserState(profile = local.profile, progress = UserProgress())
             }
         }
-        if (!sameOwner) reviewRepository.deleteAll()
-        val reviews = mergeReviews((remote as? CloudLoadResult.Found)?.reviews.orEmpty())
-        cloudBackup.saveReconciled(reconciled, reviews)
+        if (!sameOwner) {
+            reviewRepository.deleteAll()
+            practiceRepository.deleteAll()
+        }
+        val found = remote as? CloudLoadResult.Found
+        val reviews = mergeReviews(found?.reviews.orEmpty())
+        val mastery = MasteryRules.merge(practiceRepository.mastery.first(), found?.mastery.orEmpty())
+        practiceRepository.setMastery(mastery)
+        cloudBackup.saveReconciled(reconciled, reviews, mastery)
         preferencesRepository.setSyncedAccountId(uid)
         SyncResult.SYNCED
     }

@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.domain.usecase
 
 import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
+import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
@@ -10,6 +11,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import java.time.Instant
@@ -26,12 +28,14 @@ class SyncProgressUseCaseTest {
         UserState(profile = profile, progress = UserProgress(xp = 100, completedLessonIds = setOf("l1"))),
     )
     private val reviews = FakeReviewRepository()
+    private val practice = FakePracticeRepository()
     private val preferences = FakePreferencesRepository()
     private val cloud = FakeCloudBackup()
     private val sync = SyncProgressUseCase(
         authRepository = auth,
         progressRepository = progress,
         reviewRepository = reviews,
+        practiceRepository = practice,
         preferencesRepository = preferences,
         cloudBackup = cloud,
         clock = MutableClock.at("2026-12-15T10:00:00"),
@@ -148,5 +152,31 @@ class SyncProgressUseCaseTest {
         sync()
         assertEquals(listOf(hers), reviews.state.value.values.toList())
         assertEquals(listOf(hers), cloud.reconciledReviews.single())
+    }
+
+    @Test
+    fun `mastery keeps the highest level of both sides`() = runTest {
+        signIn("a")
+        practice.setMastery(mapOf("l1" to MasteryLevel.APPLY))
+        cloud.loadResult = remote(xp = 10, lessons = setOf("l2")).copy(
+            mastery = mapOf("l1" to MasteryLevel.UNDERSTAND, "l2" to MasteryLevel.INTERVIEW),
+        )
+        sync()
+
+        val expected = mapOf("l1" to MasteryLevel.APPLY, "l2" to MasteryLevel.INTERVIEW)
+        assertEquals(expected, practice.masteryState.value)
+        assertEquals(expected, cloud.reconciledMastery.last())
+    }
+
+    @Test
+    fun `another account never receives the mastery of who signed out`() = runTest {
+        preferences.setSyncedAccountId("a")
+        practice.setMastery(mapOf("l1" to MasteryLevel.APPLY))
+        signIn("b")
+        cloud.loadResult = CloudLoadResult.NotFound
+        sync()
+
+        assertTrue(practice.masteryState.value.isEmpty())
+        assertTrue(cloud.reconciledMastery.last().isEmpty())
     }
 }

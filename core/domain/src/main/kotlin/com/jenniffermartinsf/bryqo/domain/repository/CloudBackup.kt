@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.domain.repository
 
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 
 /**
@@ -12,13 +13,16 @@ interface CloudBackup {
     suspend fun load(): CloudLoadResult
 
     /** Grava o resultado da sincronização e libera as gravações seguintes desta conta. */
-    suspend fun saveReconciled(state: UserState, reviews: List<ReviewState>)
+    suspend fun saveReconciled(state: UserState, reviews: List<ReviewState>, mastery: Map<String, MasteryLevel>)
 
     /** Espelha uma mudança local; não faz nada enquanto a conta não foi sincronizada. */
     suspend fun save(state: UserState)
 
     /** O mesmo que [save], para as revisões agendadas. */
     suspend fun saveReviews(reviews: List<ReviewState>)
+
+    /** O mesmo que [save], para a firmeza de cada conceito. */
+    suspend fun saveMastery(mastery: Map<String, MasteryLevel>)
 
     suspend fun saveLessonProgress(lessonId: String, mistakes: Int)
 
@@ -34,7 +38,11 @@ interface CloudBackup {
  * reinstalado e aberto sem internet ([Unavailable]) nunca sobrescreve a nuvem com progresso vazio.
  */
 sealed interface CloudLoadResult {
-    data class Found(val state: UserState, val reviews: List<ReviewState> = emptyList()) : CloudLoadResult
+    data class Found(
+        val state: UserState,
+        val reviews: List<ReviewState> = emptyList(),
+        val mastery: Map<String, MasteryLevel> = emptyMap(),
+    ) : CloudLoadResult
 
     data object NotFound : CloudLoadResult
 

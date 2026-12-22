@@ -150,8 +150,15 @@ class FakeCloudBackup : CloudBackup {
 
     val reconciledReviews = mutableListOf<List<ReviewState>>()
 
-    override suspend fun saveReconciled(state: UserState, reviews: List<ReviewState>) {
+    val reconciledMastery = mutableListOf<Map<String, MasteryLevel>>()
+
+    override suspend fun saveReconciled(
+        state: UserState,
+        reviews: List<ReviewState>,
+        mastery: Map<String, MasteryLevel>,
+    ) {
         reconciled += state
+        reconciledMastery += mastery
         reconciledReviews += reviews
     }
 
@@ -159,6 +166,12 @@ class FakeCloudBackup : CloudBackup {
 
     override suspend fun saveReviews(reviews: List<ReviewState>) {
         savedReviews += reviews
+    }
+
+    val savedMastery = mutableListOf<Map<String, MasteryLevel>>()
+
+    override suspend fun saveMastery(mastery: Map<String, MasteryLevel>) {
+        savedMastery += mastery
     }
 
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {

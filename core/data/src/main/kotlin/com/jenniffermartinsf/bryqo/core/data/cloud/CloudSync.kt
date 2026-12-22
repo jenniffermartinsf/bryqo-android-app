@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
+import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.SyncProgressUseCase
@@ -26,6 +27,7 @@ class CloudSync @Inject constructor(
     private val authRepository: AuthRepository,
     private val progressRepository: ProgressRepository,
     private val reviewRepository: ReviewRepository,
+    private val practiceRepository: PracticeRepository,
     private val cloudBackup: CloudBackup,
     private val syncProgress: SyncProgressUseCase,
 ) {
@@ -43,6 +45,10 @@ class CloudSync @Inject constructor(
         }
         scope.launch {
             reviewRepository.reviews.drop(1).debounce(MIRROR_DELAY_MILLIS).collect { cloudBackup.saveReviews(it) }
+        }
+        scope.launch {
+            practiceRepository.mastery.distinctUntilChanged().drop(1).debounce(MIRROR_DELAY_MILLIS)
+                .collect { cloudBackup.saveMastery(it) }
         }
     }
 

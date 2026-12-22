@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.feature.profile
 import app.cash.turbine.test
 import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
+import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
@@ -63,6 +64,7 @@ class ProfileViewModelTest {
             cloudBackup = FakeCloudBackup(),
             progressRepository = progress,
             reviewRepository = FakeReviewRepository(),
+            practiceRepository = FakePracticeRepository(),
             photoRepository = photos,
             preferencesRepository = preferences,
             reminderScheduler = scheduler,

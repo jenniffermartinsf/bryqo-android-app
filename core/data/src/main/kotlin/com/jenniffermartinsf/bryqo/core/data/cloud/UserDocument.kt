@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import com.jenniffermartinsf.bryqo.domain.review.SM2Scheduler
 import java.time.Instant
@@ -14,7 +15,7 @@ import java.time.ZoneId
  * O documento `users/{uid}`, campo a campo como o app iOS grava (BryqoFirestoreService) e como o
  * `firestore.rules` aceita. Datas saem como [Instant]; quem fala com o Firestore troca por `Timestamp`.
  *
- * `activityDates`, `xpByDate` e `reviews` são só do Android: o iOS os ignora e, como grava com
+ * `activityDates`, `xpByDate`, `reviews` e `mastery` são só do Android: o iOS os ignora e, como grava com
  * merge, os preserva. Campo novo entra antes no `firestore.rules`: um a mais recusa tudo.
  */
 internal object UserDocument {
@@ -123,6 +124,16 @@ internal object UserDocument {
                 nextReviewAt = review["nextReviewAt"] as? Instant ?: return@mapNotNull null,
             )
         }
+
+    /** A firmeza de cada conceito: lição → número do nível. */
+    fun encodeMastery(mastery: Map<String, MasteryLevel>): Map<String, Any> =
+        mapOf("mastery" to mastery.entries.take(MAX_IDS).associate { (id, level) -> id to level.number })
+
+    fun decodeMastery(data: Map<String, Any?>): Map<String, MasteryLevel> =
+        (data["mastery"] as? Map<*, *>).orEmpty().mapNotNull { (id, value) ->
+            val level = MasteryLevel.fromNumber((value as? Number)?.toInt()) ?: return@mapNotNull null
+            (id as? String)?.let { it to level }
+        }.toMap()
 
     private fun day(value: Any?): LocalDate? = (value as? String)?.let {
         runCatching { LocalDate.parse(it) }.getOrNull()

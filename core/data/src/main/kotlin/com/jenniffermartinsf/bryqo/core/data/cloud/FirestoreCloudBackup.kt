@@ -7,6 +7,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
@@ -49,16 +50,25 @@ class FirestoreCloudBackup @Inject constructor(
         return when {
             snapshot.exists() && data != null ->
                 data.mapValues { (_, v) -> v.fromFirestore() }.let {
-                    CloudLoadResult.Found(UserDocument.decode(it, clock.zone), UserDocument.decodeReviews(it))
+                    CloudLoadResult.Found(
+                        UserDocument.decode(it, clock.zone),
+                        UserDocument.decodeReviews(it),
+                        UserDocument.decodeMastery(it),
+                    )
                 }
             else -> CloudLoadResult.NotFound
         }
     }
 
-    override suspend fun saveReconciled(state: UserState, reviews: List<ReviewState>) {
+    override suspend fun saveReconciled(
+        state: UserState,
+        reviews: List<ReviewState>,
+        mastery: Map<String, MasteryLevel>,
+    ) {
         val uid = auth.currentUser?.uid ?: return
         reconciledUid = uid
         write(uid, encode(state) + UserDocument.encodeReviews(reviews))
+        saveMastery(mastery)
     }
 
     override suspend fun save(state: UserState) {
@@ -69,6 +79,12 @@ class FirestoreCloudBackup @Inject constructor(
     override suspend fun saveReviews(reviews: List<ReviewState>) {
         val uid = auth.currentUser?.uid ?: return
         if (uid == reconciledUid && reviews.isNotEmpty()) write(uid, UserDocument.encodeReviews(reviews))
+    }
+
+    /** Numa gravação só dela: se as regras publicadas ainda não aceitarem o campo, o resto do backup segue. */
+    override suspend fun saveMastery(mastery: Map<String, MasteryLevel>) {
+        val uid = auth.currentUser?.uid ?: return
+        if (uid == reconciledUid && mastery.isNotEmpty()) write(uid, UserDocument.encodeMastery(mastery))
     }
 
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {

@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import java.time.Instant
 import java.time.LocalDate
@@ -45,7 +46,7 @@ class UserDocumentTest {
         "xp", "streakDays", "hearts", "heartsUpdatedAt", "lastActivityDate", "completedLessonIds",
         "earnedMaterials", "earnedAchievementIds", "perfectLessonCount", "streakFreezeCount",
         "dailyMinutesStudied", "dailyXpEarned", "displayName", "experience", "goal", "dailyGoalMinutes",
-        "accountCreatedDate", "activityDates", "xpByDate", "reviews", "updatedAt",
+        "accountCreatedDate", "activityDates", "xpByDate", "reviews", "mastery", "updatedAt",
     )
 
     @Test
@@ -116,5 +117,15 @@ class UserDocumentTest {
         val progress = UserDocument.decode(data, zone).progress
         assertEquals(setOf(LocalDate.of(2026, 12, 14)), progress.activityDates)
         assertEquals(mapOf(LocalDate.of(2026, 12, 14) to 20), progress.xpByDate)
+    }
+
+    @Test
+    fun `mastery survives the round trip and unknown levels stay out`() {
+        val mastery = mapOf("l1" to MasteryLevel.UNDERSTAND, "l2" to MasteryLevel.INTERVIEW)
+        assertEquals(mastery, UserDocument.decodeMastery(UserDocument.encodeMastery(mastery)))
+
+        val dirty = mapOf("mastery" to mapOf("l1" to 2L, "l2" to 9L, "l3" to "3", 4 to 1L))
+        assertEquals(mapOf("l1" to MasteryLevel.APPLY), UserDocument.decodeMastery(dirty))
+        assertTrue(UserDocument.decodeMastery(mapOf("mastery" to "x")).isEmpty())
     }
 }
