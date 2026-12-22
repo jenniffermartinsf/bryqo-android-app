@@ -305,7 +305,7 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 - [x] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 10 passos
 - [ ] **Nuvem e conta:** ~~Firebase Auth, login com Google e sincronização com o Firestore~~ (feito), ~~excluir conta~~ (feito), login com Apple
 - [x] **Fora do app:** lembrete diário com WorkManager e widget com Glance
-- [ ] **Assinatura:** ~~onboarding novo e paywall com loja simulada~~ (feito), ~~treino do dia~~ (feito, com perguntas para todas as lições), ~~desafios de código~~ (feito, com os 12 primeiros) e cobrança real
+- [ ] **Assinatura:** ~~onboarding novo e paywall com loja simulada~~ (feito), ~~treino do dia~~ (feito, com perguntas para todas as lições), ~~desafios de código~~ (feito, com 40 desafios) e cobrança real
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
 - [ ] **Versão 2:** ranking semanal entre amigos e trilhas de cloud computing e de cibersegurança
 
