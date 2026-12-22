@@ -27,4 +27,14 @@ class LessonUnlockTest {
     fun `repeating a lesson unlocks nothing`() {
         assertNull(LessonUnlock.newlyUnlocked(units, setOf("l1"), setOf("l1")))
     }
+
+    @Test
+    fun `with every unit open the lessons still follow the order inside each one`() {
+        assertEquals(listOf("l1", "l3"), LessonUnlock.startableLessonIds(units, emptySet(), allUnitsOpen = true))
+    }
+
+    @Test
+    fun `finishing a unit reveals nothing new when every unit was already open`() {
+        assertNull(LessonUnlock.newlyUnlocked(units, setOf("l1"), setOf("l1", "l2"), allUnitsOpen = true))
+    }
 }

@@ -11,6 +11,9 @@ enum class Experience(val key: String) {
     WORKS_IN_TECH("works_in_tech"),
     ;
 
+    /** Quem já conhece a base escolhe por onde começar, em vez de abrir a trilha em ordem. */
+    val opensAllUnits: Boolean get() = this == KNOWS_BASICS || this == WORKS_IN_TECH
+
     companion object {
         fun fromKey(key: String?): Experience? = entries.firstOrNull { it.key == key }
     }

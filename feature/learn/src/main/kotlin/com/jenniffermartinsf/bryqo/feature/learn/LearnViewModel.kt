@@ -28,7 +28,10 @@ class LearnViewModel @Inject constructor(
         progressRepository.userState,
         reviewRepository.observeDueCount(clock.instant()),
     ) { units, user, dueCount ->
-        LearnUiState.Ready(units = units.toUi(user.progress.completedLessonIds), dueReviewCount = dueCount)
+        LearnUiState.Ready(
+            units = units.toUi(user.progress.completedLessonIds, user.opensAllUnits),
+            dueReviewCount = dueCount,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearnUiState.Loading)
 }
 
@@ -59,8 +62,11 @@ data class UnitUi(
 
 data class LessonUi(val id: String, val title: String, val xpReward: Int, val status: LessonStatus)
 
-internal fun List<LearningUnit>.toUi(completed: Set<String>): List<UnitUi> = mapIndexed { index, unit ->
-    val unlocked = index == 0 || this[index - 1].lessons.all { it.id in completed }
+internal fun List<LearningUnit>.toUi(completed: Set<String>, allUnitsOpen: Boolean = false): List<UnitUi> = mapIndexed {
+        index,
+        unit,
+    ->
+    val unlocked = LessonUnlock.isUnitOpen(this, index, completed, allUnitsOpen)
     val status = when {
         unit.lessons.all { it.id in completed } -> UnitStatus.COMPLETED
         unlocked -> UnitStatus.ACTIVE

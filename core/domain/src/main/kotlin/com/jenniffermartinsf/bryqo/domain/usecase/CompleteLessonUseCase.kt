@@ -54,7 +54,12 @@ class CompleteLessonUseCase @Inject constructor(
             unlockedLessonId = if (alreadyCompleted) {
                 null
             } else {
-                LessonUnlock.newlyUnlocked(units, before, updated.progress.completedLessonIds)
+                LessonUnlock.newlyUnlocked(
+                    units,
+                    before,
+                    updated.progress.completedLessonIds,
+                    updated.opensAllUnits,
+                )
             },
         )
     }
