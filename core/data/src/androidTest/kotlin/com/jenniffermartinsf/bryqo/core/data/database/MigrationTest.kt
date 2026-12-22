@@ -82,9 +82,27 @@ class MigrationTest {
     }
 
     @Test
+    fun migration3To4KeepsTheReviewsAndStartsWithoutPractice() {
+        helper.createDatabase(TEST_DB, 3).apply {
+            execSQL("INSERT INTO lesson_review VALUES ('l1', 2, 2.5, 6, 0, 0)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 4, true, Migrations.MIGRATION_3_4)
+
+        listOf("lesson_review" to 1, "practice_answer" to 0, "lesson_mastery" to 0, "training_day" to 0)
+            .forEach { (table, rows) ->
+                db.query("SELECT COUNT(*) FROM $table").use { cursor ->
+                    cursor.moveToFirst()
+                    assertEquals(table, rows, cursor.getInt(0))
+                }
+            }
+    }
+
+    @Test
     fun allMigrationsRunFromTheFirstVersion() {
         helper.createDatabase(TEST_DB, 1).close()
-        helper.runMigrationsAndValidate(TEST_DB, 3, true, *Migrations.ALL).close()
+        helper.runMigrationsAndValidate(TEST_DB, 4, true, *Migrations.ALL).close()
     }
 
     private companion object {

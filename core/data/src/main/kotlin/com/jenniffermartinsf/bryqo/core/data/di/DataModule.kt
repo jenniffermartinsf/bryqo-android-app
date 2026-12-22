@@ -8,6 +8,8 @@ import com.jenniffermartinsf.bryqo.core.data.profile.FileProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.data.reminder.WorkManagerReminderScheduler
 import com.jenniffermartinsf.bryqo.core.data.repository.DataStorePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstContentRepository
+import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstQuestionRepository
+import com.jenniffermartinsf.bryqo.core.data.repository.RoomPracticeRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomProgressRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomReviewRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
@@ -15,8 +17,10 @@ import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.QuestionRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import dagger.Binds
 import dagger.Module
@@ -37,6 +41,12 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindsReviewRepository(impl: RoomReviewRepository): ReviewRepository
+
+    @Binds
+    abstract fun bindsQuestionRepository(impl: OfflineFirstQuestionRepository): QuestionRepository
+
+    @Binds
+    abstract fun bindsPracticeRepository(impl: RoomPracticeRepository): PracticeRepository
 
     @Binds
     abstract fun bindsPreferencesRepository(impl: DataStorePreferencesRepository): PreferencesRepository

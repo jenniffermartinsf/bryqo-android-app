@@ -9,6 +9,7 @@ import androidx.room.Room
 import com.jenniffermartinsf.bryqo.core.data.database.BryqoDatabase
 import com.jenniffermartinsf.bryqo.core.data.database.Migrations
 import com.jenniffermartinsf.bryqo.core.data.database.dao.LessonReviewDao
+import com.jenniffermartinsf.bryqo.core.data.database.dao.PracticeDao
 import com.jenniffermartinsf.bryqo.core.data.database.dao.UserStateDao
 import dagger.Module
 import dagger.Provides
@@ -33,6 +34,9 @@ object StorageModule {
 
     @Provides
     fun providesLessonReviewDao(database: BryqoDatabase): LessonReviewDao = database.lessonReviewDao()
+
+    @Provides
+    fun providesPracticeDao(database: BryqoDatabase): PracticeDao = database.practiceDao()
 
     @Provides
     @Singleton

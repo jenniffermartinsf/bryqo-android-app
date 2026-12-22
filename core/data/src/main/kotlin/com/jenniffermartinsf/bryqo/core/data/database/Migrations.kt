@@ -50,7 +50,27 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /** Versão 4: treino do dia. Tabelas novas, e nada do que já existia muda. */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `practice_answer` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`questionId` TEXT NOT NULL, `lessonId` TEXT NOT NULL, `level` INTEGER NOT NULL, " +
+                    "`correct` INTEGER NOT NULL, `answeredAt` INTEGER NOT NULL)",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_practice_answer_lessonId` ON `practice_answer` (`lessonId`)")
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `lesson_mastery` " +
+                    "(`lessonId` TEXT NOT NULL, `level` INTEGER NOT NULL, PRIMARY KEY(`lessonId`))",
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `training_day` " +
+                    "(`day` TEXT NOT NULL, `completed` INTEGER NOT NULL, PRIMARY KEY(`day`))",
+            )
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 }
 
 /** Os [streakDays] dias terminando em [lastActivityDate]; vazio sem sequência. */
