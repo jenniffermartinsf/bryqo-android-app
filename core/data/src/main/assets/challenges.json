@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "challenges": [
     {
       "id": "par-ou-impar",
@@ -499,6 +499,1285 @@
         "            return True",
         "        vistos.append(n)",
         "    return False"
+      ]
+    },
+    {
+      "id": "fizzbuzz",
+      "title": "FizzBuzz",
+      "level": "base",
+      "topic": "conditions",
+      "lessonIds": ["logica-decisoes"],
+      "statement": "Um clássico das entrevistas. Receba um número e devolva:\n\n• \"FizzBuzz\", se ele for múltiplo de 3 e de 5\n• \"Fizz\", se for múltiplo só de 3\n• \"Buzz\", se for múltiplo só de 5\n• o próprio número, nos outros casos",
+      "function": "falar",
+      "params": ["n"],
+      "blocks": [
+        {"id": "l1", "text": "se n % ___ == 0:", "gaps": [["3", "5", "15"]]},
+        {"id": "l2", "text": "devolva \"FizzBuzz\""},
+        {"id": "l3", "text": "senão se n % 3 == 0:"},
+        {"id": "l4", "text": "devolva \"Fizz\""},
+        {"id": "l5", "text": "senão se n % 5 == 0:"},
+        {"id": "l6", "text": "devolva \"Buzz\""},
+        {"id": "l7", "text": "senão:"},
+        {"id": "l8", "text": "devolva n"},
+        {"id": "x1", "text": "devolva \"Fizz\" + n"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0, "choices": ["15"]},
+        {"block": "l2", "indent": 1},
+        {"block": "l3", "indent": 0},
+        {"block": "l4", "indent": 1},
+        {"block": "l5", "indent": 0},
+        {"block": "l6", "indent": 1},
+        {"block": "l7", "indent": 0},
+        {"block": "l8", "indent": 1}
+      ],
+      "cases": [
+        {"args": [3], "expected": "Fizz"},
+        {"args": [10], "expected": "Buzz"},
+        {"args": [15], "expected": "FizzBuzz"},
+        {"args": [7], "expected": 7},
+        {"args": [30], "expected": "FizzBuzz"}
+      ],
+      "hint": "O 15 também é múltiplo de 3 e de 5. Qual teste precisa vir primeiro?",
+      "explanation": "Quem é múltiplo de 3 e de 5 é múltiplo de 15. Esse é o caso mais específico, por isso vem antes: se o teste do 3 fosse o primeiro, 15 devolveria \"Fizz\".",
+      "python": [
+        "def falar(n):",
+        "    if n % 15 == 0:",
+        "        return \"FizzBuzz\"",
+        "    elif n % 3 == 0:",
+        "        return \"Fizz\"",
+        "    elif n % 5 == 0:",
+        "        return \"Buzz\"",
+        "    else:",
+        "        return n"
+      ]
+    },
+    {
+      "id": "inserir-em-ordem",
+      "title": "Cada tronco no seu lugar",
+      "level": "base",
+      "topic": "sorting",
+      "lessonIds": ["alg-ordenacao"],
+      "statement": "Os troncos já estão em ordem crescente de tamanho, e chegou mais um. Coloque o novo no fim da lista e troque com o vizinho da esquerda até ele ficar no lugar certo. Devolva a lista.",
+      "function": "inserir",
+      "params": ["lista", "novo"],
+      "blocks": [
+        {"id": "l1", "text": "adicione novo em lista"},
+        {"id": "l2", "text": "i = tamanho(lista) - 1"},
+        {"id": "l3", "text": "enquanto i > ___ e lista[i - 1] > lista[i]:", "gaps": [["0", "1"]]},
+        {"id": "l4", "text": "guardado = lista[i]"},
+        {"id": "l5", "text": "lista[i] = lista[i - 1]"},
+        {"id": "l6", "text": "lista[i - 1] = ___", "gaps": [["lista[i]", "guardado"]]},
+        {"id": "l7", "text": "i = i - 1"},
+        {"id": "l8", "text": "devolva lista"},
+        {"id": "x1", "text": "i = i + 1"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 0, "choices": ["0"]},
+        {"block": "l4", "indent": 1},
+        {"block": "l5", "indent": 1},
+        {"block": "l6", "indent": 1, "choices": ["guardado"]},
+        {"block": "l7", "indent": 1},
+        {"block": "l8", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[2, 5, 9], 6], "expected": [2, 5, 6, 9]},
+        {"args": [[3, 5], 1], "expected": [1, 3, 5]},
+        {"args": [[], 4], "expected": [4]},
+        {"args": [[1, 2], 8], "expected": [1, 2, 8]},
+        {"args": [[4, 7], 4], "expected": [4, 4, 7]}
+      ],
+      "hint": "Para trocar dois itens de lugar, guarde um deles antes. Senão, o valor some quando o outro é escrito por cima.",
+      "explanation": "É o passo principal da ordenação por inserção. Repetindo isso para cada item, a lista inteira fica em ordem. No pior caso, o novo item passa por todos os outros: O(n) por inserção.",
+      "python": [
+        "def inserir(lista, novo):",
+        "    lista.append(novo)",
+        "    i = len(lista) - 1",
+        "    while i > 0 and lista[i - 1] > lista[i]:",
+        "        guardado = lista[i]",
+        "        lista[i] = lista[i - 1]",
+        "        lista[i - 1] = guardado",
+        "        i = i - 1",
+        "    return lista"
+      ]
+    },
+    {
+      "id": "troncos-empilhados",
+      "title": "Troncos empilhados",
+      "level": "warmUp",
+      "topic": "recursion",
+      "lessonIds": ["rec-caso-base"],
+      "statement": "O Brix empilha troncos em fileiras: a de baixo tem n troncos, e cada fileira acima tem um a menos, até acabar. Devolva o total de troncos. Resolva com a função chamando a si mesma.\n\nCom n = 3, são 3 + 2 + 1 = 6.",
+      "function": "troncos",
+      "params": ["n"],
+      "blocks": [
+        {"id": "l1", "text": "se n == 0:"},
+        {"id": "l2", "text": "devolva 0"},
+        {"id": "l3", "text": "devolva n + troncos(n ___ 1)", "gaps": [["+", "-"]]},
+        {"id": "x1", "text": "devolva troncos(n)"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 1},
+        {"block": "l3", "indent": 0, "choices": ["-"]}
+      ],
+      "cases": [
+        {"args": [3], "expected": 6},
+        {"args": [1], "expected": 1},
+        {"args": [0], "expected": 0},
+        {"args": [10], "expected": 55}
+      ],
+      "hint": "Se você já soubesse o total das fileiras de cima, o que faltaria somar?",
+      "explanation": "Cada chamada cuida de uma fileira e deixa o resto para a próxima, com n menor. Quando n chega a 0, não há mais fileiras, e as somas pendentes se completam.",
+      "python": [
+        "def troncos(n):",
+        "    if n == 0:",
+        "        return 0",
+        "    return n + troncos(n - 1)"
+      ]
+    },
+    {
+      "id": "fatorial",
+      "title": "Fatorial",
+      "level": "warmUp",
+      "topic": "recursion",
+      "lessonIds": ["rec-caso-base"],
+      "statement": "O fatorial de n multiplica todos os números de n até 1: o de 4 é 4 * 3 * 2 * 1 = 24. O fatorial de 0 é 1. Devolva o fatorial de n usando recursão.",
+      "function": "fatorial",
+      "params": ["n"],
+      "blocks": [
+        {"id": "l1", "text": "se n == ___:", "gaps": [["0", "1"]]},
+        {"id": "l2", "text": "devolva ___", "gaps": [["0", "1"]]},
+        {"id": "l3", "text": "devolva n ___ fatorial(n - 1)", "gaps": [["+", "*"]]},
+        {"id": "x1", "text": "devolva n * fatorial(n)"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0, "choices": ["0"]},
+        {"block": "l2", "indent": 1, "choices": ["1"]},
+        {"block": "l3", "indent": 0, "choices": ["*"]}
+      ],
+      "cases": [
+        {"args": [4], "expected": 24},
+        {"args": [0], "expected": 1},
+        {"args": [1], "expected": 1},
+        {"args": [5], "expected": 120}
+      ],
+      "hint": "O caso base precisa funcionar também quando a função já começa com 0.",
+      "explanation": "O fatorial de n é n vezes o fatorial de n - 1. O caso base devolve 1 porque multiplicar por 1 não muda o resultado. Se devolvesse 0, tudo viraria 0.",
+      "python": [
+        "def fatorial(n):",
+        "    if n == 0:",
+        "        return 1",
+        "    return n * fatorial(n - 1)"
+      ]
+    },
+    {
+      "id": "fibonacci",
+      "title": "Fibonacci",
+      "level": "base",
+      "topic": "recursion",
+      "lessonIds": ["rec-uso"],
+      "statement": "Na sequência 0, 1, 1, 2, 3, 5, 8..., cada número é a soma dos dois anteriores. Devolva o número da posição n, contando a partir de 0.",
+      "function": "fib",
+      "params": ["n"],
+      "blocks": [
+        {"id": "l1", "text": "se n ___ 2:", "gaps": [["<", ">"]]},
+        {"id": "l2", "text": "devolva n"},
+        {"id": "l3", "text": "devolva fib(n - 1) + fib(n - ___)", "gaps": [["1", "2"]]},
+        {"id": "x1", "text": "devolva fib(n - 1) + 1"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0, "choices": ["<"]},
+        {"block": "l2", "indent": 1},
+        {"block": "l3", "indent": 0, "choices": ["2"]}
+      ],
+      "cases": [
+        {"args": [0], "expected": 0},
+        {"args": [1], "expected": 1},
+        {"args": [2], "expected": 1},
+        {"args": [7], "expected": 13},
+        {"args": [10], "expected": 55}
+      ],
+      "hint": "As posições 0 e 1 já têm resposta pronta. E as outras, de quais duas posições dependem?",
+      "explanation": "São dois casos base, 0 e 1, e um teste resolve os dois. Esta versão refaz as mesmas contas muitas vezes. Em entrevistas, costumam pedir a melhoria: guardar os resultados já calculados, técnica chamada de memoização.",
+      "python": [
+        "def fib(n):",
+        "    if n < 2:",
+        "        return n",
+        "    return fib(n - 1) + fib(n - 2)"
+      ]
+    },
+    {
+      "id": "arquivos-nas-pastas",
+      "title": "Pastas dentro de pastas",
+      "level": "interview",
+      "topic": "recursion",
+      "lessonIds": ["rec-uso"],
+      "statement": "Cada pasta guarda o número de arquivos dela e uma lista de subpastas, que são pastas iguais a ela. Devolva o total de arquivos, contando os de todas as subpastas.",
+      "function": "contar",
+      "params": ["pasta"],
+      "blocks": [
+        {"id": "l1", "text": "total = pasta[\"arquivos\"]"},
+        {"id": "l2", "text": "para cada subpasta em pasta[\"pastas\"]:"},
+        {"id": "l3", "text": "total = total + contar(___)", "gaps": [["pasta", "subpasta"]]},
+        {"id": "l4", "text": "devolva total"},
+        {"id": "x1", "text": "total = contar(subpasta)"},
+        {"id": "x2", "text": "devolva 0"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1, "choices": ["subpasta"]},
+        {"block": "l4", "indent": 0}
+      ],
+      "cases": [
+        {"args": [{"arquivos": 2, "pastas": []}], "expected": 2},
+        {"args": [{"arquivos": 1, "pastas": [{"arquivos": 3, "pastas": []}, {"arquivos": 4, "pastas": []}]}], "expected": 8},
+        {"args": [{"arquivos": 0, "pastas": [{"arquivos": 1, "pastas": [{"arquivos": 5, "pastas": []}]}]}], "expected": 6}
+      ],
+      "hint": "Uma subpasta tem o mesmo formato da pasta. Que função já sabe contar os arquivos dela?",
+      "explanation": "O caso base está escondido no laço: uma pasta sem subpastas não faz nenhuma nova chamada. A recursão combina com dados aninhados porque não importa quantos níveis existem.",
+      "python": [
+        "def contar(pasta):",
+        "    total = pasta[\"arquivos\"]",
+        "    for subpasta in pasta[\"pastas\"]:",
+        "        total = total + contar(subpasta)",
+        "    return total"
+      ]
+    },
+    {
+      "id": "palindromo",
+      "title": "Igual de trás para frente",
+      "level": "base",
+      "topic": "texts",
+      "lessonIds": ["ed-arrays"],
+      "statement": "\"arara\" é um palíndromo: lida de trás para frente, continua igual. Devolva verdadeiro se o texto for um palíndromo e falso se não for. Compare as pontas e avance para o meio.",
+      "function": "palíndromo",
+      "params": ["texto"],
+      "blocks": [
+        {"id": "l1", "text": "início = 0"},
+        {"id": "l2", "text": "fim = tamanho(texto) - 1"},
+        {"id": "l3", "text": "enquanto início ___ fim:", "gaps": [["<", ">"]]},
+        {"id": "l4", "text": "se texto[início] ___ texto[fim]:", "gaps": [["==", "!="]]},
+        {"id": "l5", "text": "devolva falso"},
+        {"id": "l6", "text": "início = início + 1"},
+        {"id": "l7", "text": "fim = fim - 1"},
+        {"id": "l8", "text": "devolva verdadeiro"},
+        {"id": "x1", "text": "fim = fim + 1"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 0, "choices": ["<"]},
+        {"block": "l4", "indent": 1, "choices": ["!="]},
+        {"block": "l5", "indent": 2},
+        {"block": "l6", "indent": 1},
+        {"block": "l7", "indent": 1},
+        {"block": "l8", "indent": 0}
+      ],
+      "cases": [
+        {"args": ["arara"], "expected": true},
+        {"args": ["casa"], "expected": false},
+        {"args": ["osso"], "expected": true},
+        {"args": ["a"], "expected": true},
+        {"args": [""], "expected": true},
+        {"args": ["rever"], "expected": true},
+        {"args": ["abca"], "expected": false}
+      ],
+      "hint": "Basta um par de letras diferentes para a resposta ser falso. Quando dá para ter certeza de que é verdadeiro?",
+      "explanation": "São dois ponteiros, um em cada ponta, que se encontram no meio. Assim, cada letra é olhada uma vez, e não é preciso criar uma cópia invertida do texto.",
+      "python": [
+        "def palíndromo(texto):",
+        "    início = 0",
+        "    fim = len(texto) - 1",
+        "    while início < fim:",
+        "        if texto[início] != texto[fim]:",
+        "            return False",
+        "        início = início + 1",
+        "        fim = fim - 1",
+        "    return True"
+      ]
+    },
+    {
+      "id": "zeros-no-fim",
+      "title": "Zeros para o fim",
+      "level": "interview",
+      "topic": "lists",
+      "lessonIds": ["ed-arrays"],
+      "statement": "Leve todos os zeros para o fim da lista, sem mudar a ordem dos outros números. Troque os itens de lugar na própria lista, sem criar outra, e devolva ela.",
+      "function": "mover_zeros",
+      "params": ["lista"],
+      "blocks": [
+        {"id": "l1", "text": "destino = 0"},
+        {"id": "l2", "text": "i = 0"},
+        {"id": "l3", "text": "enquanto i < tamanho(lista):"},
+        {"id": "l4", "text": "se lista[i] ___ 0:", "gaps": [["==", "!="]]},
+        {"id": "l5", "text": "guardado = lista[destino]"},
+        {"id": "l6", "text": "lista[destino] = lista[i]"},
+        {"id": "l7", "text": "lista[i] = ___", "gaps": [["0", "guardado"]]},
+        {"id": "l8", "text": "destino = destino + 1"},
+        {"id": "l9", "text": "i = i + 1"},
+        {"id": "l10", "text": "devolva lista"},
+        {"id": "x1", "text": "destino = i"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 0},
+        {"block": "l4", "indent": 1, "choices": ["!="]},
+        {"block": "l5", "indent": 2},
+        {"block": "l6", "indent": 2},
+        {"block": "l7", "indent": 2, "choices": ["guardado"]},
+        {"block": "l8", "indent": 2},
+        {"block": "l9", "indent": 1},
+        {"block": "l10", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[0, 3, 0, 5]], "expected": [3, 5, 0, 0]},
+        {"args": [[1, 2]], "expected": [1, 2]},
+        {"args": [[0, 0, 7]], "expected": [7, 0, 0]},
+        {"args": [[]], "expected": []},
+        {"args": [[4, 0, 6]], "expected": [4, 6, 0]}
+      ],
+      "hint": "Use duas posições: uma percorre a lista, e a outra marca onde entra o próximo número diferente de zero.",
+      "explanation": "O destino só avança quando recebe um número diferente de zero, então tudo antes dele já está pronto. É uma passada só, O(n), sem lista extra. Escrever 0 em vez de trocar apagaria o número quando i e destino são iguais.",
+      "python": [
+        "def mover_zeros(lista):",
+        "    destino = 0",
+        "    i = 0",
+        "    while i < len(lista):",
+        "        if lista[i] != 0:",
+        "            guardado = lista[destino]",
+        "            lista[destino] = lista[i]",
+        "            lista[i] = guardado",
+        "            destino = destino + 1",
+        "        i = i + 1",
+        "    return lista"
+      ]
+    },
+    {
+      "id": "juntar-em-ordem",
+      "title": "Duas listas, uma ordem",
+      "level": "interview",
+      "topic": "sorting",
+      "lessonIds": ["alg-ordenacao", "ed-arrays"],
+      "statement": "Duas listas já estão em ordem crescente. Junte as duas numa só, também em ordem, sem ordenar tudo de novo.\n\nretire_primeiro(lista) tira o primeiro item da lista e devolve ele.",
+      "function": "juntar",
+      "params": ["a", "b"],
+      "blocks": [
+        {"id": "l1", "text": "saída = []"},
+        {"id": "l2", "text": "enquanto tamanho(a) > 0 ___ tamanho(b) > 0:", "gaps": [["e", "ou"]]},
+        {"id": "l3", "text": "se a[0] ___ b[0]:", "gaps": [["<=", ">"]]},
+        {"id": "l4", "text": "adicione retire_primeiro(a) em saída"},
+        {"id": "l5", "text": "senão:"},
+        {"id": "l6", "text": "adicione retire_primeiro(b) em saída"},
+        {"id": "l7", "text": "devolva saída + a + b"},
+        {"id": "x1", "text": "devolva saída"},
+        {"id": "x2", "text": "devolva a + b"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0, "choices": ["e"]},
+        {"block": "l3", "indent": 1, "choices": ["<="]},
+        {"block": "l4", "indent": 2},
+        {"block": "l5", "indent": 1},
+        {"block": "l6", "indent": 2},
+        {"block": "l7", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[1, 4, 9], [2, 3]], "expected": [1, 2, 3, 4, 9]},
+        {"args": [[], [5]], "expected": [5]},
+        {"args": [[7], []], "expected": [7]},
+        {"args": [[1, 1], [1]], "expected": [1, 1, 1]},
+        {"args": [[2], [6, 8]], "expected": [2, 6, 8]}
+      ],
+      "hint": "O menor item que falta está sempre no começo de uma das duas listas. O que sobra quando uma delas acaba?",
+      "explanation": "É a etapa de junção do merge sort. Quando uma lista acaba, o resto da outra já está em ordem e entra direto. Em Python, pop(0) desloca os itens restantes. Com índices no lugar dele, o total é O(n).",
+      "python": [
+        "def juntar(a, b):",
+        "    saída = []",
+        "    while len(a) > 0 and len(b) > 0:",
+        "        if a[0] <= b[0]:",
+        "            saída.append(a.pop(0))",
+        "        else:",
+        "            saída.append(b.pop(0))",
+        "    return saída + a + b"
+      ]
+    },
+    {
+      "id": "ordem-de-chegada",
+      "title": "Ordem de chegada",
+      "level": "warmUp",
+      "topic": "stacksAndQueues",
+      "lessonIds": ["ed-pilha-fila"],
+      "statement": "A fila da lojinha está numa lista, na ordem de chegada. Devolva a lista das próximas pessoas atendidas, de acordo com o número de vagas. Há sempre gente suficiente na fila.\n\nretire_primeiro e retire_último tiram um item da lista e devolvem ele.",
+      "function": "atender",
+      "params": ["fila", "vagas"],
+      "blocks": [
+        {"id": "l1", "text": "atendidos = []"},
+        {"id": "l2", "text": "enquanto tamanho(atendidos) ___ vagas:", "gaps": [["<", "<="]]},
+        {"id": "l3", "text": "pessoa = ___(fila)", "gaps": [["retire_primeiro", "retire_último"]]},
+        {"id": "l4", "text": "adicione pessoa em atendidos"},
+        {"id": "l5", "text": "devolva atendidos"},
+        {"id": "x1", "text": "atendidos = [pessoa]"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0, "choices": ["<"]},
+        {"block": "l3", "indent": 1, "choices": ["retire_primeiro"]},
+        {"block": "l4", "indent": 1},
+        {"block": "l5", "indent": 0}
+      ],
+      "cases": [
+        {"args": [["Ana", "Bia", "Caio"], 2], "expected": ["Ana", "Bia"]},
+        {"args": [["Davi", "Eva"], 1], "expected": ["Davi"]},
+        {"args": [["Gil"], 0], "expected": []},
+        {"args": [["Lia", "Noé"], 2], "expected": ["Lia", "Noé"]}
+      ],
+      "hint": "Numa fila, quem chegou primeiro sai primeiro. Em que ponta da lista essa pessoa está?",
+      "explanation": "Fila é FIFO: o primeiro a entrar é o primeiro a sair. O laço conta quantas pessoas já foram atendidas e para quando as vagas acabam.",
+      "python": [
+        "def atender(fila, vagas):",
+        "    atendidos = []",
+        "    while len(atendidos) < vagas:",
+        "        pessoa = fila.pop(0)",
+        "        atendidos.append(pessoa)",
+        "    return atendidos"
+      ]
+    },
+    {
+      "id": "descarregar-caixas",
+      "title": "Descarregar o caminhão",
+      "level": "warmUp",
+      "topic": "stacksAndQueues",
+      "lessonIds": ["ed-pilha-fila"],
+      "statement": "As caixas foram empilhadas no caminhão, e a lista mostra a ordem em que entraram. Só dá para tirar a de cima. Devolva a ordem em que elas saem.\n\nretire_primeiro e retire_último tiram um item da lista e devolvem ele.",
+      "function": "descarregar",
+      "params": ["caixas"],
+      "blocks": [
+        {"id": "l1", "text": "saída = []"},
+        {"id": "l2", "text": "enquanto tamanho(caixas) ___ 0:", "gaps": [[">", "=="]]},
+        {"id": "l3", "text": "caixa = ___(caixas)", "gaps": [["retire_primeiro", "retire_último"]]},
+        {"id": "l4", "text": "adicione caixa em saída"},
+        {"id": "l5", "text": "devolva saída"},
+        {"id": "x1", "text": "adicione caixa em caixas"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0, "choices": [">"]},
+        {"block": "l3", "indent": 1, "choices": ["retire_último"]},
+        {"block": "l4", "indent": 1},
+        {"block": "l5", "indent": 0}
+      ],
+      "cases": [
+        {"args": [["A", "B", "C"]], "expected": ["C", "B", "A"]},
+        {"args": [["livros"]], "expected": ["livros"]},
+        {"args": [[]], "expected": []},
+        {"args": [["pratos", "copos"]], "expected": ["copos", "pratos"]}
+      ],
+      "hint": "A última caixa a entrar está em cima. Continue enquanto ainda houver caixas.",
+      "explanation": "Pilha é LIFO: a última a entrar é a primeira a sair. Por isso, esvaziar uma pilha devolve os itens na ordem contrária.",
+      "python": [
+        "def descarregar(caixas):",
+        "    saída = []",
+        "    while len(caixas) > 0:",
+        "        caixa = caixas.pop()",
+        "        saída.append(caixa)",
+        "    return saída"
+      ]
+    },
+    {
+      "id": "desfazer",
+      "title": "O botão desfazer",
+      "level": "base",
+      "topic": "stacksAndQueues",
+      "lessonIds": ["ed-pilha-fila"],
+      "statement": "Receba a lista de ações feitas num editor. Cada \"desfazer\" cancela a última ação que ainda vale. Se não houver nenhuma, ele não faz nada. Devolva as ações que sobraram.\n\nretire_último(lista) tira o último item.",
+      "function": "aplicar",
+      "params": ["ações"],
+      "blocks": [
+        {"id": "l1", "text": "feitas = []"},
+        {"id": "l2", "text": "para cada ação em ações:"},
+        {"id": "l3", "text": "se ação ___ \"desfazer\":", "gaps": [["!=", "=="]]},
+        {"id": "l4", "text": "se tamanho(feitas) > 0:"},
+        {"id": "l5", "text": "retire_último(feitas)"},
+        {"id": "l6", "text": "senão:"},
+        {"id": "l7", "text": "adicione ação em ___", "gaps": [["ações", "feitas"]]},
+        {"id": "l8", "text": "devolva feitas"},
+        {"id": "x1", "text": "retire_primeiro(feitas)"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1, "choices": ["=="]},
+        {"block": "l4", "indent": 2},
+        {"block": "l5", "indent": 3},
+        {"block": "l6", "indent": 1},
+        {"block": "l7", "indent": 2, "choices": ["feitas"]},
+        {"block": "l8", "indent": 0}
+      ],
+      "cases": [
+        {"args": [["negrito", "cor", "desfazer"]], "expected": ["negrito"]},
+        {"args": [["desfazer", "cor"]], "expected": ["cor"]},
+        {"args": [["a", "b", "desfazer", "desfazer", "c"]], "expected": ["c"]},
+        {"args": [["a", "b"]], "expected": ["a", "b"]}
+      ],
+      "hint": "Guarde as ações numa pilha. O que acontece se alguém tentar tirar um item de uma pilha vazia?",
+      "explanation": "A pilha deixa a ação mais recente sempre no topo, pronta para ser desfeita. Conferir o tamanho antes evita um erro quando não há nada para desfazer.",
+      "python": [
+        "def aplicar(ações):",
+        "    feitas = []",
+        "    for ação in ações:",
+        "        if ação == \"desfazer\":",
+        "            if len(feitas) > 0:",
+        "                feitas.pop()",
+        "        else:",
+        "            feitas.append(ação)",
+        "    return feitas"
+      ]
+    },
+    {
+      "id": "parenteses-certos",
+      "title": "Tudo que abre, fecha",
+      "level": "interview",
+      "topic": "stacksAndQueues",
+      "lessonIds": ["ed-pilha-fila", "ed-hash"],
+      "statement": "O texto tem só parênteses e colchetes. Devolva verdadeiro se cada um for fechado pelo par certo, na ordem certa. \"([])\" está certo; \"([)]\" não está.\n\nretire_último(lista) tira o último item e devolve ele.",
+      "function": "balanceado",
+      "params": ["texto"],
+      "blocks": [
+        {"id": "l1", "text": "abertos = []"},
+        {"id": "l2", "text": "pares = {\")\": \"(\", \"]\": \"[\"}"},
+        {"id": "l3", "text": "para cada c em texto:"},
+        {"id": "l4", "text": "se c em ___:", "gaps": [["\"([\"", "\")]\""]]},
+        {"id": "l5", "text": "adicione c em abertos"},
+        {"id": "l6", "text": "senão se tamanho(abertos) == 0:"},
+        {"id": "l7", "text": "devolva falso"},
+        {"id": "l8", "text": "senão se retire_último(abertos) != pares[c]:"},
+        {"id": "l9", "text": "devolva falso"},
+        {"id": "l10", "text": "devolva tamanho(abertos) ___ 0", "gaps": [["==", ">"]]},
+        {"id": "x1", "text": "adicione pares[c] em abertos"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 0},
+        {"block": "l4", "indent": 1, "choices": ["\"([\""]},
+        {"block": "l5", "indent": 2},
+        {"block": "l6", "indent": 1},
+        {"block": "l7", "indent": 2},
+        {"block": "l8", "indent": 1},
+        {"block": "l9", "indent": 2},
+        {"block": "l10", "indent": 0, "choices": ["=="]}
+      ],
+      "cases": [
+        {"args": ["([])"], "expected": true},
+        {"args": ["([)]"], "expected": false},
+        {"args": [")"], "expected": false},
+        {"args": ["(("], "expected": false},
+        {"args": [""], "expected": true},
+        {"args": ["()[]"], "expected": true},
+        {"args": ["))"], "expected": false},
+        {"args": ["(]]"], "expected": false}
+      ],
+      "hint": "O próximo a fechar tem que ser o último que abriu. Que estrutura entrega sempre o último?",
+      "explanation": "A pilha guarda o que ainda está aberto. Há três formas de errar: fechar sem ter aberto, fechar com o par errado e terminar com algo aberto. A última linha cuida da terceira.",
+      "python": [
+        "def balanceado(texto):",
+        "    abertos = []",
+        "    pares = {\")\": \"(\", \"]\": \"[\"}",
+        "    for c in texto:",
+        "        if c in \"([\":",
+        "            abertos.append(c)",
+        "        elif len(abertos) == 0:",
+        "            return False",
+        "        elif abertos.pop() != pares[c]:",
+        "            return False",
+        "    return len(abertos) == 0"
+      ]
+    },
+    {
+      "id": "total-do-carrinho",
+      "title": "Total do carrinho",
+      "level": "warmUp",
+      "topic": "dictionaries",
+      "lessonIds": ["ed-hash"],
+      "statement": "O dicionário de preços diz quanto custa cada produto. Receba os preços e a lista de produtos do carrinho, e devolva o total da compra.\n\npreços[\"pão\"] devolve o preço do pão.",
+      "function": "total_da_compra",
+      "params": ["preços", "carrinho"],
+      "blocks": [
+        {"id": "l1", "text": "total = 0"},
+        {"id": "l2", "text": "para cada item em carrinho:"},
+        {"id": "l3", "text": "total = total + ___[item]", "gaps": [["carrinho", "preços"]]},
+        {"id": "l4", "text": "devolva total"},
+        {"id": "x1", "text": "total = total + item"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1, "choices": ["preços"]},
+        {"block": "l4", "indent": 0}
+      ],
+      "cases": [
+        {"args": [{"pão": 5, "leite": 7, "café": 12}, ["pão", "café"]], "expected": 17},
+        {"args": [{"pão": 5, "leite": 7}, ["leite", "leite"]], "expected": 14},
+        {"args": [{"pão": 5}, []], "expected": 0}
+      ],
+      "hint": "O carrinho só tem os nomes. Onde está o preço de cada um?",
+      "explanation": "O nome do produto é a chave, e o preço é o valor. O dicionário vai direto ao preço, sem procurar item por item.",
+      "python": [
+        "def total_da_compra(preços, carrinho):",
+        "    total = 0",
+        "    for item in carrinho:",
+        "        total = total + preços[item]",
+        "    return total"
+      ]
+    },
+    {
+      "id": "contar-votos",
+      "title": "Contagem dos votos",
+      "level": "base",
+      "topic": "dictionaries",
+      "lessonIds": ["ed-hash"],
+      "statement": "O vale votou no nome da nova ponte. Receba a lista de votos e devolva um dicionário com o total de cada nome.",
+      "function": "apurar",
+      "params": ["votos"],
+      "blocks": [
+        {"id": "l1", "text": "placar = {}"},
+        {"id": "l2", "text": "para cada nome em votos:"},
+        {"id": "l3", "text": "se nome em placar:"},
+        {"id": "l4", "text": "placar[nome] = placar[nome] + 1"},
+        {"id": "l5", "text": "senão:"},
+        {"id": "l6", "text": "placar[nome] = ___", "gaps": [["0", "1"]]},
+        {"id": "l7", "text": "devolva placar"},
+        {"id": "x1", "text": "placar = {nome: 1}"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1},
+        {"block": "l4", "indent": 2},
+        {"block": "l5", "indent": 1},
+        {"block": "l6", "indent": 2, "choices": ["1"]},
+        {"block": "l7", "indent": 0}
+      ],
+      "cases": [
+        {"args": [["Sol", "Lua", "Sol"]], "expected": {"Sol": 2, "Lua": 1}},
+        {"args": [["Rio"]], "expected": {"Rio": 1}},
+        {"args": [[]], "expected": {}},
+        {"args": [["Lua", "Lua", "Lua"]], "expected": {"Lua": 3}}
+      ],
+      "hint": "Na primeira vez que um nome aparece, ele ainda não está no placar. Quanto ele já vale nesse momento?",
+      "explanation": "Contar com dicionário é um padrão que aparece em muitos problemas. Se a chave já existe, soma 1. Se não existe, ela é criada valendo 1, porque este já é o primeiro voto.",
+      "python": [
+        "def apurar(votos):",
+        "    placar = {}",
+        "    for nome in votos:",
+        "        if nome in placar:",
+        "            placar[nome] = placar[nome] + 1",
+        "        else:",
+        "            placar[nome] = 1",
+        "    return placar"
+      ]
+    },
+    {
+      "id": "primeira-sem-repetir",
+      "title": "A primeira que não se repete",
+      "level": "interview",
+      "topic": "texts",
+      "lessonIds": ["ed-hash"],
+      "statement": "Devolva a primeira letra que aparece uma única vez na palavra. Se todas se repetirem, devolva um texto vazio.",
+      "function": "primeira_única",
+      "params": ["palavra"],
+      "blocks": [
+        {"id": "l1", "text": "vezes = {}"},
+        {"id": "l2", "text": "para cada letra em palavra:"},
+        {"id": "l3", "text": "se letra em vezes:"},
+        {"id": "l4", "text": "vezes[letra] = vezes[letra] + 1"},
+        {"id": "l5", "text": "senão:"},
+        {"id": "l6", "text": "vezes[letra] = 1"},
+        {"id": "l7", "text": "para cada atual em palavra:"},
+        {"id": "l8", "text": "se vezes[atual] == ___:", "gaps": [["0", "1"]]},
+        {"id": "l9", "text": "devolva atual"},
+        {"id": "l10", "text": "devolva \"\""},
+        {"id": "x1", "text": "devolva letra"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1},
+        {"block": "l4", "indent": 2},
+        {"block": "l5", "indent": 1},
+        {"block": "l6", "indent": 2},
+        {"block": "l7", "indent": 0},
+        {"block": "l8", "indent": 1, "choices": ["1"]},
+        {"block": "l9", "indent": 2},
+        {"block": "l10", "indent": 0}
+      ],
+      "cases": [
+        {"args": ["banana"], "expected": "b"},
+        {"args": ["ovo"], "expected": "v"},
+        {"args": ["arara"], "expected": ""},
+        {"args": ["abacate"], "expected": "b"},
+        {"args": [""], "expected": ""}
+      ],
+      "hint": "Só dá para saber que uma letra não se repete depois de ver a palavra inteira. Que tal passar por ela duas vezes?",
+      "explanation": "A primeira passada conta, e a segunda encontra a resposta na ordem da palavra. São dois laços, um depois do outro, então continua O(n). Um laço dentro do outro seria O(n²).",
+      "python": [
+        "def primeira_única(palavra):",
+        "    vezes = {}",
+        "    for letra in palavra:",
+        "        if letra in vezes:",
+        "            vezes[letra] = vezes[letra] + 1",
+        "        else:",
+        "            vezes[letra] = 1",
+        "    for atual in palavra:",
+        "        if vezes[atual] == 1:",
+        "            return atual",
+        "    return \"\""
+      ]
+    },
+    {
+      "id": "dois-que-somam",
+      "title": "Dois que somam o alvo",
+      "level": "interview",
+      "topic": "dictionaries",
+      "lessonIds": ["ed-hash"],
+      "statement": "Encontre dois números da lista que, somados, dão o alvo. Devolva as posições deles, da menor para a maior. Se não houver, devolva uma lista vazia. Use um laço só.",
+      "function": "par",
+      "params": ["números", "alvo"],
+      "blocks": [
+        {"id": "l1", "text": "vistos = {}"},
+        {"id": "l2", "text": "i = 0"},
+        {"id": "l3", "text": "enquanto i < tamanho(números):"},
+        {"id": "l4", "text": "falta = alvo ___ números[i]", "gaps": [["+", "-"]]},
+        {"id": "l5", "text": "se falta em vistos:"},
+        {"id": "l6", "text": "devolva [vistos[falta], i]"},
+        {"id": "l7", "text": "vistos[___] = i", "gaps": [["i", "números[i]"]]},
+        {"id": "l8", "text": "i = i + 1"},
+        {"id": "l9", "text": "devolva []"},
+        {"id": "x1", "text": "devolva [falta, i]"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 0},
+        {"block": "l4", "indent": 1, "choices": ["-"]},
+        {"block": "l5", "indent": 1},
+        {"block": "l6", "indent": 2},
+        {"block": "l7", "indent": 1, "choices": ["números[i]"]},
+        {"block": "l8", "indent": 1},
+        {"block": "l9", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[2, 7, 11, 15], 9], "expected": [0, 1]},
+        {"args": [[5, 1, 4], 5], "expected": [1, 2]},
+        {"args": [[3, 3], 6], "expected": [0, 1]},
+        {"args": [[1, 2], 10], "expected": []},
+        {"args": [[8], 16], "expected": []}
+      ],
+      "hint": "Para cada número, você sabe exatamente qual é o outro que falta. Como descobrir depressa se ele já passou?",
+      "explanation": "O dicionário guarda cada número visto e a posição dele, e a busca pelo que falta é quase instantânea. O total cai de O(n²) para O(n). Guardar o número só depois da busca impede que ele faça par consigo mesmo.",
+      "python": [
+        "def par(números, alvo):",
+        "    vistos = {}",
+        "    i = 0",
+        "    while i < len(números):",
+        "        falta = alvo - números[i]",
+        "        if falta in vistos:",
+        "            return [vistos[falta], i]",
+        "        vistos[números[i]] = i",
+        "        i = i + 1",
+        "    return []"
+      ]
+    },
+    {
+      "id": "buscar-na-arvore",
+      "title": "Esquerda ou direita?",
+      "level": "base",
+      "topic": "search",
+      "lessonIds": ["ed-arvores"],
+      "statement": "Numa árvore de busca, os valores menores ficam à esquerda do nó, e os maiores, à direita. Devolva verdadeiro se o alvo estiver na árvore.\n\nCada nó é um dicionário com \"valor\", \"esq\" e \"dir\". Um lado vazio é {}, com tamanho 0.",
+      "function": "contém",
+      "params": ["árvore", "alvo"],
+      "blocks": [
+        {"id": "l1", "text": "atual = árvore"},
+        {"id": "l2", "text": "enquanto tamanho(atual) > 0:"},
+        {"id": "l3", "text": "se atual[\"valor\"] == alvo:"},
+        {"id": "l4", "text": "devolva verdadeiro"},
+        {"id": "l5", "text": "senão se alvo ___ atual[\"valor\"]:", "gaps": [["<", ">"]]},
+        {"id": "l6", "text": "atual = atual[\"esq\"]"},
+        {"id": "l7", "text": "senão:"},
+        {"id": "l8", "text": "atual = atual[\"dir\"]"},
+        {"id": "l9", "text": "devolva falso"},
+        {"id": "x1", "text": "atual = árvore[\"esq\"]"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1},
+        {"block": "l4", "indent": 2},
+        {"block": "l5", "indent": 1, "choices": ["<"]},
+        {"block": "l6", "indent": 2},
+        {"block": "l7", "indent": 1},
+        {"block": "l8", "indent": 2},
+        {"block": "l9", "indent": 0}
+      ],
+      "cases": [
+        {"args": [{"valor": 8, "esq": {"valor": 3, "esq": {}, "dir": {}}, "dir": {}}, 3], "expected": true},
+        {"args": [{"valor": 8, "esq": {"valor": 3, "esq": {"valor": 1, "esq": {}, "dir": {}}, "dir": {"valor": 6, "esq": {}, "dir": {}}}, "dir": {"valor": 12, "esq": {}, "dir": {}}}, 6], "expected": true},
+        {"args": [{"valor": 8, "esq": {"valor": 3, "esq": {"valor": 1, "esq": {}, "dir": {}}, "dir": {"valor": 6, "esq": {}, "dir": {}}}, "dir": {"valor": 12, "esq": {}, "dir": {}}}, 12], "expected": true},
+        {"args": [{"valor": 8, "esq": {"valor": 3, "esq": {"valor": 1, "esq": {}, "dir": {}}, "dir": {"valor": 6, "esq": {}, "dir": {}}}, "dir": {"valor": 12, "esq": {}, "dir": {}}}, 1], "expected": true},
+        {"args": [{"valor": 8, "esq": {"valor": 3, "esq": {"valor": 1, "esq": {}, "dir": {}}, "dir": {"valor": 6, "esq": {}, "dir": {}}}, "dir": {"valor": 12, "esq": {}, "dir": {}}}, 7], "expected": false},
+        {"args": [{}, 5], "expected": false}
+      ],
+      "hint": "Compare o alvo com o valor do nó atual. Que lado você já pode descartar?",
+      "explanation": "Cada comparação descarta um lado inteiro, como na busca binária. Numa árvore equilibrada, são O(log n) passos. Se ela crescer só para um lado, vira quase uma lista, e a busca fica O(n).",
+      "python": [
+        "def contém(árvore, alvo):",
+        "    atual = árvore",
+        "    while len(atual) > 0:",
+        "        if atual[\"valor\"] == alvo:",
+        "            return True",
+        "        elif alvo < atual[\"valor\"]:",
+        "            atual = atual[\"esq\"]",
+        "        else:",
+        "            atual = atual[\"dir\"]",
+        "    return False"
+      ]
+    },
+    {
+      "id": "altura-da-arvore",
+      "title": "Altura da árvore",
+      "level": "interview",
+      "topic": "recursion",
+      "lessonIds": ["ed-arvores", "rec-uso"],
+      "statement": "Devolva quantos níveis a árvore tem, do topo até o nó mais fundo. Uma árvore vazia tem altura 0.\n\nCada nó é um dicionário com os lados \"esq\" e \"dir\". Um lado vazio é {}, com tamanho 0.",
+      "function": "altura",
+      "params": ["nó"],
+      "blocks": [
+        {"id": "l1", "text": "se tamanho(nó) == 0:"},
+        {"id": "l2", "text": "devolva ___", "gaps": [["0", "1"]]},
+        {"id": "l3", "text": "esquerda = altura(nó[\"esq\"])"},
+        {"id": "l4", "text": "direita = altura(nó[\"dir\"])"},
+        {"id": "l5", "text": "se esquerda ___ direita:", "gaps": [["<", ">"]]},
+        {"id": "l6", "text": "devolva esquerda + 1"},
+        {"id": "l7", "text": "devolva direita + 1"},
+        {"id": "x1", "text": "devolva esquerda + direita"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 1, "choices": ["0"]},
+        {"block": "l3", "indent": 0},
+        {"block": "l4", "indent": 0},
+        {"block": "l5", "indent": 0, "choices": [">"]},
+        {"block": "l6", "indent": 1},
+        {"block": "l7", "indent": 0}
+      ],
+      "cases": [
+        {"args": [{}], "expected": 0},
+        {"args": [{"esq": {}, "dir": {}}], "expected": 1},
+        {"args": [{"esq": {"esq": {"esq": {}, "dir": {}}, "dir": {}}, "dir": {}}], "expected": 3},
+        {"args": [{"esq": {"esq": {}, "dir": {}}, "dir": {"esq": {}, "dir": {"esq": {}, "dir": {}}}}], "expected": 3}
+      ],
+      "hint": "Se você já soubesse a altura de cada lado, como calcularia a altura do nó?",
+      "explanation": "A altura de um nó é a do lado mais alto, mais 1 por ele mesmo. A função visita cada nó uma vez, então é O(n). O lado vazio é o caso base.",
+      "python": [
+        "def altura(nó):",
+        "    if len(nó) == 0:",
+        "        return 0",
+        "    esquerda = altura(nó[\"esq\"])",
+        "    direita = altura(nó[\"dir\"])",
+        "    if esquerda > direita:",
+        "        return esquerda + 1",
+        "    return direita + 1"
+      ]
+    },
+    {
+      "id": "pode-entrar",
+      "title": "Pode entrar?",
+      "level": "warmUp",
+      "topic": "booleanLogic",
+      "lessonIds": ["md-logica-bool"],
+      "statement": "Para entrar no show, é preciso ter ingresso. Além disso, a pessoa precisa ter 18 anos ou mais, ou estar acompanhada. Devolva verdadeiro se ela puder entrar.",
+      "function": "pode_entrar",
+      "params": ["idade", "tem_ingresso", "acompanhada"],
+      "blocks": [
+        {"id": "l1", "text": "se não tem_ingresso:"},
+        {"id": "l2", "text": "devolva falso"},
+        {"id": "l3", "text": "devolva idade ___ 18 ___ acompanhada", "gaps": [[">=", ">"], ["e", "ou"]]},
+        {"id": "x1", "text": "devolva verdadeiro"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 1},
+        {"block": "l3", "indent": 0, "choices": [">=", "ou"]}
+      ],
+      "cases": [
+        {"args": [20, true, false], "expected": true},
+        {"args": [20, false, true], "expected": false},
+        {"args": [15, true, true], "expected": true},
+        {"args": [15, true, false], "expected": false},
+        {"args": [18, true, false], "expected": true}
+      ],
+      "hint": "Sem ingresso, o resto não importa. Com ingresso, basta uma das outras duas condições?",
+      "explanation": "O ou aceita qualquer uma das condições, e o e exigiria as duas. Tirar o caso sem ingresso logo no começo deixa a última linha mais simples.",
+      "python": [
+        "def pode_entrar(idade, tem_ingresso, acompanhada):",
+        "    if not tem_ingresso:",
+        "        return False",
+        "    return idade >= 18 or acompanhada"
+      ]
+    },
+    {
+      "id": "tudo-pronto",
+      "title": "Tudo pronto?",
+      "level": "warmUp",
+      "topic": "booleanLogic",
+      "lessonIds": ["md-logica-bool"],
+      "statement": "Cada parte da barragem está marcada como verdadeiro (pronta) ou falso (pendente). Devolva verdadeiro só se todas estiverem prontas. Sem nenhuma parte, nada está pendente: devolva verdadeiro.",
+      "function": "tudo_pronto",
+      "params": ["partes"],
+      "blocks": [
+        {"id": "l1", "text": "para cada pronta em partes:"},
+        {"id": "l2", "text": "se ___:", "gaps": [["pronta", "não pronta"]]},
+        {"id": "l3", "text": "devolva falso"},
+        {"id": "l4", "text": "devolva verdadeiro"},
+        {"id": "x1", "text": "devolva pronta"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 1, "choices": ["não pronta"]},
+        {"block": "l3", "indent": 2},
+        {"block": "l4", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[true, true]], "expected": true},
+        {"args": [[true, false, true]], "expected": false},
+        {"args": [[]], "expected": true},
+        {"args": [[false]], "expected": false}
+      ],
+      "hint": "Uma única parte pendente já decide a resposta. E quando dá para dizer que todas estão prontas?",
+      "explanation": "Para provar que nem todas estão prontas, basta um exemplo. Para dizer que todas estão, é preciso olhar até o fim. Por isso o verdadeiro só vem depois do laço.",
+      "python": [
+        "def tudo_pronto(partes):",
+        "    for pronta in partes:",
+        "        if not pronta:",
+        "            return False",
+        "    return True"
+      ]
+    },
+    {
+      "id": "ano-bissexto",
+      "title": "Ano bissexto",
+      "level": "base",
+      "topic": "booleanLogic",
+      "lessonIds": ["md-logica-bool"],
+      "statement": "Um ano é bissexto quando é múltiplo de 4. A exceção são os múltiplos de 100, que só são bissextos se também forem múltiplos de 400. Devolva verdadeiro ou falso.",
+      "function": "bissexto",
+      "params": ["ano"],
+      "blocks": [
+        {"id": "l1", "text": "se ano % ___ == 0:", "gaps": [["4", "100", "400"]]},
+        {"id": "l2", "text": "devolva verdadeiro"},
+        {"id": "l3", "text": "se ano % ___ == 0:", "gaps": [["100", "400"]]},
+        {"id": "l4", "text": "devolva falso"},
+        {"id": "l5", "text": "devolva ano % 4 == 0"},
+        {"id": "x1", "text": "devolva ano % 100 == 0"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0, "choices": ["400"]},
+        {"block": "l2", "indent": 1},
+        {"block": "l3", "indent": 0, "choices": ["100"]},
+        {"block": "l4", "indent": 1},
+        {"block": "l5", "indent": 0}
+      ],
+      "cases": [
+        {"args": [2024], "expected": true},
+        {"args": [2023], "expected": false},
+        {"args": [1900], "expected": false},
+        {"args": [2000], "expected": true}
+      ],
+      "hint": "Comece pela regra mais específica. O ano 2000 é múltiplo de 4, de 100 e de 400.",
+      "explanation": "Cada teste tira um grupo do caminho: primeiro os múltiplos de 400, depois os outros múltiplos de 100. No fim, sobra a regra comum. A última linha devolve direto o resultado da comparação.",
+      "python": [
+        "def bissexto(ano):",
+        "    if ano % 400 == 0:",
+        "        return True",
+        "    if ano % 100 == 0:",
+        "        return False",
+        "    return ano % 4 == 0"
+      ]
+    },
+    {
+      "id": "em-comum",
+      "title": "O que há em comum",
+      "level": "base",
+      "topic": "lists",
+      "lessonIds": ["md-conjuntos"],
+      "statement": "Dois amigos anotaram suas músicas favoritas. Devolva as que estão nas duas listas, sem repetir, na ordem da primeira.",
+      "function": "em_comum",
+      "params": ["a", "b"],
+      "blocks": [
+        {"id": "l1", "text": "comuns = []"},
+        {"id": "l2", "text": "para cada item em a:"},
+        {"id": "l3", "text": "se item em b ___ não (item em comuns):", "gaps": [["e", "ou"]]},
+        {"id": "l4", "text": "adicione item em comuns"},
+        {"id": "l5", "text": "devolva comuns"},
+        {"id": "x1", "text": "adicione item em b"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1, "choices": ["e"]},
+        {"block": "l4", "indent": 2},
+        {"block": "l5", "indent": 0}
+      ],
+      "cases": [
+        {"args": [["x", "y", "y", "z"], ["y", "z", "w"]], "expected": ["y", "z"]},
+        {"args": [["x"], ["w"]], "expected": []},
+        {"args": [[], ["x"]], "expected": []},
+        {"args": [["z", "x"], ["x", "z"]], "expected": ["z", "x"]}
+      ],
+      "hint": "Um item só entra se cumprir duas exigências: estar na outra lista e ainda não ter entrado.",
+      "explanation": "É a interseção de dois conjuntos. Com listas, cada \"está em\" olha item por item. Com conjuntos de verdade, essa pergunta é quase instantânea.",
+      "python": [
+        "def em_comum(a, b):",
+        "    comuns = []",
+        "    for item in a:",
+        "        if item in b and item not in comuns:",
+        "            comuns.append(item)",
+        "    return comuns"
+      ]
+    },
+    {
+      "id": "da-para-chegar",
+      "title": "Dá para chegar?",
+      "level": "interview",
+      "topic": "search",
+      "lessonIds": ["md-grafos", "ed-pilha-fila"],
+      "statement": "O mapa diz para quais lugares cada lugar tem caminho. Devolva verdadeiro se der para sair da origem e chegar ao destino, passando por quantos lugares precisar. Cuidado: há caminhos que dão voltas.\n\nretire_primeiro(lista) tira o primeiro item e devolve ele.",
+      "function": "chega",
+      "params": ["mapa", "origem", "destino"],
+      "blocks": [
+        {"id": "l1", "text": "fila = [origem]"},
+        {"id": "l2", "text": "vistos = [origem]"},
+        {"id": "l3", "text": "enquanto tamanho(fila) > 0:"},
+        {"id": "l4", "text": "atual = retire_primeiro(fila)"},
+        {"id": "l5", "text": "se atual == destino:"},
+        {"id": "l6", "text": "devolva verdadeiro"},
+        {"id": "l7", "text": "para cada vizinho em mapa[___]:", "gaps": [["origem", "atual"]]},
+        {"id": "l8", "text": "se não (vizinho em vistos):"},
+        {"id": "l9", "text": "adicione vizinho em vistos"},
+        {"id": "l10", "text": "adicione vizinho em fila"},
+        {"id": "l11", "text": "devolva falso"},
+        {"id": "x1", "text": "fila = [vizinho]"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 0},
+        {"block": "l4", "indent": 1},
+        {"block": "l5", "indent": 1},
+        {"block": "l6", "indent": 2},
+        {"block": "l7", "indent": 1, "choices": ["atual"]},
+        {"block": "l8", "indent": 2},
+        {"block": "l9", "indent": 3},
+        {"block": "l10", "indent": 3},
+        {"block": "l11", "indent": 0}
+      ],
+      "cases": [
+        {"args": [{"A": ["B"], "B": ["C"], "C": ["A"], "D": ["A", "E"], "E": [], "F": []}, "A", "C"], "expected": true},
+        {"args": [{"A": ["B"], "B": ["C"], "C": ["A"], "D": ["A", "E"], "E": [], "F": []}, "A", "D"], "expected": false},
+        {"args": [{"A": ["B"], "B": ["C"], "C": ["A"], "D": ["A", "E"], "E": [], "F": []}, "D", "C"], "expected": true},
+        {"args": [{"A": ["B"], "B": ["C"], "C": ["A"], "D": ["A", "E"], "E": [], "F": []}, "D", "F"], "expected": false},
+        {"args": [{"A": ["B"], "B": ["C"], "C": ["A"], "D": ["A", "E"], "E": [], "F": []}, "B", "B"], "expected": true}
+      ],
+      "hint": "Visite um lugar por vez e anote os vizinhos que faltam visitar. Como evitar andar em círculos?",
+      "explanation": "É a busca em largura, ou BFS: a fila guarda o que falta visitar. A lista de vistos impede que uma volta no mapa vire um laço infinito. A mesma ideia encontra o caminho com menos paradas.",
+      "python": [
+        "def chega(mapa, origem, destino):",
+        "    fila = [origem]",
+        "    vistos = [origem]",
+        "    while len(fila) > 0:",
+        "        atual = fila.pop(0)",
+        "        if atual == destino:",
+        "            return True",
+        "        for vizinho in mapa[atual]:",
+        "            if vizinho not in vistos:",
+        "                vistos.append(vizinho)",
+        "                fila.append(vizinho)",
+        "    return False"
+      ]
+    },
+    {
+      "id": "binario-para-numero",
+      "title": "De binário para número",
+      "level": "base",
+      "topic": "loops",
+      "lessonIds": ["arq-bits"],
+      "statement": "Receba uma lista de bits, do mais importante para o menos, e devolva o número que ela representa. [1, 0, 1] é 5: um 4, nenhum 2 e um 1.",
+      "function": "para_número",
+      "params": ["bits"],
+      "blocks": [
+        {"id": "l1", "text": "valor = 0"},
+        {"id": "l2", "text": "para cada bit em bits:"},
+        {"id": "l3", "text": "valor = valor * ___ + bit", "gaps": [["2", "10"]]},
+        {"id": "l4", "text": "devolva valor"},
+        {"id": "x1", "text": "valor = valor + bit"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1, "choices": ["2"]},
+        {"block": "l4", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[1, 0, 1]], "expected": 5},
+        {"args": [[0]], "expected": 0},
+        {"args": [[1, 1, 1, 1]], "expected": 15},
+        {"args": [[1, 0, 0, 0]], "expected": 8}
+      ],
+      "hint": "No sistema decimal, colocar um dígito à direita multiplica o que já existia por 10. E no binário?",
+      "explanation": "A cada bit novo, tudo que já foi lido vale o dobro. Com [1, 0, 1], o valor passa por 1, 2 e 5. Assim, não é preciso calcular nenhuma potência.",
+      "python": [
+        "def para_número(bits):",
+        "    valor = 0",
+        "    for bit in bits:",
+        "        valor = valor * 2 + bit",
+        "    return valor"
+      ]
+    },
+    {
+      "id": "ip-valido",
+      "title": "Esse IP existe?",
+      "level": "base",
+      "topic": "booleanLogic",
+      "lessonIds": ["ip-address"],
+      "statement": "Um endereço IPv4 tem 4 números, cada um de 0 a 255. Receba a lista de números e devolva verdadeiro se ela puder ser um IPv4.",
+      "function": "ip_válido",
+      "params": ["partes"],
+      "blocks": [
+        {"id": "l1", "text": "se tamanho(partes) != 4:"},
+        {"id": "l2", "text": "devolva falso"},
+        {"id": "l3", "text": "para cada n em partes:"},
+        {"id": "l4", "text": "se n < 0 ___ n > ___:", "gaps": [["e", "ou"], ["255", "256"]]},
+        {"id": "l5", "text": "devolva falso"},
+        {"id": "l6", "text": "devolva verdadeiro"},
+        {"id": "x1", "text": "devolva n <= 255"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 1},
+        {"block": "l3", "indent": 0},
+        {"block": "l4", "indent": 1, "choices": ["ou", "255"]},
+        {"block": "l5", "indent": 2},
+        {"block": "l6", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[192, 168, 0, 1]], "expected": true},
+        {"args": [[10, 0, 0, 256]], "expected": false},
+        {"args": [[10, 0, 1]], "expected": false},
+        {"args": [[10, -1, 0, 1]], "expected": false},
+        {"args": [[255, 255, 255, 255]], "expected": true}
+      ],
+      "hint": "Um número pode ser menor que 0 e maior que 255 ao mesmo tempo?",
+      "explanation": "Cada parte ocupa 8 bits, por isso vai de 0 a 255. Para estar fora do intervalo, basta falhar de um lado: é ou. Com e, a condição nunca seria verdadeira.",
+      "python": [
+        "def ip_válido(partes):",
+        "    if len(partes) != 4:",
+        "        return False",
+        "    for n in partes:",
+        "        if n < 0 or n > 255:",
+        "            return False",
+        "    return True"
+      ]
+    },
+    {
+      "id": "de-quem-e-o-erro",
+      "title": "De quem é o erro?",
+      "level": "warmUp",
+      "topic": "conditions",
+      "lessonIds": ["request-response"],
+      "statement": "O app recebeu um código de resposta HTTP, que aqui começa com 2, 4 ou 5. Devolva:\n\n• 500 ou mais: \"erro do servidor\"\n• de 400 a 499: \"erro do cliente\"\n• de 200 a 299: \"deu certo\"",
+      "function": "resultado",
+      "params": ["código"],
+      "blocks": [
+        {"id": "l1", "text": "se código >= ___:", "gaps": [["400", "500"]]},
+        {"id": "l2", "text": "devolva \"erro do servidor\""},
+        {"id": "l3", "text": "senão se código >= ___:", "gaps": [["400", "500"]]},
+        {"id": "l4", "text": "devolva \"erro do cliente\""},
+        {"id": "l5", "text": "senão:"},
+        {"id": "l6", "text": "devolva \"deu certo\""},
+        {"id": "x1", "text": "devolva código"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0, "choices": ["500"]},
+        {"block": "l2", "indent": 1},
+        {"block": "l3", "indent": 0, "choices": ["400"]},
+        {"block": "l4", "indent": 1},
+        {"block": "l5", "indent": 0},
+        {"block": "l6", "indent": 1}
+      ],
+      "cases": [
+        {"args": [200], "expected": "deu certo"},
+        {"args": [404], "expected": "erro do cliente"},
+        {"args": [503], "expected": "erro do servidor"},
+        {"args": [500], "expected": "erro do servidor"},
+        {"args": [400], "expected": "erro do cliente"}
+      ],
+      "hint": "503 também é maior que 400. Qual faixa precisa ser testada antes?",
+      "explanation": "O primeiro dígito diz o tipo da resposta. Saber de quem é o erro ajuda a decidir: num erro do servidor, tentar de novo mais tarde pode funcionar; num erro do cliente, é preciso corrigir o pedido.",
+      "python": [
+        "def resultado(código):",
+        "    if código >= 500:",
+        "        return \"erro do servidor\"",
+        "    elif código >= 400:",
+        "        return \"erro do cliente\"",
+        "    else:",
+        "        return \"deu certo\""
+      ]
+    },
+    {
+      "id": "clientes-da-cidade",
+      "title": "Clientes da cidade",
+      "level": "warmUp",
+      "topic": "lists",
+      "lessonIds": ["bd-indices"],
+      "statement": "Cada cliente da tabela tem um \"nome\" e uma \"cidade\". Devolva os nomes de quem mora na cidade pedida. É o que o banco faz com SELECT nome e WHERE cidade.",
+      "function": "da_cidade",
+      "params": ["clientes", "cidade"],
+      "blocks": [
+        {"id": "l1", "text": "nomes = []"},
+        {"id": "l2", "text": "para cada cliente em clientes:"},
+        {"id": "l3", "text": "se cliente[\"cidade\"] == cidade:"},
+        {"id": "l4", "text": "adicione cliente[___] em nomes", "gaps": [["\"cidade\"", "\"nome\""]]},
+        {"id": "l5", "text": "devolva nomes"},
+        {"id": "x1", "text": "nomes = cliente[\"nome\"]"}
+      ],
+      "solution": [
+        {"block": "l1", "indent": 0},
+        {"block": "l2", "indent": 0},
+        {"block": "l3", "indent": 1},
+        {"block": "l4", "indent": 2, "choices": ["\"nome\""]},
+        {"block": "l5", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[{"nome": "Ana", "cidade": "Recife"}, {"nome": "Bia", "cidade": "Natal"}, {"nome": "Caio", "cidade": "Recife"}], "Recife"], "expected": ["Ana", "Caio"]},
+        {"args": [[{"nome": "Ana", "cidade": "Recife"}, {"nome": "Bia", "cidade": "Natal"}, {"nome": "Caio", "cidade": "Recife"}], "Natal"], "expected": ["Bia"]},
+        {"args": [[{"nome": "Ana", "cidade": "Recife"}, {"nome": "Bia", "cidade": "Natal"}, {"nome": "Caio", "cidade": "Recife"}], "Belém"], "expected": []},
+        {"args": [[], "Natal"], "expected": []}
+      ],
+      "hint": "O WHERE escolhe as linhas, e o SELECT escolhe a coluna. Que linha do código faz cada papel?",
+      "explanation": "O se faz o papel do WHERE, e cliente[\"nome\"], o do SELECT. Sem índice, o banco também olha linha por linha, como este laço. É por isso que índices aceleram a busca.",
+      "python": [
+        "def da_cidade(clientes, cidade):",
+        "    nomes = []",
+        "    for cliente in clientes:",
+        "        if cliente[\"cidade\"] == cidade:",
+        "            nomes.append(cliente[\"nome\"])",
+        "    return nomes"
       ]
     }
   ]
