@@ -39,6 +39,7 @@ dependencies {
     implementation(projects.feature.valley)
     implementation(projects.feature.learn)
     implementation(projects.feature.lesson)
+    implementation(projects.feature.practice)
     implementation(projects.feature.review)
     implementation(projects.feature.backpack)
     implementation(projects.feature.achievements)

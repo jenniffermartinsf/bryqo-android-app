@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
+    <!-- Pergunta -->
+    <string name="feature_practice_exit">Sair do treino</string>
+    <string name="feature_practice_progress_a11y">Pergunta %1$d de %2$d</string>
+    <string name="feature_practice_counter">%1$d/%2$d</string>
+    <!-- Conceito e nível da pergunta -->
+    <string name="feature_practice_question_label">%1$s · %2$s</string>
+    <string name="feature_practice_level_understand">Entender</string>
+    <string name="feature_practice_level_apply">Aplicar</string>
+    <string name="feature_practice_level_interview">Entrevista</string>
+    <string name="feature_practice_verify">VERIFICAR</string>
+    <string name="feature_practice_continue">CONTINUAR</string>
+    <string name="feature_practice_finish">CONCLUIR</string>
+
+    <!-- Conclusão -->
+    <string name="feature_practice_done">Treino concluído!</string>
+    <string name="feature_practice_review_done">Conceito revisado!</string>
+    <plurals name="feature_practice_score">
+        <item quantity="one">%1$d resposta certa de %2$d</item>
+        <item quantity="many">%1$d respostas certas de %2$d</item>
+        <item quantity="other">%1$d respostas certas de %2$d</item>
+    </plurals>
+    <string name="feature_practice_xp">+%1$d XP</string>
+    <string name="feature_practice_no_more_xp">Os quatro primeiros treinos do dia dão XP. Este foi pela prática.</string>
+    <plurals name="feature_practice_streak">
+        <item quantity="one">%1$d dia de sequência</item>
+        <item quantity="many">%1$d dias de sequência</item>
+        <item quantity="other">%1$d dias de sequência</item>
+    </plurals>
+    <string name="feature_practice_firmed_label">Base mais firme</string>
+    <string name="feature_practice_firmed">%1$s firmou o nível %2$s.</string>
+    <string name="feature_practice_close">Voltar</string>
+    <string name="feature_practice_train_more">Treinar mais</string>
+    <string name="feature_practice_read_lesson">Reler a lição</string>
+
+    <!-- Sem perguntas -->
+    <string name="feature_practice_empty_title">Nada para treinar ainda</string>
+    <string name="feature_practice_empty_detail">Conclua uma lição na trilha e o treino começa por ela.</string>
+</resources>
