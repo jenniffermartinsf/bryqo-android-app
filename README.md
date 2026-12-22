@@ -47,7 +47,7 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="docs/screenshots/onboarding.webp" width="200" alt="Boas-vindas: o Brix se apresenta em frente ao vale" /></td>
+<td align="center"><img src="docs/screenshots/onboarding.webp" width="200" alt="Primeira tela: o Brix em frente ao vale e um trecho de código em execução" /></td>
 <td align="center"><img src="docs/screenshots/vale.webp" width="200" alt="Vale em construção, próxima lição e meta do dia" /></td>
 <td align="center"><img src="docs/screenshots/aprender.webp" width="200" alt="Trilha de lições da unidade de recursão" /></td>
 <td align="center"><img src="docs/screenshots/licao.webp" width="200" alt="Questão de múltipla escolha respondida numa lição" /></td>
@@ -91,7 +91,7 @@ Esta é a versão Android, escrita do zero em Kotlin e Jetpack Compose, com as m
 |---|---|
 | **Catálogo de lições** ([`catalog.json`](core/data/src/main/assets/catalog.json)) | Mesmo formato do iOS, mas a fonte agora é este repositório: o app baixa o arquivo pelo GitHub e leva uma cópia no APK para abrir sem internet. Um push na `main` atualiza o conteúdo de quem já tem o app. |
 | **Regras de negócio** | SM-2, busca binária, níveis, corações, sequência, meta diária e conquistas, portados para o módulo [`core:domain`](core/domain) com os mesmos casos de teste. |
-| **Conta** | O mesmo projeto Firebase (`bryqo-app`): e-mail e senha ou conta Google pelo Credential Manager ([`FirebaseAuthRepository`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirebaseAuthRepository.kt)). A conta é obrigatória: depois do onboarding vem o cadastro, e o Perfil tem a opção de sair. |
+| **Conta** | O mesmo projeto Firebase (`bryqo-app`): e-mail e senha ou conta Google pelo Credential Manager ([`FirebaseAuthRepository`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirebaseAuthRepository.kt)). A conta é obrigatória: depois do onboarding e da assinatura vem o cadastro, e o Perfil tem a opção de sair. |
 | **Backup na nuvem** | O mesmo documento `users/{uid}` do Firestore, com os mesmos campos e as mesmas regras de segurança ([`FirestoreCloudBackup`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/FirestoreCloudBackup.kt)): com a mesma conta, o progresso é o mesmo no iPhone e no Android. As revisões agendadas e o histórico por dia também vão; o iOS ignora esses campos e os preserva. As regras ficam em [`firestore.rules`](firestore.rules): campo novo é publicado nelas antes de o app gravar. |
 
 ---
@@ -144,7 +144,8 @@ bryqo-android-app/
 │   ├── designsystem/     # BryqoTheme (só escuro), botões, campo de texto, cartão, pílula, barra, Brix
 │   └── testing/          # Fakes dos repositórios, relógio controlável, MainDispatcherRule
 └── feature/
-    ├── onboarding/       # 8 passos com o Brix: nome, nível, objetivo, quiz e meta
+    ├── onboarding/       # 10 passos com o Brix: demonstração de busca binária, perguntas e plano pessoal
+    ├── paywall/          # Planos, compra, restauração e assinatura vencida
     ├── auth/             # Login e cadastro (e-mail e Google)
     ├── valley/           # Vale: a obra da unidade atual, a próxima lição e a meta do dia
     ├── learn/            # Trilha em zigue-zague por unidade (grafo que contém lição e revisão)
@@ -152,7 +153,7 @@ bryqo-android-app/
     ├── review/           # Revisões: o que fazer agora e a agenda por dia (RecyclerView dentro do Compose)
     ├── backpack/         # Mochila: revisões agendadas (SM-2) e notas offline das lições
     ├── achievements/     # Conquistas: nível, números, últimos 35 dias e marcos
-    └── profile/          # Perfil: foto, nome, números da conta e lembrete diário
+    └── profile/          # Perfil: foto, nome, números da conta, assinatura e lembrete diário
 widget/                   # Glance: uma janela para o vale, com o Brix subindo na barragem conforme o XP do dia
 ```
 
@@ -183,6 +184,7 @@ feature/learn/
 | **`NavigationSuiteScaffold`** | Barra inferior no celular e lateral no tablet, como a `TabView` com `.sidebarAdaptable` do iOS; a barra some com animação durante a lição | O visual da barra segue o Material 3 |
 | **Catálogo offline-first com ETag** | Abre com o cache ou o catálogo do APK; `304` não baixa nada; um catálogo mais antigo, vazio ou inválido nunca substitui o atual | Cache em arquivo, com troca atômica |
 | **Login com Google sem Activity no ViewModel** | O Credential Manager precisa de uma tela para mostrar a escolha da conta; o repositório pega a tela aberta por um [`ForegroundActivity`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/cloud/ForegroundActivity.kt) com referência fraca, e telas e ViewModels continuam sem `Context` | A `Application` precisa criá-lo antes da primeira tela |
+| **Loja atrás de uma interface** | [`SubscriptionRepository`](core/domain/src/main/kotlin/com/jenniffermartinsf/bryqo/domain/subscription/SubscriptionRepository.kt) esconde quem cobra. A versão de desenvolvimento usa uma [loja simulada](core/data/src/debug/kotlin/com/jenniffermartinsf/bryqo/core/data/subscription/SimulatedSubscriptionRepository.kt), que percorre compra, pendência, recusa e vencimento sem cobrar nada | Até a cobrança real existir, a versão de loja compila, mas não vende nem libera o app |
 | **Falhas de rede tipadas** | [`NetworkFailure`](core/data/src/main/kotlin/com/jenniffermartinsf/bryqo/core/data/content/NetworkFailure.kt) decide o que tenta de novo (5xx, 408, 429 com `Retry-After`, timeout) e o que vale reportar, com espera crescente | Mais tipos do que um "erro genérico" |
 | **Nome limitado por code points, sem cortar emoji** | As regras do Firestore contam code points. O `BreakIterator` do JDK 17 separa emojis com ZWJ (👩‍💻), o que o teste pegou; a segmentação ficou no domínio, igual em qualquer JVM | Uma função de segmentação para manter |
 
@@ -207,7 +209,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**168 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**191 testes** na JVM, sem emulador, e **6 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -215,7 +217,8 @@ feature/learn/
 | `BinarySearchEngineTest` | Meio da janela, escolha certa, alvo encontrado, janela esgotada |
 | `GamificationRulesTest` | Sequência (incremento, proteção, perda, virada de mês e 29/02), corações (regeneração a cada 30 min, perda de vários de uma vez), XP, meta diária, revisão, XP da semana, níveis e conquistas |
 | `DisplayNameTest` · `GraphemesTest` | Nome aparado, limite de code points, emojis com ZWJ, bandeiras, tons de pele e acentos inteiros |
-| `LessonUnlockTest` | Próxima lição da unidade, primeira da unidade seguinte, repetição não libera nada |
+| `LessonUnlockTest` | Próxima lição da unidade, primeira da unidade seguinte, repetição não libera nada, unidades abertas para quem já sabe o básico |
+| `StudyPlanTest` · `SubscriptionPlansTest` | Dias da trilha em cada meta, com espaço para o treino; economia e valor por mês do plano anual |
 | `ProgressMergeTest` | Maior valor nos números, união nas coleções (histórico de estudo incluído), maior XP de cada dia, corações da nuvem limitados, meta só do mesmo dia |
 | `CompleteLessonUseCaseTest` | Conclusão atualiza progresso, agenda a revisão e libera a próxima; repetir não rende nada |
 | `SyncProgressUseCaseTest` | Nuvem fora do ar não muda nem grava nada, mesma conta soma os dois lados, primeiro backup, progresso de quem saiu nunca vai para outra conta, de cada lição vale a última revisão feita |
@@ -233,8 +236,9 @@ feature/learn/
 | `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso e desbloqueio da unidade seguinte |
 | `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
 | `AuthErrorsTest` | Senha fraca antes de credencial inválida, senha errada e e-mail sem conta com a mesma mensagem, e-mail em uso, provedor desligado no console, sem internet, tentativas demais, janela do Google fechada |
-| `OnboardingViewModelTest` | Pular a apresentação, passos que esperam resposta, voltar, limite do nome, perfil salvo no fim e escolhas restauradas |
-| `StartDestinationTest` | Onboarding primeiro (com ou sem conta), login para quem está sem conta, trilha com os dois prontos |
+| `OnboardingViewModelTest` · `NumberGuessTest` | Passos que esperam resposta, voltar, limite do nome, plano, perfil salvo no fim e escolhas restauradas; de 1 a 100, todo número sai em até 7 palpites, e respostas contraditórias não travam a tela |
+| `PaywallViewModelTest` | Anual selecionado ao abrir, sem preço não se compra, desistir não é erro, restaurar sem compra, pagamento pendente e primeiro benefício conforme a trava |
+| `StartDestinationTest` | Onboarding primeiro, paywall para quem não assina, cadastro para quem acabou de assinar, login para quem saiu da conta e trilha com tudo pronto |
 | `ReviewAgendaTest` · `ReviewStateTest` | Revisões agrupadas por dia, resumo do que venceu, próxima revisão quando está tudo em dia, lição fora do catálogo ignorada, força da memória |
 | `WidgetStateTest` | Nada antes do onboarding, meta zerada e sequência em risco na virada do dia antes de abrir o app, sequência perdida sem proteção |
 | `ValleyMomentTest` | Um tronco com qualquer XP e o último só com a meta, número vazado até garantir o dia, aviso da noite antes das revisões, toque que abre o que a frase pede |
@@ -272,6 +276,8 @@ Deep links, com o app instalado:
 adb shell am start -a android.intent.action.VIEW -d "bryqo://review"
 ```
 
+> **Assinatura:** o `installDebug` usa uma loja simulada. No paywall, toque em "Assinar" e escolha "Aprovar": nada é cobrado. Em Perfil → "Gerenciar no Google Play" dá para simular o cancelamento e o vencimento.
+
 ---
 
 ## 🗺 Roadmap
@@ -279,9 +285,10 @@ adb shell am start -a android.intent.action.VIEW -d "bryqo://review"
 O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
 
 - [x] **Fundação:** build multimódulo, CI, domínio portado com testes, Room, DataStore, catálogo remoto, design system e navegação
-- [x] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 8 passos
+- [x] **Telas principais:** mapa da trilha, Vale, passos da lição, revisão com agenda em `RecyclerView`, onboarding em 10 passos
 - [ ] **Nuvem e conta:** ~~Firebase Auth, login com Google e sincronização com o Firestore~~ (feito), ~~excluir conta~~ (feito), login com Apple
 - [x] **Fora do app:** lembrete diário com WorkManager e widget com Glance
+- [ ] **Assinatura:** ~~onboarding novo e paywall com loja simulada~~ (feito), treino do dia, desafios de código e cobrança real
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
 - [ ] **Versão 2:** ranking semanal entre amigos
 
