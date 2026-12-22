@@ -37,6 +37,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Edit
@@ -81,6 +82,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -230,6 +232,8 @@ internal fun ProfileContent(
             }
             SectionTitle(stringResource(R.string.feature_profile_notifications_section))
             ReminderCard(uiState, onReminderChange)
+            SectionTitle(stringResource(R.string.feature_profile_legal_section))
+            LegalCard()
             SignOutButton(onClick = { confirmingSignOut = true })
             if (uiState.account != null) DeleteAccountButton(onClick = { confirmingDelete = true })
         }
@@ -257,7 +261,7 @@ internal fun ProfileContent(
     if (confirmingDelete && account != null) {
         DeleteAccountDialog(
             hasPassword = account.hasPassword,
-            isSubscribed = uiState.subscription != null,
+            isSubscribed = uiState.subscription?.isPurchase == true,
             onManageSubscription = onManageSubscription,
             status = deleteStatus,
             onConfirm = onDeleteAccount,
@@ -795,7 +799,6 @@ private fun AccountRow(
 @Composable
 private fun SubscriptionCard(subscription: SubscriptionStatus.Active, currentYear: Int, onManage: () -> Unit) {
     val colors = BryqoTheme.colors
-    val until = subscriptionDateLabel(subscription.until, currentYear)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -809,22 +812,75 @@ private fun SubscriptionCard(subscription: SubscriptionStatus.Active, currentYea
                 when (subscription.period) {
                     PlanPeriod.ANNUAL -> R.string.feature_profile_subscription_annual
                     PlanPeriod.MONTHLY -> R.string.feature_profile_subscription_monthly
+                    null -> R.string.feature_profile_subscription_granted
                 },
             ),
-            value = stringResource(
-                if (subscription.willRenew) {
-                    R.string.feature_profile_subscription_renews
-                } else {
-                    R.string.feature_profile_subscription_ends
-                },
-                until,
-            ),
+            value = subscriptionValue(subscription, currentYear),
             valueMaxLines = 2,
         ) { Spacer(Modifier.width(12.dp)) }
-        HorizontalDivider(color = colors.border)
-        TextButton(onClick = onManage, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(stringResource(R.string.feature_profile_subscription_manage))
+        if (subscription.isPurchase) {
+            HorizontalDivider(color = colors.border)
+            TextButton(onClick = onManage, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.feature_profile_subscription_manage))
+            }
         }
+    }
+}
+
+/** O Google nem sempre informa a data: sem ela, o cartão diz só o que se sabe. */
+@Composable
+private fun subscriptionValue(subscription: SubscriptionStatus.Active, currentYear: Int): String {
+    val until = subscription.until?.let { subscriptionDateLabel(it, currentYear) }
+    return when {
+        until != null && subscription.willRenew -> stringResource(R.string.feature_profile_subscription_renews, until)
+        until != null -> stringResource(R.string.feature_profile_subscription_ends, until)
+        subscription.willRenew -> stringResource(R.string.feature_profile_subscription_renews_no_date)
+        subscription.isPurchase -> stringResource(R.string.feature_profile_subscription_ends_no_date)
+        else -> stringResource(R.string.feature_profile_subscription_granted_no_date)
+    }
+}
+
+@Composable
+private fun LegalCard() {
+    val colors = BryqoTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(colors.surface, CardShape)
+            .border(1.dp, colors.border, CardShape),
+    ) {
+        LegalRow(R.string.feature_profile_privacy, R.string.feature_profile_privacy_url)
+        HorizontalDivider(color = colors.border)
+        LegalRow(R.string.feature_profile_terms, R.string.feature_profile_terms_url)
+    }
+}
+
+@Composable
+private fun LegalRow(label: Int, url: Int) {
+    val uriHandler = LocalUriHandler.current
+    val address = stringResource(url)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            // Sem navegador no aparelho não há o que abrir: melhor nada do que fechar o app.
+            .clickable(role = Role.Button) { runCatching { uriHandler.openUri(address) } }
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 16.dp),
+    ) {
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.titleMedium,
+            color = BryqoTheme.colors.textPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            Icons.AutoMirrored.Rounded.OpenInNew,
+            contentDescription = null,
+            tint = BryqoTheme.colors.textSecondary,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 

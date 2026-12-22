@@ -13,8 +13,14 @@ sealed interface SubscriptionStatus {
     /** A loja ainda está confirmando o pagamento: não libera o app. */
     data object Pending : SubscriptionStatus
 
-    /** [until] é a próxima renovação ou, sem [willRenew], o último dia de acesso. */
-    data class Active(val period: PlanPeriod, val until: LocalDate, val willRenew: Boolean = true) : SubscriptionStatus
+    /**
+     * [until] é a próxima renovação ou, sem [willRenew], o último dia de acesso; `null` quando a
+     * loja não informa a data. Sem [period], o acesso foi liberado sem compra.
+     */
+    data class Active(val period: PlanPeriod?, val until: LocalDate?, val willRenew: Boolean = true) :
+        SubscriptionStatus {
+        val isPurchase: Boolean get() = period != null
+    }
 }
 
 enum class PlanPeriod(val months: Int) { ANNUAL(12), MONTHLY(1) }

@@ -52,6 +52,10 @@
     <string name="feature_profile_subscription_monthly">Plano mensal</string>
     <string name="feature_profile_subscription_renews">Renova em %1$s</string>
     <string name="feature_profile_subscription_ends">Acesso até %1$s</string>
+    <string name="feature_profile_subscription_granted">Acesso liberado</string>
+    <string name="feature_profile_subscription_renews_no_date">Renovação automática</string>
+    <string name="feature_profile_subscription_ends_no_date">Não vai renovar</string>
+    <string name="feature_profile_subscription_granted_no_date">Sem cobrança</string>
     <string name="feature_profile_subscription_manage">Gerenciar no Google Play</string>
     <string name="feature_profile_back">Voltar</string>
     <string name="feature_profile_notifications_section">Notificações</string>
@@ -63,6 +67,13 @@
     <string name="feature_profile_sign_out_message">Seu progresso continua salvo neste aparelho. Para voltar a estudar, é só entrar de novo.</string>
     <string name="feature_profile_sign_out_confirm">Sair</string>
     <string name="feature_profile_sign_out_cancel">Continuar conectado</string>
+
+    <!-- Documentos -->
+    <string name="feature_profile_legal_section">Documentos</string>
+    <string name="feature_profile_privacy">Política de privacidade</string>
+    <string name="feature_profile_terms">Termos de uso</string>
+    <string name="feature_profile_privacy_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/privacidade/</string>
+    <string name="feature_profile_terms_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/termos/</string>
 
     <!-- Excluir conta -->
     <string name="feature_profile_delete">Excluir conta</string>
