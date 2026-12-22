@@ -16,6 +16,7 @@
     <!-- Conclusão -->
     <string name="feature_practice_done">Treino concluído!</string>
     <string name="feature_practice_review_done">Conceito revisado!</string>
+    <string name="feature_practice_training_challenge_solved">Desafio de código resolvido</string>
     <plurals name="feature_practice_score">
         <item quantity="one">%1$d resposta certa de %2$d</item>
         <item quantity="many">%1$d respostas certas de %2$d</item>
@@ -37,4 +38,95 @@
     <!-- Sem perguntas -->
     <string name="feature_practice_empty_title">Nada para treinar ainda</string>
     <string name="feature_practice_empty_detail">Conclua uma lição na trilha e o treino começa por ela.</string>
+
+    <!-- Desafio -->
+    <string name="feature_practice_challenge_exit">Sair do desafio</string>
+    <string name="feature_practice_challenge_skip">Pular desafio</string>
+    <string name="feature_practice_challenge_warm_up">Aquecimento</string>
+    <string name="feature_practice_challenge_base">Base</string>
+    <string name="feature_practice_example">Exemplo: %1$s → %2$s</string>
+    <string name="feature_practice_blocks_label">Blocos</string>
+    <string name="feature_practice_run">EXECUTAR</string>
+    <string name="feature_practice_editor_empty">Toque nos blocos para montar a função. Alguns não servem.</string>
+    <string name="feature_practice_line_position">linha %1$d, nível %2$d</string>
+    <string name="feature_practice_block_add">adicionar ao código</string>
+    <string name="feature_practice_gap_name">lacuna</string>
+    <string name="feature_practice_gap_empty">Lacuna vazia. Toque para escolher.</string>
+    <string name="feature_practice_gap_filled">Lacuna: %1$s. Toque para trocar.</string>
+    <string name="feature_practice_tool_up">Mover para cima</string>
+    <string name="feature_practice_tool_down">Mover para baixo</string>
+    <string name="feature_practice_tool_outdent">Tirar recuo</string>
+    <string name="feature_practice_tool_indent">Recuar</string>
+    <string name="feature_practice_tool_remove">Remover linha</string>
+
+    <!-- Resultado -->
+    <string name="feature_practice_not_ready">Ainda não dá para executar</string>
+    <string name="feature_practice_wrong">O resultado não bateu</string>
+    <string name="feature_practice_crashed">O código parou na linha %1$d</string>
+    <string name="feature_practice_case_input">Entrada: %1$s</string>
+    <string name="feature_practice_case_expected">Esperado: %1$s</string>
+    <string name="feature_practice_case_actual">Veio: %1$s</string>
+    <string name="feature_practice_case_nothing">nada (nenhum devolva foi executado)</string>
+    <string name="feature_practice_hint">Ver uma dica</string>
+    <string name="feature_practice_see_solution">Ver a solução</string>
+    <string name="feature_practice_challenge_solved">Seu código funciona!</string>
+    <string name="feature_practice_challenge_revealed">Uma solução possível</string>
+    <string name="feature_practice_challenge_copied">Isso mesmo!</string>
+    <string name="feature_practice_challenge_tomorrow">Você viu a solução hoje. Amanhã o desafio volta, valendo XP.</string>
+    <string name="feature_practice_pseudocode">Código</string>
+    <string name="feature_practice_python">Python</string>
+    <string name="feature_practice_see_python">Ver em Python</string>
+    <string name="feature_practice_challenge_unavailable_title">Desafio fechado</string>
+    <string name="feature_practice_challenge_unavailable_detail">Ele abre quando você concluir as lições que ensinam o que ele usa.</string>
+
+    <!-- Problemas do código -->
+    <string name="feature_practice_problem_empty_program">Monte o código tocando nos blocos.</string>
+    <string name="feature_practice_problem_empty_gap">Falta escolher um valor na linha destacada.</string>
+    <string name="feature_practice_problem_empty_body">Falta uma linha dentro do trecho destacado. Coloque um bloco abaixo dele, com mais recuo.</string>
+    <string name="feature_practice_problem_indent">A linha destacada está recuada demais.</string>
+    <string name="feature_practice_problem_else">Todo senão precisa de um se antes dele, com o mesmo recuo.</string>
+    <string name="feature_practice_problem_unreadable">Não deu para entender a linha destacada.</string>
+    <string name="feature_practice_problem_not_finished">Seu código não terminou. O laço tem uma saída?</string>
+    <string name="feature_practice_problem_too_many_calls">A função chamou a si mesma vezes demais. Existe um caso que faz ela parar?</string>
+    <string name="feature_practice_problem_unknown_name">%1$s ainda não tem valor nesta linha.</string>
+    <string name="feature_practice_problem_empty_list">A lista está vazia, e você pediu um item dela.</string>
+    <string name="feature_practice_problem_empty_text">O texto está vazio, e você pediu uma letra dele.</string>
+    <string name="feature_practice_problem_negative_position">As posições começam em 0, e você pediu a posição %1$d.</string>
+    <plurals name="feature_practice_problem_list_range">
+        <item quantity="one">A lista tem %1$d item e você pediu o %2$dº.</item>
+        <item quantity="many">A lista tem %1$d itens e você pediu o %2$dº.</item>
+        <item quantity="other">A lista tem %1$d itens e você pediu o %2$dº.</item>
+    </plurals>
+    <plurals name="feature_practice_problem_text_range">
+        <item quantity="one">O texto tem %1$d letra e você pediu a %2$dª.</item>
+        <item quantity="many">O texto tem %1$d letras e você pediu a %2$dª.</item>
+        <item quantity="other">O texto tem %1$d letras e você pediu a %2$dª.</item>
+    </plurals>
+    <string name="feature_practice_problem_missing_key">O dicionário não tem a chave %1$s.</string>
+    <string name="feature_practice_problem_zero">Não dá para dividir por zero.</string>
+    <string name="feature_practice_problem_type">Esta conta ou comparação mistura tipos que não combinam, como texto e número.</string>
+    <string name="feature_practice_problem_too_big">Um valor cresceu demais. O laço tem uma saída?</string>
+
+    <!-- Oficina -->
+    <string name="feature_practice_workshop_title">Oficina do Brix</string>
+    <string name="feature_practice_workshop_description">Monte o código com blocos, execute e veja se funciona.</string>
+    <plurals name="feature_practice_workshop_count">
+        <item quantity="one">%1$d de %2$d desafio resolvido</item>
+        <item quantity="many">%1$d de %2$d desafios resolvidos</item>
+        <item quantity="other">%1$d de %2$d desafios resolvidos</item>
+    </plurals>
+    <string name="feature_practice_workshop_solved">Resolvido</string>
+    <string name="feature_practice_workshop_locked">Abre depois de: %1$s</string>
+    <string name="feature_practice_workshop_resting">Você viu a solução hoje. Volta a valer XP amanhã.</string>
+    <string name="feature_practice_workshop_no_match">Nenhum desafio combina com esses filtros.</string>
+    <string name="feature_practice_topic_conditions">Condições</string>
+    <string name="feature_practice_topic_loops">Laços</string>
+    <string name="feature_practice_topic_texts">Textos</string>
+    <string name="feature_practice_topic_lists">Listas</string>
+    <string name="feature_practice_topic_search">Busca</string>
+    <string name="feature_practice_topic_sorting">Ordenação</string>
+    <string name="feature_practice_topic_stacks">Pilhas e filas</string>
+    <string name="feature_practice_topic_dictionaries">Dicionários</string>
+    <string name="feature_practice_topic_recursion">Recursão</string>
+    <string name="feature_practice_topic_boolean">Lógica booleana</string>
 </resources>
