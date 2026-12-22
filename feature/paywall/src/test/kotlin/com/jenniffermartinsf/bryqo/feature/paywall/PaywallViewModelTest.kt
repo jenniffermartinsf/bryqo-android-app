@@ -1,0 +1,122 @@
+package com.jenniffermartinsf.bryqo.feature.paywall
+
+import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
+import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeSubscriptionRepository
+import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
+import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
+import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
+import com.jenniffermartinsf.bryqo.domain.subscription.Price
+import com.jenniffermartinsf.bryqo.domain.subscription.PurchaseResult
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
+import java.math.BigDecimal
+import java.time.LocalDate
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class PaywallViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val store = FakeSubscriptionRepository()
+
+    private fun viewModel(handle: SavedStateHandle = SavedStateHandle()) = PaywallViewModel(
+        subscriptionRepository = store,
+        progressRepository = FakeProgressRepository(),
+        preferencesRepository = FakePreferencesRepository(),
+        contentRepository = FakeContentRepository(),
+        authRepository = FakeAuthRepository(),
+        savedStateHandle = handle,
+    )
+
+    @Test
+    fun `the annual plan comes selected and buying uses the chosen one`() = runTest {
+        val handle = SavedStateHandle()
+        val viewModel = viewModel(handle)
+        viewModel.uiState.test {
+            assertEquals(PlanPeriod.ANNUAL, expectMostRecentItem()?.selected)
+            viewModel.onSelect(PlanPeriod.MONTHLY)
+            viewModel.onSubscribe()
+            assertEquals(listOf("plans", "purchase:MONTHLY"), store.calls)
+            cancelAndIgnoreRemainingEvents()
+        }
+        viewModel(handle).uiState.test {
+            assertEquals(PlanPeriod.MONTHLY, expectMostRecentItem()?.selected)
+        }
+    }
+
+    @Test
+    fun `without prices nothing can be bought until a retry works`() = runTest {
+        val plans = store.plans
+        store.plans = null
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            assertEquals(PlansUi.Unavailable, expectMostRecentItem()?.plans)
+            viewModel.onSubscribe()
+            assertEquals(listOf("plans"), store.calls)
+
+            store.plans = plans
+            viewModel.loadPlans()
+            assertTrue(expectMostRecentItem()!!.canSubscribe)
+        }
+    }
+
+    @Test
+    fun `giving up is not an error but a refused payment is`() = runTest {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            store.purchaseResult = PurchaseResult.CANCELLED
+            viewModel.onSubscribe()
+            assertNull(expectMostRecentItem()?.message)
+
+            store.purchaseResult = PurchaseResult.FAILED
+            viewModel.onSubscribe()
+            assertEquals(PaywallMessage.PURCHASE_FAILED, expectMostRecentItem()?.message)
+        }
+    }
+
+    @Test
+    fun `restoring without a purchase explains what happened`() = runTest {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            viewModel.onRestore()
+            assertEquals(PaywallMessage.NOTHING_TO_RESTORE, expectMostRecentItem()?.message)
+        }
+    }
+
+    @Test
+    fun `a pending or active subscription cannot be bought again`() = runTest {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            store.state.value = SubscriptionStatus.Pending
+            assertFalse(expectMostRecentItem()!!.canSubscribe)
+            store.state.value = SubscriptionStatus.Active(PlanPeriod.ANNUAL, LocalDate.of(2027, 12, 22))
+            assertFalse(expectMostRecentItem()!!.canSubscribe)
+        }
+    }
+
+    @Test
+    fun `the first of three benefits answers what held the learner back`() {
+        val first = LearningObstacle.entries.associateWith { PaywallBenefit.orderFor(it).first() }
+        assertEquals(PaywallBenefit.CHALLENGES, first[LearningObstacle.CANT_DO_ALONE])
+        assertEquals(PaywallBenefit.DAILY_TRAINING, first[LearningObstacle.KEEPS_STOPPING])
+        assertEquals(PaywallBenefit.REVIEWS, first[LearningObstacle.FORGETS])
+        assertEquals(PaywallBenefit.FUNDAMENTALS, first[LearningObstacle.NOT_STARTED])
+        assertEquals(3, PaywallBenefit.orderFor(LearningObstacle.FORGETS).distinct().size)
+    }
+
+    @Test
+    fun `prices follow the brazilian format`() {
+        val price = Price(BigDecimal("99.90"), "BRL").format().replace('\u00A0', ' ')
+        assertEquals("R$ 99,90", price)
+    }
+}

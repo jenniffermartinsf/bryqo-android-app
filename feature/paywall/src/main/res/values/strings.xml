@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
+    <!-- Título, conforme o objetivo -->
+    <string name="feature_paywall_title_foundation">%1$s, sua base começa hoje.</string>
+    <string name="feature_paywall_title_interviews">%1$s, chegue à entrevista com a base firme.</string>
+    <string name="feature_paywall_title_gaps">%1$s, vamos fechar essas lacunas.</string>
+    <string name="feature_paywall_title_review">%1$s, traga os fundamentos de volta.</string>
+    <string name="feature_paywall_title_no_name">Sua base começa hoje.</string>
+    <string name="feature_paywall_subtitle">Treine lógica na palma da mão.</string>
+
+    <!-- Assinatura vencida -->
+    <string name="feature_paywall_title_expired">%1$s, sua base está guardada.</string>
+    <string name="feature_paywall_title_expired_no_name">Sua base está guardada.</string>
+    <string name="feature_paywall_expired_streak">%1$s e %2$s esperam por você.</string>
+    <string name="feature_paywall_expired_lessons_only">%1$s à sua espera.</string>
+    <string name="feature_paywall_expired_nothing">Assine de novo para continuar de onde parou.</string>
+    <plurals name="feature_paywall_lessons" tools:ignore="MissingQuantity">
+        <item quantity="one">%1$d lição concluída</item>
+        <item quantity="other">%1$d lições concluídas</item>
+    </plurals>
+    <plurals name="feature_paywall_streak" tools:ignore="MissingQuantity">
+        <item quantity="one">%1$d dia de sequência</item>
+        <item quantity="other">%1$d dias de sequência</item>
+    </plurals>
+
+    <!-- Benefícios -->
+    <string name="feature_paywall_benefit_challenges">Desafios com código que você monta e executa</string>
+    <string name="feature_paywall_benefit_training">Treino novo todo dia, em poucos minutos</string>
+    <string name="feature_paywall_benefit_fundamentals">%1$d fundamentos em %2$d lições, do zero</string>
+    <string name="feature_paywall_benefit_reviews">Revisão pouco antes de você esquecer</string>
+
+    <!-- Prova social de verdade: trocar por avaliações reais quando existirem, nunca por inventadas -->
+    <string name="feature_paywall_first_class">O Bryqo está começando agora. Assine e faça parte da primeira turma.</string>
+
+    <!-- Planos -->
+    <string name="feature_paywall_annual">Anual</string>
+    <string name="feature_paywall_monthly">Mensal</string>
+    <string name="feature_paywall_savings">Economize %1$d%%</string>
+    <string name="feature_paywall_annual_price">%1$s por ano</string>
+    <string name="feature_paywall_monthly_price">%1$s por mês</string>
+    <string name="feature_paywall_monthly_equivalent">equivale a %1$s por mês</string>
+    <string name="feature_paywall_loading">Carregando os planos</string>
+    <string name="feature_paywall_unavailable">Não conseguimos carregar os planos.</string>
+    <string name="feature_paywall_retry">Tentar de novo</string>
+
+    <!-- Compra -->
+    <string name="feature_paywall_subscribe">Assinar</string>
+    <string name="feature_paywall_subscribe_annual">Assinar por %1$s/ano</string>
+    <string name="feature_paywall_subscribe_monthly">Assinar por %1$s/mês</string>
+    <string name="feature_paywall_legal_annual">O Bryqo funciona por assinatura. Renova por %1$s a cada ano até você cancelar. Cancele quando quiser no Google Play.</string>
+    <string name="feature_paywall_legal_monthly">O Bryqo funciona por assinatura. Renova por %1$s a cada mês até você cancelar. Cancele quando quiser no Google Play.</string>
+    <string name="feature_paywall_pending">Seu pagamento está sendo confirmado. Liberamos o app assim que o Google avisar.</string>
+    <string name="feature_paywall_purchase_failed">A compra não foi concluída. Tente de novo.</string>
+    <string name="feature_paywall_nothing_to_restore">Não encontramos uma assinatura nesta conta do Google Play.</string>
+    <string name="feature_paywall_restore_failed">Não deu para consultar o Google Play. Confira a internet e tente de novo.</string>
+
+    <!-- Links -->
+    <string name="feature_paywall_restore">Restaurar compra</string>
+    <string name="feature_paywall_privacy">Privacidade</string>
+    <string name="feature_paywall_sign_in">Já tenho conta</string>
+    <string name="feature_paywall_account">Minha conta</string>
+    <string name="feature_paywall_privacy_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/privacidade/</string>
+</resources>

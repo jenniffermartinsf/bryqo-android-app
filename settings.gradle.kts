@@ -36,6 +36,7 @@ include(":core:designsystem")
 include(":core:testing")
 
 include(":feature:onboarding")
+include(":feature:paywall")
 include(":feature:auth")
 include(":feature:valley")
 include(":feature:learn")
