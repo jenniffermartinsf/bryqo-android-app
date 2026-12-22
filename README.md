@@ -246,6 +246,7 @@ feature/learn/
 | `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada, sair da conta mantendo o progresso, excluir a conta com cada falha explicada, reenvio do e-mail de confirmação (enviado, limite de tentativas, erro); foto reduzida a 512 px no aparelho |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade, vale completo, meta diária, firmeza de cada obra e catálogo vazio |
+| `DioramaMotionTest` | Represa cresce a cada lição e só fica completa no fim, câmera nunca passa da borda da paisagem, roda sem saltos, vaga-lumes dentro da cena e revezando o brilho |
 | `LessonFlowTest` · `LessonViewModelTest` | Verificar só com resposta, erro custa um coração na hora, ordem exata na ordenação, rastreio que revela o valor certo e cobra os erros no fim, busca binária que estreita a janela, retorno legível com o último coração, lição e revisão salvas no fim |
 | `LearnViewModelTest` | Estado das lições e das unidades, lição atual, progresso, desbloqueio da unidade seguinte, estado do treino e da Oficina |
 | `AccountRulesTest` · `AuthViewModelsTest` | Formato do e-mail, senha de 8 caracteres, validação antes da nuvem, erros viram aviso, Google cancelado não mostra nada, recuperar senha |
