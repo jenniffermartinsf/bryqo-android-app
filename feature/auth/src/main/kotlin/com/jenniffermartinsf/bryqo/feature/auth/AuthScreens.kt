@@ -126,6 +126,7 @@ internal fun LoginContent(
             },
             enabled = !uiState.isLoading,
         )
+        LegalNotice()
     }
 }
 
@@ -233,6 +234,7 @@ internal fun SignUpContent(
             },
             enabled = !uiState.isLoading,
         )
+        LegalNotice()
     }
 }
 

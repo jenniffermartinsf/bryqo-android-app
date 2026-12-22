@@ -45,4 +45,12 @@
     <string name="feature_auth_message_network">Sem conexão. Confira a internet e tente de novo.</string>
     <string name="feature_auth_message_unknown">Algo deu errado. Tente de novo.</string>
     <string name="feature_auth_message_reset_sent">Enviamos um link para redefinir a senha no seu e-mail.</string>
+
+    <!-- Aviso legal abaixo do botão: "Ao continuar, você concorda com os Termos de uso e a Política de privacidade." -->
+    <string name="feature_auth_legal_start">Ao continuar, você concorda com os</string>
+    <string name="feature_auth_legal_terms">Termos de uso</string>
+    <string name="feature_auth_legal_middle">&#160;e a</string>
+    <string name="feature_auth_legal_privacy">Política de privacidade</string>
+    <string name="feature_auth_legal_terms_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/termos/</string>
+    <string name="feature_auth_legal_privacy_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/privacidade/</string>
 </resources>

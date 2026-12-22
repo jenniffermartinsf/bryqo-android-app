@@ -51,10 +51,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
@@ -253,4 +258,31 @@ internal fun emailErrorText(error: FieldError?): String? = when (error) {
     FieldError.REQUIRED -> stringResource(R.string.feature_auth_error_email_required)
     FieldError.INVALID_EMAIL -> stringResource(R.string.feature_auth_error_email_invalid)
     else -> null
+}
+
+/** Entrar pelo Google também cria a conta, então o aviso aparece nas duas telas. */
+@Composable
+internal fun LegalNotice() {
+    val linkStyle = TextLinkStyles(SpanStyle(color = BryqoTheme.colors.river, fontWeight = FontWeight.SemiBold))
+    val terms = stringResource(R.string.feature_auth_legal_terms)
+    val termsUrl = stringResource(R.string.feature_auth_legal_terms_url)
+    val privacy = stringResource(R.string.feature_auth_legal_privacy)
+    val privacyUrl = stringResource(R.string.feature_auth_legal_privacy_url)
+    Text(
+        buildAnnotatedString {
+            append(stringResource(R.string.feature_auth_legal_start))
+            append(' ')
+            withLink(LinkAnnotation.Url(termsUrl, linkStyle)) { append(terms) }
+            append(stringResource(R.string.feature_auth_legal_middle))
+            append(' ')
+            withLink(LinkAnnotation.Url(privacyUrl, linkStyle)) { append(privacy) }
+            append('.')
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = BryqoTheme.colors.textSecondary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp),
+    )
 }
