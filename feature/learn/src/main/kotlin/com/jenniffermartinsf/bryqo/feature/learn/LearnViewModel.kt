@@ -2,6 +2,8 @@ package com.jenniffermartinsf.bryqo.feature.learn
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeStatus
+import com.jenniffermartinsf.bryqo.domain.challenge.Workshop
 import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
 import com.jenniffermartinsf.bryqo.domain.learning.LessonUnlock
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
@@ -10,6 +12,7 @@ import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.ObserveTrainingStatusUseCase
+import com.jenniffermartinsf.bryqo.domain.usecase.ObserveWorkshopUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
@@ -24,6 +27,7 @@ class LearnViewModel @Inject constructor(
     progressRepository: ProgressRepository,
     reviewRepository: ReviewRepository,
     observeTrainingStatus: ObserveTrainingStatusUseCase,
+    observeWorkshop: ObserveWorkshopUseCase,
     clock: Clock,
 ) : ViewModel() {
     val uiState: StateFlow<LearnUiState> = combine(
@@ -31,11 +35,13 @@ class LearnViewModel @Inject constructor(
         progressRepository.userState,
         reviewRepository.observeDueCount(clock.instant()),
         observeTrainingStatus(),
-    ) { units, user, dueCount, training ->
+        observeWorkshop(),
+    ) { units, user, dueCount, training, workshop ->
         LearnUiState.Ready(
             units = units.toUi(user.progress.completedLessonIds, user.opensAllUnits),
             dueReviewCount = dueCount,
             training = training,
+            workshop = workshop.toUi(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearnUiState.Loading)
 }
@@ -43,7 +49,21 @@ class LearnViewModel @Inject constructor(
 sealed interface LearnUiState {
     data object Loading : LearnUiState
 
-    data class Ready(val units: List<UnitUi>, val dueReviewCount: Int, val training: TrainingStatus) : LearnUiState
+    data class Ready(
+        val units: List<UnitUi>,
+        val dueReviewCount: Int,
+        val training: TrainingStatus,
+        /** Sem desafios no conteúdo, a Oficina não aparece. */
+        val workshop: WorkshopUi? = null,
+    ) : LearnUiState
+}
+
+data class WorkshopUi(val solved: Int, val total: Int, val isLocked: Boolean)
+
+private fun Workshop.toUi(): WorkshopUi? = if (items.isEmpty()) {
+    null
+} else {
+    WorkshopUi(solvedCount, items.size, isLocked = items.all { it.status == ChallengeStatus.LOCKED })
 }
 
 enum class UnitStatus { COMPLETED, ACTIVE, LOCKED }

@@ -23,8 +23,10 @@ import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.onboardingScree
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.paywallScreen
 import com.jenniffermartinsf.bryqo.feature.practice.navigation.ConceptReviewRoute
+import com.jenniffermartinsf.bryqo.feature.practice.navigation.navigateToChallenge
 import com.jenniffermartinsf.bryqo.feature.practice.navigation.navigateToConceptReview
 import com.jenniffermartinsf.bryqo.feature.practice.navigation.navigateToTraining
+import com.jenniffermartinsf.bryqo.feature.practice.navigation.navigateToWorkshop
 import com.jenniffermartinsf.bryqo.feature.practice.navigation.practiceScreens
 import com.jenniffermartinsf.bryqo.feature.profile.navigation.accountScreen
 import com.jenniffermartinsf.bryqo.feature.profile.navigation.navigateToAccount
@@ -104,12 +106,14 @@ fun BryqoNavHost(
             onLessonClick = { navController.navigateToLesson(it) },
             onReviewClick = { navController.navigateToReview() },
             onTrainingClick = { navController.navigateToTraining() },
+            onWorkshopClick = { navController.navigateToWorkshop() },
         ) {
             lessonScreen(onClose = { navController.popBackStack() })
             practiceScreens(
                 onClose = { navController.popBackStack() },
                 onLessonReview = { navController.navigate(LessonRoute(it, isReview = true), replacingConceptReview) },
                 onReadLesson = { navController.navigate(LessonRoute(it), replacingConceptReview) },
+                onChallengeClick = { navController.navigateToChallenge(it) },
             )
             reviewScreen(
                 onLessonClick = { navController.navigateToConceptReview(it) },

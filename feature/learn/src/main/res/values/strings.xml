@@ -10,6 +10,15 @@
     </plurals>
     <string name="feature_learn_reviews_description">Revise agora para não esquecer o que aprendeu.</string>
 
+    <!-- Oficina -->
+    <string name="feature_learn_workshop_title">Oficina do Brix</string>
+    <string name="feature_learn_workshop_locked">Desafios de código. O primeiro abre com as lições.</string>
+    <plurals name="feature_learn_workshop_progress">
+        <item quantity="one">%1$d de %2$d desafio de código resolvido.</item>
+        <item quantity="many">%1$d de %2$d desafios de código resolvidos.</item>
+        <item quantity="other">%1$d de %2$d desafios de código resolvidos.</item>
+    </plurals>
+
     <!-- Unidades -->
     <string name="feature_learn_unit_label">Unidade %1$02d</string>
     <string name="feature_learn_unit_active">Ativa</string>

@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
@@ -41,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -84,10 +86,11 @@ internal fun LearnScreen(
     onLessonClick: (String) -> Unit,
     onReviewClick: () -> Unit,
     onTrainingClick: () -> Unit,
+    onWorkshopClick: () -> Unit,
     viewModel: LearnViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    LearnContent(uiState, onLessonClick, onReviewClick, onTrainingClick)
+    LearnContent(uiState, onLessonClick, onReviewClick, onTrainingClick, onWorkshopClick)
 }
 
 @Composable
@@ -96,6 +99,7 @@ internal fun LearnContent(
     onLessonClick: (String) -> Unit,
     onReviewClick: () -> Unit,
     onTrainingClick: () -> Unit,
+    onWorkshopClick: () -> Unit,
 ) {
     Box(
         contentAlignment = Alignment.TopCenter,
@@ -105,7 +109,7 @@ internal fun LearnContent(
     ) {
         when (uiState) {
             LearnUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            is LearnUiState.Ready -> LearnTrail(uiState, onLessonClick, onReviewClick, onTrainingClick)
+            is LearnUiState.Ready -> LearnTrail(uiState, onLessonClick, onReviewClick, onTrainingClick, onWorkshopClick)
         }
     }
 }
@@ -116,6 +120,7 @@ private fun LearnTrail(
     onLessonClick: (String) -> Unit,
     onReviewClick: () -> Unit,
     onTrainingClick: () -> Unit,
+    onWorkshopClick: () -> Unit,
 ) {
     val listState = rememberLazyListState()
     // Unidades concluídas ficam recolhidas; o aluno abre as que quiser rever.
@@ -148,6 +153,9 @@ private fun LearnTrail(
                 }
                 if (showReviews) {
                     item(key = "reviews") { ReviewCard(state.dueReviewCount, onReviewClick) }
+                }
+                state.workshop?.let { workshop ->
+                    item(key = "workshop") { WorkshopCard(workshop, onWorkshopClick) }
                 }
             }
             item(key = unit.id) {
@@ -316,7 +324,35 @@ private fun LockedUnitCard(unit: UnitUi) {
 
 /** Só aparece quando há revisões vencidas: o protótipo não tem, mas sem ela a revisão ficaria sem entrada. */
 @Composable
-private fun ReviewCard(count: Int, onClick: () -> Unit) {
+private fun ReviewCard(count: Int, onClick: () -> Unit) = ShortcutCard(
+    icon = Icons.Rounded.Replay,
+    accent = BryqoTheme.colors.river,
+    title = pluralStringResource(R.plurals.feature_learn_reviews_title, count, count),
+    description = stringResource(R.string.feature_learn_reviews_description),
+    onClick = onClick,
+)
+
+/** A Oficina do Brix abre mesmo antes do primeiro desafio: lá dentro cada um diz qual lição falta. */
+@Composable
+private fun WorkshopCard(workshop: WorkshopUi, onClick: () -> Unit) = ShortcutCard(
+    icon = Icons.Rounded.Construction,
+    accent = BryqoTheme.colors.sun,
+    title = stringResource(R.string.feature_learn_workshop_title),
+    description = if (workshop.isLocked) {
+        stringResource(R.string.feature_learn_workshop_locked)
+    } else {
+        pluralStringResource(
+            R.plurals.feature_learn_workshop_progress,
+            workshop.total,
+            workshop.solved,
+            workshop.total,
+        )
+    },
+    onClick = onClick,
+)
+
+@Composable
+private fun ShortcutCard(icon: ImageVector, accent: Color, title: String, description: String, onClick: () -> Unit) {
     val colors = BryqoTheme.colors
     val shape = RoundedCornerShape(20.dp)
     Row(
@@ -325,7 +361,7 @@ private fun ReviewCard(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(shape)
             .background(colors.surface)
-            .border(1.dp, colors.river.copy(alpha = 0.45f), shape)
+            .border(1.dp, accent.copy(alpha = 0.45f), shape)
             .clickable(onClick = onClick)
             .padding(16.dp),
     ) {
@@ -333,22 +369,18 @@ private fun ReviewCard(count: Int, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(44.dp)
-                .background(colors.river.copy(alpha = 0.16f), CircleShape),
+                .background(accent.copy(alpha = 0.16f), CircleShape),
         ) {
-            Icon(Icons.Rounded.Replay, contentDescription = null, tint = colors.river, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                pluralStringResource(R.plurals.feature_learn_reviews_title, count, count),
+                title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = colors.textPrimary,
             )
-            Text(
-                stringResource(R.string.feature_learn_reviews_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
-            )
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
         }
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textSecondary)
     }
@@ -378,10 +410,12 @@ private fun LearnScreenPreview() {
                 ),
                 dueReviewCount = 0,
                 training = TrainingStatus.Ready(0),
+                workshop = WorkshopUi(solved = 3, total = 12, isLocked = false),
             ),
             onLessonClick = {},
             onReviewClick = {},
             onTrainingClick = {},
+            onWorkshopClick = {},
         )
     }
 }

@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.feature.learn
 
 import app.cash.turbine.test
+import com.jenniffermartinsf.bryqo.core.testing.FakeChallengeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
@@ -8,14 +9,18 @@ import com.jenniffermartinsf.bryqo.core.testing.FakeQuestionRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
+import com.jenniffermartinsf.bryqo.core.testing.TestContent
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
 import com.jenniffermartinsf.bryqo.domain.usecase.ObserveTrainingStatusUseCase
+import com.jenniffermartinsf.bryqo.domain.usecase.ObserveWorkshopUseCase
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
@@ -26,13 +31,16 @@ class LearnViewModelTest {
     private val clock = MutableClock.at("2026-12-11T10:00:00")
     private val progress = FakeProgressRepository()
     private val questions = FakeQuestionRepository()
+    private val content = FakeContentRepository()
+    private val challenges = FakeChallengeRepository()
     private val practice = FakePracticeRepository()
 
     private fun viewModel() = LearnViewModel(
-        contentRepository = FakeContentRepository(),
+        contentRepository = content,
         progressRepository = progress,
         reviewRepository = FakeReviewRepository(),
         observeTrainingStatus = ObserveTrainingStatusUseCase(questions, progress, practice, clock),
+        observeWorkshop = ObserveWorkshopUseCase(challenges, content, progress, practice, clock),
         clock = clock,
     )
 
@@ -84,6 +92,16 @@ class LearnViewModelTest {
         progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1")))
         practice.addTraining(LocalDate.now(clock))
         viewModel().uiState.test { assertEquals(TrainingStatus.Ready(1), awaitReady().training) }
+    }
+
+    @Test
+    fun `the workshop only shows with challenges and counts the solved ones`() = runTest {
+        viewModel().uiState.test { assertNull(awaitReady().workshop) }
+        challenges.state.value = listOf(TestContent.challenge("c1", "l1"), TestContent.challenge("c2", "l2"))
+        viewModel().uiState.test { assertEquals(WorkshopUi(0, 2, isLocked = true), awaitReady().workshop) }
+        progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1")))
+        practice.saveChallenge(ChallengeProgress("c1", solvedAt = clock.instant()))
+        viewModel().uiState.test { assertEquals(WorkshopUi(1, 2, isLocked = false), awaitReady().workshop) }
     }
 
     private suspend fun app.cash.turbine.ReceiveTurbine<LearnUiState>.awaitReady(): LearnUiState.Ready {
