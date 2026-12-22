@@ -22,7 +22,7 @@ class ReviewAgendaTest {
         ReviewState(lessonId = lessonId, lastReviewedAt = Instant.EPOCH, nextReviewAt = at(dueAt))
 
     private fun state(vararg reviews: ReviewState, content: List<LearningUnit> = units) =
-        reviewUiState(content, reviews.toList(), clock)
+        reviewUiState(content, reviews.toList(), lessonsWithQuestions = setOf("l1"), clock)
 
     @Test
     fun `reviews are grouped by day, the closest first`() {
@@ -58,7 +58,7 @@ class ReviewAgendaTest {
             review("l1", "2026-12-13T09:00:00"),
             review("l3", "2026-12-16T09:00:00"),
         ).summary
-        assertEquals(ReviewSummary.Due(count = 2, minutes = 8, maxXp = 10, firstLessonId = "l1"), summary)
+        assertEquals(ReviewSummary.Due(count = 2, minutes = 6, maxXp = 10, firstLessonId = "l1"), summary)
     }
 
     @Test

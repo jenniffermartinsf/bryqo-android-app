@@ -43,7 +43,15 @@ sealed interface AgendaItem {
 
 private const val WEEK = 7
 
-internal fun reviewUiState(units: List<LearningUnit>, reviews: List<ReviewState>, clock: Clock): ReviewUiState {
+/** Uma revisão com perguntas são quatro delas; sem perguntas, é a lição inteira. */
+private const val QUESTIONS_REVIEW_MINUTES = 2
+
+internal fun reviewUiState(
+    units: List<LearningUnit>,
+    reviews: List<ReviewState>,
+    lessonsWithQuestions: Set<String>,
+    clock: Clock,
+): ReviewUiState {
     val now = clock.instant()
     val today = LocalDate.now(clock)
     val lessons = units.flatMap { unit -> unit.lessons.map { it.id to (unit to it) } }.toMap()
@@ -73,7 +81,13 @@ internal fun reviewUiState(units: List<LearningUnit>, reviews: List<ReviewState>
         summary = when {
             due.isNotEmpty() -> ReviewSummary.Due(
                 count = due.size,
-                minutes = due.sumOf { lessons.getValue(it.lessonId).second.estimatedMinutes },
+                minutes = due.sumOf {
+                    if (it.lessonId in lessonsWithQuestions) {
+                        QUESTIONS_REVIEW_MINUTES
+                    } else {
+                        lessons.getValue(it.lessonId).second.estimatedMinutes
+                    }
+                },
                 maxXp = due.size * GamificationRules.REVIEW_XP,
                 firstLessonId = due.first().lessonId,
             )
