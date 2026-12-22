@@ -2,6 +2,31 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="feature_learn_title">Aprender</string>
 
+    <!-- Trilhas -->
+    <string name="feature_learn_track_switch">Trocar de trilha</string>
+    <string name="feature_learn_tracks_title">Por onde você quer ir?</string>
+    <string name="feature_learn_tracks_close">Fechar</string>
+    <plurals name="feature_learn_track_progress">
+        <item quantity="one">%1$d de %2$d lição</item>
+        <item quantity="many">%1$d de %2$d lições</item>
+        <item quantity="other">%1$d de %2$d lições</item>
+    </plurals>
+    <plurals name="feature_learn_track_new">
+        <item quantity="one">%1$d lição para descobrir</item>
+        <item quantity="many">%1$d lições para descobrir</item>
+        <item quantity="other">%1$d lições para descobrir</item>
+    </plurals>
+    <plurals name="feature_learn_track_locked">
+        <item quantity="one">Abre com mais %1$d lição da base</item>
+        <item quantity="many">Abre com mais %1$d lições da base</item>
+        <item quantity="other">Abre com mais %1$d lições da base</item>
+    </plurals>
+    <plurals name="feature_learn_tracks_total">
+        <item quantity="one">%1$d de %2$d lição concluída</item>
+        <item quantity="many">%1$d de %2$d lições concluídas</item>
+        <item quantity="other">%1$d de %2$d lições concluídas</item>
+    </plurals>
+
     <!-- Revisões -->
     <plurals name="feature_learn_reviews_title">
         <item quantity="one">%1$d revisão para hoje</item>

@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.jenniffermartinsf.bryqo.core.testing.FakeChallengeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeQuestionRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
@@ -12,6 +13,8 @@ import com.jenniffermartinsf.bryqo.core.testing.MutableClock
 import com.jenniffermartinsf.bryqo.core.testing.TestContent
 import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
+import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
@@ -20,6 +23,7 @@ import com.jenniffermartinsf.bryqo.domain.usecase.ObserveWorkshopUseCase
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -34,11 +38,15 @@ class LearnViewModelTest {
     private val content = FakeContentRepository()
     private val challenges = FakeChallengeRepository()
     private val practice = FakePracticeRepository()
+    private val preferences = FakePreferencesRepository()
+    private val ai = Track("ia", "IA", "")
+    private val withAi = TestContent.units + LearningUnit("ai1", "IA 1", "", listOf(TestContent.lesson("a1")), ai)
 
     private fun viewModel() = LearnViewModel(
         contentRepository = content,
         progressRepository = progress,
         reviewRepository = FakeReviewRepository(),
+        preferencesRepository = preferences,
         observeTrainingStatus = ObserveTrainingStatusUseCase(questions, progress, practice, clock),
         observeWorkshop = ObserveWorkshopUseCase(challenges, content, progress, practice, clock),
         clock = clock,
@@ -102,6 +110,37 @@ class LearnViewModelTest {
         progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1")))
         practice.saveChallenge(ChallengeProgress("c1", solvedAt = clock.instant()))
         viewModel().uiState.test { assertEquals(WorkshopUi(1, 2, isLocked = false), awaitReady().workshop) }
+    }
+
+    @Test
+    fun `with a single track there is nothing to switch`() = runTest {
+        viewModel().uiState.test { assertFalse(awaitReady().canSwitchTrack) }
+    }
+
+    @Test
+    fun `the chosen track shows only its units, numbered from one`() = runTest {
+        content.state.value = withAi
+        progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1", "l2")))
+        preferences.selectedTrack.value = "ia"
+        viewModel().uiState.test {
+            val state = awaitReady()
+            assertEquals("ia", state.currentTrack?.id)
+            assertEquals(listOf("ai1" to 1), state.units.map { it.id to it.number })
+            assertEquals(LessonStatus.AVAILABLE, state.units.single().lessons.single().status)
+        }
+    }
+
+    @Test
+    fun `a locked or missing choice falls back to the base`() = runTest {
+        content.state.value = withAi
+        listOf("ia", "sumiu").forEach { choice ->
+            preferences.selectedTrack.value = choice
+            viewModel().uiState.test {
+                val state = awaitReady()
+                assertEquals(Track.Base.id, state.currentTrack?.id)
+                assertEquals(2, state.tracks.last().lessonsToOpen)
+            }
+        }
     }
 
     private suspend fun app.cash.turbine.ReceiveTurbine<LearnUiState>.awaitReady(): LearnUiState.Ready {

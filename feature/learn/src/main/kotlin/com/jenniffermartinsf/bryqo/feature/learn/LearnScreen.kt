@@ -29,12 +29,14 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -45,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -87,10 +90,11 @@ internal fun LearnScreen(
     onReviewClick: () -> Unit,
     onTrainingClick: () -> Unit,
     onWorkshopClick: () -> Unit,
+    onTracksClick: () -> Unit,
     viewModel: LearnViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    LearnContent(uiState, onLessonClick, onReviewClick, onTrainingClick, onWorkshopClick)
+    LearnContent(uiState, onLessonClick, onReviewClick, onTrainingClick, onWorkshopClick, onTracksClick)
 }
 
 @Composable
@@ -100,6 +104,7 @@ internal fun LearnContent(
     onReviewClick: () -> Unit,
     onTrainingClick: () -> Unit,
     onWorkshopClick: () -> Unit,
+    onTracksClick: () -> Unit,
 ) {
     Box(
         contentAlignment = Alignment.TopCenter,
@@ -109,9 +114,44 @@ internal fun LearnContent(
     ) {
         when (uiState) {
             LearnUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            is LearnUiState.Ready -> LearnTrail(uiState, onLessonClick, onReviewClick, onTrainingClick, onWorkshopClick)
+            is LearnUiState.Ready -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (uiState.currentTrack != null && uiState.canSwitchTrack) {
+                    TrackHeader(uiState.currentTrack, uiState.tracks, onTracksClick)
+                }
+                // Cada trilha abre na própria unidade ativa, sem herdar a rolagem da anterior.
+                key(uiState.currentTrack?.id) {
+                    LearnTrail(uiState, onLessonClick, onReviewClick, onTrainingClick, onWorkshopClick)
+                }
+            }
         }
     }
+}
+
+/** A trilha atual, sempre à vista; tocar abre o rio com todas elas. */
+@Composable
+private fun TrackHeader(track: TrackUi, tracks: List<TrackUi>, onClick: () -> Unit) {
+    val colors = BryqoTheme.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .widthIn(max = BryqoLayout.readableWidth)
+            .fillMaxWidth()
+            .clickable(
+                onClickLabel = stringResource(R.string.feature_learn_track_switch),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        MiniRiver(tracks.size, tracks.indexOf(track))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(track.title, style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+            Text(trackProgress(track), style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+        }
+        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = colors.textSecondary)
+    }
+    HorizontalDivider(color = colors.border)
 }
 
 @Composable
@@ -416,6 +456,7 @@ private fun LearnScreenPreview() {
             onReviewClick = {},
             onTrainingClick = {},
             onWorkshopClick = {},
+            onTracksClick = {},
         )
     }
 }

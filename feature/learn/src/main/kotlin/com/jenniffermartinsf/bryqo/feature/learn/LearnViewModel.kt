@@ -9,6 +9,7 @@ import com.jenniffermartinsf.bryqo.domain.learning.LessonUnlock
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.ObserveTrainingStatusUseCase
@@ -26,19 +27,32 @@ class LearnViewModel @Inject constructor(
     contentRepository: ContentRepository,
     progressRepository: ProgressRepository,
     reviewRepository: ReviewRepository,
+    preferencesRepository: PreferencesRepository,
     observeTrainingStatus: ObserveTrainingStatusUseCase,
     observeWorkshop: ObserveWorkshopUseCase,
     clock: Clock,
 ) : ViewModel() {
-    val uiState: StateFlow<LearnUiState> = combine(
+    private val trail = combine(
         contentRepository.units,
         progressRepository.userState,
+        preferencesRepository.selectedTrackId,
+    ) { units, user, selectedId ->
+        val completed = user.progress.completedLessonIds
+        val tracks = units.toTracks(completed, user.opensAllUnits)
+        val current = tracks.current(selectedId)
+        Trail(tracks, current, units.toUi(current?.id, completed, user.opensAllUnits))
+    }
+
+    val uiState: StateFlow<LearnUiState> = combine(
+        trail,
         reviewRepository.observeDueCount(clock.instant()),
         observeTrainingStatus(),
         observeWorkshop(),
-    ) { units, user, dueCount, training, workshop ->
+    ) { trail, dueCount, training, workshop ->
         LearnUiState.Ready(
-            units = units.toUi(user.progress.completedLessonIds, user.opensAllUnits),
+            units = trail.units,
+            tracks = trail.tracks,
+            currentTrack = trail.current,
             dueReviewCount = dueCount,
             training = training,
             workshop = workshop.toUi(),
@@ -46,16 +60,24 @@ class LearnViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearnUiState.Loading)
 }
 
+private data class Trail(val tracks: List<TrackUi>, val current: TrackUi?, val units: List<UnitUi>)
+
 sealed interface LearnUiState {
     data object Loading : LearnUiState
 
     data class Ready(
+        /** Só as unidades da trilha atual. */
         val units: List<UnitUi>,
         val dueReviewCount: Int,
         val training: TrainingStatus,
         /** Sem desafios no conteúdo, a Oficina não aparece. */
         val workshop: WorkshopUi? = null,
-    ) : LearnUiState
+        val tracks: List<TrackUi> = emptyList(),
+        val currentTrack: TrackUi? = null,
+    ) : LearnUiState {
+        /** Com uma trilha só, não há o que escolher. */
+        val canSwitchTrack: Boolean get() = tracks.size > 1
+    }
 }
 
 data class WorkshopUi(val solved: Int, val total: Int, val isLocked: Boolean)
@@ -87,10 +109,12 @@ data class UnitUi(
 
 data class LessonUi(val id: String, val title: String, val xpReward: Int, val status: LessonStatus)
 
-internal fun List<LearningUnit>.toUi(completed: Set<String>, allUnitsOpen: Boolean = false): List<UnitUi> = mapIndexed {
-        index,
-        unit,
-    ->
+/** As unidades de uma trilha, numeradas dentro dela. O desbloqueio olha o catálogo inteiro. */
+internal fun List<LearningUnit>.toUi(
+    trackId: String?,
+    completed: Set<String>,
+    allUnitsOpen: Boolean = false,
+): List<UnitUi> = withIndex().filter { it.value.track.id == trackId }.mapIndexed { position, (index, unit) ->
     val unlocked = LessonUnlock.isUnitOpen(this, index, completed, allUnitsOpen)
     val status = when {
         unit.lessons.all { it.id in completed } -> UnitStatus.COMPLETED
@@ -99,7 +123,7 @@ internal fun List<LearningUnit>.toUi(completed: Set<String>, allUnitsOpen: Boole
     }
     UnitUi(
         id = unit.id,
-        number = index + 1,
+        number = position + 1,
         title = unit.title,
         subtitle = unit.subtitle,
         status = status,

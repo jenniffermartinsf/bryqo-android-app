@@ -14,7 +14,9 @@ import com.jenniffermartinsf.bryqo.feature.auth.navigation.loginScreen
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.signUpScreen
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.backpackScreen
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.navigateToBackpackNotes
+import com.jenniffermartinsf.bryqo.feature.learn.navigation.TrackMapRoute
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.learnSection
+import com.jenniffermartinsf.bryqo.feature.learn.navigation.navigateToTrackMap
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.lessonScreen
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.navigateToLesson
@@ -107,6 +109,8 @@ fun BryqoNavHost(
             onReviewClick = { navController.navigateToReview() },
             onTrainingClick = { navController.navigateToTraining() },
             onWorkshopClick = { navController.navigateToWorkshop() },
+            onTracksClick = { navController.navigateToTrackMap() },
+            onTracksClose = { navController.popBackStack(TrackMapRoute, inclusive = true) },
         ) {
             lessonScreen(onClose = { navController.popBackStack() })
             practiceScreens(

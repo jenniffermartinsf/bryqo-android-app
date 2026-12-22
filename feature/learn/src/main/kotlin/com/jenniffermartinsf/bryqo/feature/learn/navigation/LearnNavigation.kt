@@ -5,7 +5,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import androidx.navigation.navOptions
 import com.jenniffermartinsf.bryqo.feature.learn.LearnScreen
+import com.jenniffermartinsf.bryqo.feature.learn.TrackMapScreen
 import kotlinx.serialization.Serializable
 
 /** A aba Aprender é um grafo: trilha, lição e revisão empilham dentro dela e sobrevivem à troca de aba. */
@@ -14,6 +16,12 @@ data object LearnGraph
 
 @Serializable
 data object LearnRoute
+
+/** O rio com as trilhas, em tela cheia. */
+@Serializable
+data object TrackMapRoute
+
+fun NavController.navigateToTrackMap() = navigate(TrackMapRoute, navOptions { launchSingleTop = true })
 
 fun NavController.navigateToLearn(navOptions: NavOptions? = null) = navigate(LearnGraph, navOptions)
 
@@ -26,6 +34,8 @@ fun NavGraphBuilder.learnSection(
     onReviewClick: () -> Unit,
     onTrainingClick: () -> Unit,
     onWorkshopClick: () -> Unit,
+    onTracksClick: () -> Unit,
+    onTracksClose: () -> Unit,
     nestedDestinations: NavGraphBuilder.() -> Unit,
 ) {
     navigation<LearnGraph>(startDestination = LearnRoute) {
@@ -35,8 +45,10 @@ fun NavGraphBuilder.learnSection(
                 onReviewClick = onReviewClick,
                 onTrainingClick = onTrainingClick,
                 onWorkshopClick = onWorkshopClick,
+                onTracksClick = onTracksClick,
             )
         }
+        composable<TrackMapRoute> { TrackMapScreen(onClose = onTracksClose) }
         nestedDestinations()
     }
 }

@@ -16,6 +16,7 @@ import com.jenniffermartinsf.bryqo.feature.auth.navigation.LoginRoute
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.SignUpRoute
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnGraph
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnRoute
+import com.jenniffermartinsf.bryqo.feature.learn.navigation.TrackMapRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
@@ -43,7 +44,7 @@ class BryqoAppState(val navController: NavHostController) {
             return entry?.destination
         }
 
-    /** A barra some durante a lição, no treino, no desafio, no onboarding, no paywall e nas telas de conta. */
+    /** A barra some durante a lição, no treino, no desafio, no rio das trilhas, no onboarding, no paywall e nas telas de conta. */
     val shouldShowNavigationBar: Boolean
         @Composable get() {
             val destination = currentDestination ?: return false
@@ -94,6 +95,7 @@ private val fullScreenRoutes = listOf(
     TrainingRoute::class,
     ConceptReviewRoute::class,
     ChallengeRoute::class,
+    TrackMapRoute::class,
     OnboardingRoute::class,
     PaywallRoute::class,
     AccountRoute::class,
