@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.domain.repository
 
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeAnswer
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
@@ -13,7 +14,7 @@ interface QuestionRepository {
     suspend fun refresh(): ContentRefreshResult
 }
 
-/** O que a pessoa treinou: respostas, firmeza por conceito e treinos concluídos em cada dia. */
+/** O que a pessoa treinou: respostas, firmeza por conceito, treinos de cada dia e desafios. */
 interface PracticeRepository {
     val answers: Flow<List<PracticeAnswer>>
 
@@ -22,12 +23,17 @@ interface PracticeRepository {
 
     val trainingsByDay: Flow<Map<LocalDate, Int>>
 
+    /** Só os desafios que a pessoa já tentou, por id. */
+    val challenges: Flow<Map<String, ChallengeProgress>>
+
     suspend fun addAnswer(answer: PracticeAnswer)
 
     suspend fun setMastery(levels: Map<String, MasteryLevel>)
 
     /** Conta mais um treino em [day] e devolve quantos o dia já tem. */
     suspend fun addTraining(day: LocalDate): Int
+
+    suspend fun saveChallenge(progress: ChallengeProgress)
 
     suspend fun deleteAll()
 }

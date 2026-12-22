@@ -3,6 +3,8 @@ package com.jenniffermartinsf.bryqo.core.testing
 import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
+import com.jenniffermartinsf.bryqo.domain.challenge.Challenge
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
@@ -12,6 +14,7 @@ import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
+import com.jenniffermartinsf.bryqo.domain.repository.ChallengeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRefreshResult
@@ -83,6 +86,14 @@ class FakeQuestionRepository(questions: List<PracticeQuestion> = TestContent.que
     override suspend fun refresh(): ContentRefreshResult = ContentRefreshResult.UNCHANGED
 }
 
+class FakeChallengeRepository(challenges: List<Challenge> = emptyList()) : ChallengeRepository {
+    val state = MutableStateFlow(challenges)
+
+    override val challenges: Flow<List<Challenge>> = state
+
+    override suspend fun refresh(): ContentRefreshResult = ContentRefreshResult.UNCHANGED
+}
+
 class FakePracticeRepository : PracticeRepository {
     val answersState = MutableStateFlow<List<PracticeAnswer>>(emptyList())
     val masteryState = MutableStateFlow<Map<String, MasteryLevel>>(emptyMap())
@@ -91,6 +102,13 @@ class FakePracticeRepository : PracticeRepository {
     override val answers: Flow<List<PracticeAnswer>> = answersState
     override val mastery: Flow<Map<String, MasteryLevel>> = masteryState
     override val trainingsByDay: Flow<Map<LocalDate, Int>> = trainingsState
+
+    val challengesState = MutableStateFlow<Map<String, ChallengeProgress>>(emptyMap())
+
+    override val challenges: Flow<Map<String, ChallengeProgress>> = challengesState
+
+    override suspend fun saveChallenge(progress: ChallengeProgress) =
+        challengesState.update { it + (progress.challengeId to progress) }
 
     override suspend fun addAnswer(answer: PracticeAnswer) = answersState.update { it + answer }
 
@@ -105,6 +123,7 @@ class FakePracticeRepository : PracticeRepository {
         answersState.value = emptyList()
         masteryState.value = emptyMap()
         trainingsState.value = emptyMap()
+        challengesState.value = emptyMap()
     }
 }
 
@@ -156,10 +175,20 @@ class FakeCloudBackup : CloudBackup {
         state: UserState,
         reviews: List<ReviewState>,
         mastery: Map<String, MasteryLevel>,
+        solvedChallengeIds: Set<String>,
     ) {
         reconciled += state
+        reconciledChallenges += solvedChallengeIds
         reconciledMastery += mastery
         reconciledReviews += reviews
+    }
+
+    val reconciledChallenges = mutableListOf<Set<String>>()
+
+    val savedChallenges = mutableListOf<Set<String>>()
+
+    override suspend fun saveSolvedChallenges(ids: Set<String>) {
+        savedChallenges += ids
     }
 
     val savedReviews = mutableListOf<List<ReviewState>>()

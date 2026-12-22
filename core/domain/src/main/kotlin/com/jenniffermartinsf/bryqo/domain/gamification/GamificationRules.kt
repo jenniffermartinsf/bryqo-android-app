@@ -19,6 +19,9 @@ object GamificationRules {
     const val REVIEW_XP = 5
     const val TRAINING_XP_PER_CORRECT = 3
 
+    /** Só na primeira vez que cada desafio é resolvido. */
+    const val CHALLENGE_XP = 10
+
     /** Treinos por dia que rendem XP. Treinar mais é livre, só não vira caça a pontos. */
     const val REWARDED_TRAININGS_PER_DAY = 4
     val STREAK_MILESTONES = setOf(7, 30, 100)
@@ -122,8 +125,8 @@ object GamificationRules {
     fun trainingXp(correctCount: Int, trainingNumber: Int): Int =
         if (trainingNumber <= REWARDED_TRAININGS_PER_DAY) correctCount * TRAINING_XP_PER_CORRECT else 0
 
-    /** Treino do dia: conta como dia de estudo, mesmo sem XP, e nunca tira corações. */
-    fun completeTraining(progress: UserProgress, xp: Int, today: LocalDate): LessonOutcome {
+    /** Treino do dia ou desafio resolvido: conta como dia de estudo, mesmo sem XP, e nunca tira corações. */
+    fun completePractice(progress: UserProgress, xp: Int, today: LocalDate): LessonOutcome {
         val streak = updateStreak(progress, today)
         val next = streak.progress
             .copy(xp = progress.xp + xp, dailyXpEarned = streak.progress.dailyXpEarned + xp)

@@ -13,7 +13,12 @@ interface CloudBackup {
     suspend fun load(): CloudLoadResult
 
     /** Grava o resultado da sincronização e libera as gravações seguintes desta conta. */
-    suspend fun saveReconciled(state: UserState, reviews: List<ReviewState>, mastery: Map<String, MasteryLevel>)
+    suspend fun saveReconciled(
+        state: UserState,
+        reviews: List<ReviewState>,
+        mastery: Map<String, MasteryLevel>,
+        solvedChallengeIds: Set<String>,
+    )
 
     /** Espelha uma mudança local; não faz nada enquanto a conta não foi sincronizada. */
     suspend fun save(state: UserState)
@@ -23,6 +28,9 @@ interface CloudBackup {
 
     /** O mesmo que [save], para a firmeza de cada conceito. */
     suspend fun saveMastery(mastery: Map<String, MasteryLevel>)
+
+    /** O mesmo que [save], para os desafios resolvidos. */
+    suspend fun saveSolvedChallenges(ids: Set<String>)
 
     suspend fun saveLessonProgress(lessonId: String, mistakes: Int)
 
@@ -42,6 +50,7 @@ sealed interface CloudLoadResult {
         val state: UserState,
         val reviews: List<ReviewState> = emptyList(),
         val mastery: Map<String, MasteryLevel> = emptyMap(),
+        val solvedChallengeIds: Set<String> = emptySet(),
     ) : CloudLoadResult
 
     data object NotFound : CloudLoadResult

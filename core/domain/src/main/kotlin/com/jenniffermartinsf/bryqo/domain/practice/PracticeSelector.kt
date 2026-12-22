@@ -18,6 +18,9 @@ data class PracticeContext(
 /** Escolhe as perguntas do treino e das revisões. O acaso só desempata, e o teste escolhe a semente. */
 object PracticeSelector {
     const val TRAINING_SIZE = 5
+
+    /** Com um desafio de código no fim, que ocupa o lugar de uma pergunta. */
+    const val TRAINING_SIZE_WITH_CHALLENGE = 4
     const val REVIEW_SIZE = 4
     const val MAX_PER_LESSON = 2
 
@@ -32,6 +35,7 @@ object PracticeSelector {
         questions: List<PracticeQuestion>,
         context: PracticeContext,
         random: Random = Random.Default,
+        size: Int = TRAINING_SIZE,
     ): List<PracticeQuestion> {
         val available = questions.filter { it.lessonId in context.completedLessonIds }
         val history = History(context.answers)
@@ -42,7 +46,7 @@ object PracticeSelector {
                 .thenBy { if (preferHarder) -it.level.number else it.level.number },
         )
         val (fresh, seen) = ranked.partition { it.id !in history }
-        return pick(fresh, history.sorted(seen), TRAINING_SIZE).sortedBy { it.level.number }
+        return pick(fresh, history.sorted(seen), size).sortedBy { it.level.number }
     }
 
     /** A revisão de um conceito: perguntas diferentes sobre ele, do mais simples ao mais exigente. */

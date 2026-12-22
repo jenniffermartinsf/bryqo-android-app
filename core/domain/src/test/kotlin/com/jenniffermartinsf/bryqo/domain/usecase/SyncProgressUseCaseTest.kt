@@ -8,6 +8,7 @@ import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
 import com.jenniffermartinsf.bryqo.domain.auth.Account
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
@@ -166,6 +167,34 @@ class SyncProgressUseCaseTest {
         val expected = mapOf("l1" to MasteryLevel.APPLY, "l2" to MasteryLevel.INTERVIEW)
         assertEquals(expected, practice.masteryState.value)
         assertEquals(expected, cloud.reconciledMastery.last())
+    }
+
+    @Test
+    fun `a challenge solved on any side is solved on both`() = runTest {
+        signIn("a")
+        val solvedHere = ChallengeProgress("c1", solvedAt = Instant.parse("2026-12-14T10:00:00Z"))
+        practice.saveChallenge(solvedHere)
+        practice.saveChallenge(ChallengeProgress("c2", failures = 3))
+        practice.saveChallenge(ChallengeProgress("c3", failures = 1))
+        cloud.loadResult = remote(xp = 10, lessons = setOf("l2")).copy(solvedChallengeIds = setOf("c1", "c2"))
+        sync()
+
+        assertEquals(setOf("c1", "c2"), cloud.reconciledChallenges.last())
+        assertEquals(solvedHere, practice.challengesState.value["c1"])
+        assertTrue(practice.challengesState.value.getValue("c2").isSolved)
+        assertEquals(1, practice.challengesState.value.getValue("c3").failures)
+    }
+
+    @Test
+    fun `another account never receives the challenges of who signed out`() = runTest {
+        preferences.setSyncedAccountId("a")
+        practice.saveChallenge(ChallengeProgress("c1", solvedAt = Instant.EPOCH))
+        signIn("b")
+        cloud.loadResult = remote(xp = 10, lessons = emptySet()).copy(solvedChallengeIds = setOf("c9"))
+        sync()
+
+        assertEquals(setOf("c9"), practice.challengesState.value.keys)
+        assertEquals(setOf("c9"), cloud.reconciledChallenges.last())
     }
 
     @Test

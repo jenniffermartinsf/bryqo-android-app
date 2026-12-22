@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.domain.usecase
 
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryRules
@@ -26,7 +27,7 @@ import kotlinx.coroutines.sync.withLock
  *
  * - Mesma conta (ou progresso que ainda não tem dono): os dois lados se somam pelo [ProgressMerge].
  * - Outra conta: o progresso de quem saiu não entra na conta nova. Vale o da nuvem, ou um começo
- *   do zero se a conta nova ainda não tem backup; as revisões agendadas e a firmeza seguem a mesma regra.
+ *   do zero se a conta nova ainda não tem backup; as revisões, a firmeza e os desafios seguem a mesma regra.
  * - Nuvem indisponível: nada muda e nada é gravado, até a próxima tentativa.
  */
 class SyncProgressUseCase @Inject constructor(
@@ -68,9 +69,22 @@ class SyncProgressUseCase @Inject constructor(
         val reviews = mergeReviews(found?.reviews.orEmpty())
         val mastery = MasteryRules.merge(practiceRepository.mastery.first(), found?.mastery.orEmpty())
         practiceRepository.setMastery(mastery)
-        cloudBackup.saveReconciled(reconciled, reviews, mastery)
+        val solved = mergeSolvedChallenges(found?.solvedChallengeIds.orEmpty())
+        cloudBackup.saveReconciled(reconciled, reviews, mastery, solved)
         preferencesRepository.setSyncedAccountId(uid)
         SyncResult.SYNCED
+    }
+
+    /** Um desafio resolvido em qualquer aparelho está resolvido; o XP dele já veio junto com o progresso. */
+    private suspend fun mergeSolvedChallenges(remote: Set<String>): Set<String> {
+        val local = practiceRepository.challenges.first()
+        val solved = local.values.filter(ChallengeProgress::isSolved).map { it.challengeId }.toSet()
+        (remote - solved).forEach { id ->
+            practiceRepository.saveChallenge(
+                (local[id] ?: ChallengeProgress(id)).copy(failures = 0, solvedAt = clock.instant()),
+            )
+        }
+        return solved + remote
     }
 
     private suspend fun mergeReviews(remote: List<ReviewState>): List<ReviewState> {

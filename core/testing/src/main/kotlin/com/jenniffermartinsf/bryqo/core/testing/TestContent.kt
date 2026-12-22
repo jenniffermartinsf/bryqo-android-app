@@ -1,5 +1,13 @@
 package com.jenniffermartinsf.bryqo.core.testing
 
+import com.jenniffermartinsf.bryqo.domain.challenge.Challenge
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeLevel
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeTopic
+import com.jenniffermartinsf.bryqo.domain.challenge.CodeBlock
+import com.jenniffermartinsf.bryqo.domain.challenge.CodeValue.Whole
+import com.jenniffermartinsf.bryqo.domain.challenge.FunctionSignature
+import com.jenniffermartinsf.bryqo.domain.challenge.PlacedBlock
+import com.jenniffermartinsf.bryqo.domain.challenge.TestCase
 import com.jenniffermartinsf.bryqo.domain.model.Exercise
 import com.jenniffermartinsf.bryqo.domain.model.ExerciseOption
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
@@ -53,6 +61,35 @@ object TestContent {
         question("$lessonId-3", lessonId, MasteryLevel.APPLY),
         question("$lessonId-4", lessonId, MasteryLevel.APPLY),
         question("$lessonId-5", lessonId, MasteryLevel.INTERVIEW),
+    )
+
+    /** Devolver o maior de dois números: uma lacuna, um `se` e um bloco que não serve. */
+    fun challenge(id: String, vararg lessonIds: String, level: ChallengeLevel = ChallengeLevel.WARM_UP) = Challenge(
+        id = id,
+        title = "Desafio $id",
+        level = level,
+        topic = ChallengeTopic.CONDITIONS,
+        lessonIds = lessonIds.toList(),
+        statement = "Devolva o maior dos dois números.",
+        function = FunctionSignature("maior", listOf("a", "b")),
+        blocks = listOf(
+            CodeBlock("if", "se a ___ b:", listOf(listOf("<", ">"))),
+            CodeBlock("a", "devolva a"),
+            CodeBlock("b", "devolva b"),
+            CodeBlock("sum", "devolva a + b"),
+        ),
+        cases = listOf(
+            TestCase(listOf(Whole(3), Whole(8)), Whole(8)),
+            TestCase(listOf(Whole(9), Whole(2)), Whole(9)),
+        ),
+        solution = listOf(
+            PlacedBlock("if", choices = listOf(">")),
+            PlacedBlock("a", indent = 1),
+            PlacedBlock("b"),
+        ),
+        hint = "Compare os dois.",
+        explanation = "Se a não é maior, b serve.",
+        python = "def maior(a, b):\n    if a > b:\n        return a\n    return b",
     )
 
     val questions = listOf("l1", "l2", "l3").flatMap(::questionsFor)

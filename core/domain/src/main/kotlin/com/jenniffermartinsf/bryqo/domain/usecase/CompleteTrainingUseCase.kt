@@ -19,7 +19,7 @@ class CompleteTrainingUseCase @Inject constructor(
         val xp = GamificationRules.trainingXp(correctCount, trainingNumber = number)
         var milestone: Int? = null
         val state = progressRepository.update { state ->
-            val outcome = GamificationRules.completeTraining(state.progress, xp, today)
+            val outcome = GamificationRules.completePractice(state.progress, xp, today)
             milestone = outcome.streakMilestone
             state.copy(progress = outcome.progress)
         }

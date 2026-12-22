@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.domain.usecase
 
+import com.jenniffermartinsf.bryqo.domain.challenge.Challenge
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeContext
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
@@ -20,12 +21,15 @@ class StartPracticeUseCase @Inject constructor(
     private val contentRepository: ContentRepository,
     private val progressRepository: ProgressRepository,
     private val reviewRepository: ReviewRepository,
+    private val observeWorkshop: ObserveWorkshopUseCase,
     private val clock: Clock,
 ) {
-    suspend fun training(): List<PracticeQuestion> {
+    /** Quatro perguntas e o próximo desafio aberto da Oficina; sem desafio, entra mais uma pergunta. */
+    suspend fun training(): Training {
+        val challenge = observeWorkshop().first().next
         val user = progressRepository.userState.first()
         val interviewUnits = contentRepository.units.first().filter { it.id in PracticeSelector.INTERVIEW_UNIT_IDS }
-        return PracticeSelector.training(
+        val questions = PracticeSelector.training(
             questionRepository.questions.first(),
             PracticeContext(
                 completedLessonIds = user.progress.completedLessonIds,
@@ -35,7 +39,13 @@ class StartPracticeUseCase @Inject constructor(
                 goal = LearningGoal.fromKey(user.profile?.goal),
                 interviewLessonIds = interviewUnits.flatMap { it.lessons }.map { it.id }.toSet(),
             ),
+            size = if (challenge == null) {
+                PracticeSelector.TRAINING_SIZE
+            } else {
+                PracticeSelector.TRAINING_SIZE_WITH_CHALLENGE
+            },
         ).map(::shuffleOptions)
+        return Training(questions, challenge)
     }
 
     suspend fun review(lessonId: String): List<PracticeQuestion> = PracticeSelector.review(
@@ -52,3 +62,6 @@ class StartPracticeUseCase @Inject constructor(
             question.copy(exercise = question.exercise.copy(options = question.exercise.options.shuffled()))
         }
 }
+
+/** Sem perguntas não há treino, mesmo com desafio aberto. */
+data class Training(val questions: List<PracticeQuestion>, val challenge: Challenge?)
