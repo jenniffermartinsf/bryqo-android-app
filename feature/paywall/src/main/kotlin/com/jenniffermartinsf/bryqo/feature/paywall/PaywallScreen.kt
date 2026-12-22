@@ -81,6 +81,7 @@ internal fun PaywallScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val privacyUrl = stringResource(R.string.feature_paywall_privacy_url)
+    val termsUrl = stringResource(R.string.feature_paywall_terms_url)
     uiState?.let { state ->
         PaywallContent(
             uiState = state,
@@ -91,6 +92,7 @@ internal fun PaywallScreen(
                 onRestore = viewModel::onRestore,
                 // Sem navegador no aparelho não há o que abrir: melhor nada do que fechar o app.
                 onPrivacyClick = { runCatching { uriHandler.openUri(privacyUrl) } },
+                onTermsClick = { runCatching { uriHandler.openUri(termsUrl) } },
                 onAccountClick = if (state.isSignedIn) onAccountClick else onSignInClick,
             ),
         )
@@ -103,6 +105,7 @@ internal data class PaywallActions(
     val onRetry: () -> Unit = {},
     val onRestore: () -> Unit = {},
     val onPrivacyClick: () -> Unit = {},
+    val onTermsClick: () -> Unit = {},
     val onAccountClick: () -> Unit = {},
 )
 
@@ -442,6 +445,7 @@ private fun Links(uiState: PaywallUiState, actions: PaywallActions) {
     FlowRow(horizontalArrangement = Arrangement.Center) {
         Link(R.string.feature_paywall_restore, enabled = !uiState.isBusy, onClick = actions.onRestore)
         Link(R.string.feature_paywall_privacy, onClick = actions.onPrivacyClick)
+        Link(R.string.feature_paywall_terms, onClick = actions.onTermsClick)
         Link(
             if (uiState.isSignedIn) R.string.feature_paywall_account else R.string.feature_paywall_sign_in,
             onClick = actions.onAccountClick,
