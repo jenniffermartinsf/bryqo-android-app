@@ -8,11 +8,11 @@ import com.jenniffermartinsf.bryqo.domain.model.LessonStep
 
 /** Conteúdo pequeno e previsível: duas unidades, com duas e uma lição. */
 object TestContent {
-    fun lesson(id: String, xp: Int = 20, material: String = "Material $id") = Lesson(
+    fun lesson(id: String, xp: Int = 20, material: String = "Material $id", minutes: Int = 4) = Lesson(
         id = id,
         title = "Lição $id",
         subtitle = "Subtítulo $id",
-        estimatedMinutes = 4,
+        estimatedMinutes = minutes,
         xpReward = xp,
         materialReward = material,
         steps = listOf(
