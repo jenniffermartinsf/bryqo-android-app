@@ -48,6 +48,7 @@ class DeleteAccountUseCase @Inject constructor(
             reminderScheduler.cancel()
             preferencesRepository.setDailyReminderEnabled(false)
             preferencesRepository.setSyncedAccountId(null)
+            preferencesRepository.setLearningObstacle(null)
             reviewRepository.deleteAll()
             photoRepository.remove()
             progressRepository.update { UserState() }

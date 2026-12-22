@@ -31,3 +31,16 @@ enum class LearningGoal(val key: String) {
         fun fromKey(key: String?): LearningGoal? = entries.firstOrNull { it.key == key }
     }
 }
+
+/** O que travou a pessoa até agora. Fica só no aparelho e escolhe o que o app diz primeiro. */
+enum class LearningObstacle(val key: String) {
+    CANT_DO_ALONE("cant_do_alone"),
+    KEEPS_STOPPING("keeps_stopping"),
+    FORGETS("forgets"),
+    NOT_STARTED("not_started"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): LearningObstacle? = entries.firstOrNull { it.key == key }
+    }
+}

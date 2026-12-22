@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.domain.repository
 
+import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import kotlinx.coroutines.flow.Flow
 
 /** Preferências do aparelho, que não vão para a nuvem. */
@@ -15,4 +16,9 @@ interface PreferencesRepository {
     val syncedAccountId: Flow<String?>
 
     suspend fun setSyncedAccountId(uid: String?)
+
+    /** Resposta do onboarding, para o paywall falar do que importa para a pessoa. */
+    val learningObstacle: Flow<LearningObstacle?>
+
+    suspend fun setLearningObstacle(obstacle: LearningObstacle?)
 }

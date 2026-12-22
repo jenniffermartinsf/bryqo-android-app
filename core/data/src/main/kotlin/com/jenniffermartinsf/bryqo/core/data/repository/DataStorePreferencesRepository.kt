@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,8 +32,17 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
         dataStore.edit { if (uid == null) it.remove(SYNCED_ACCOUNT) else it[SYNCED_ACCOUNT] = uid }
     }
 
+    override val learningObstacle: Flow<LearningObstacle?> = dataStore.data
+        .map { LearningObstacle.fromKey(it[LEARNING_OBSTACLE]) }
+        .distinctUntilChanged()
+
+    override suspend fun setLearningObstacle(obstacle: LearningObstacle?) {
+        dataStore.edit { if (obstacle == null) it.remove(LEARNING_OBSTACLE) else it[LEARNING_OBSTACLE] = obstacle.key }
+    }
+
     private companion object {
         val DAILY_REMINDER = booleanPreferencesKey("daily_reminder_enabled")
         val SYNCED_ACCOUNT = stringPreferencesKey("synced_account_id")
+        val LEARNING_OBSTACLE = stringPreferencesKey("learning_obstacle")
     }
 }
