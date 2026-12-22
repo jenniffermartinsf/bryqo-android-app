@@ -183,4 +183,14 @@ class GamificationRulesTest {
         assertEquals(0.5, Level.forXp(175).progress, 0.0001)
         assertEquals(10, Level.forXp(50_000).number)
     }
+
+    @Test
+    fun `reviews before the first lesson of the day keep adding to the daily goal`() {
+        val yesterday = UserProgress(streakDays = 1, lastActivityDate = today.minusDays(1), dailyXpEarned = 40)
+        val one = GamificationRules.completeReview(yesterday, 0, today)
+        val two = GamificationRules.completeReview(one, 0, today)
+        assertEquals(10, two.dailyXpEarned)
+        assertEquals(10, GamificationRules.startNewDayIfNeeded(two, today).dailyXpEarned)
+        assertEquals(30, GamificationRules.completeLesson(two, lesson, 0, today, now).progress.dailyXpEarned)
+    }
 }

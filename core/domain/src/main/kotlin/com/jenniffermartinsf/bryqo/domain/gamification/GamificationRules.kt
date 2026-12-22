@@ -23,8 +23,10 @@ object GamificationRules {
     fun startNewDayIfNeeded(progress: UserProgress, today: LocalDate): UserProgress {
         val last = progress.lastActivityDate ?: return progress
         if (last == today) return progress
-        if (progress.dailyXpEarned == 0 && progress.dailyMinutesStudied == 0) return progress
-        return progress.copy(dailyXpEarned = 0, dailyMinutesStudied = 0)
+        // Uma revisão rende XP sem contar como dia de estudo: o que já foi ganho hoje fica.
+        val earnedToday = progress.xpByDate[today] ?: 0
+        if (progress.dailyXpEarned == earnedToday && progress.dailyMinutesStudied == 0) return progress
+        return progress.copy(dailyXpEarned = earnedToday, dailyMinutesStudied = 0)
     }
 
     /** Usa uma proteção (ou zera a sequência) quando a pessoa perdeu mais de um dia. */
@@ -140,7 +142,7 @@ object GamificationRules {
         }
         if (last == today) return StreakUpdate(progress, milestone = null)
 
-        val newDay = progress.copy(dailyXpEarned = 0, lastActivityDate = today)
+        val newDay = progress.copy(dailyXpEarned = progress.xpByDate[today] ?: 0, lastActivityDate = today)
         return when {
             last == today.minusDays(1) -> {
                 val days = progress.streakDays + 1
