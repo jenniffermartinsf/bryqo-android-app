@@ -12,7 +12,7 @@
     <!-- Treino do dia -->
     <string name="core_designsystem_training_label">Treino do dia</string>
     <string name="core_designsystem_training_ready_title">Hora de firmar a base</string>
-    <string name="core_designsystem_training_ready_detail">5 perguntas rápidas sobre o que você já aprendeu.</string>
+    <string name="core_designsystem_training_ready_detail">Uma prática rápida do que você já aprendeu.</string>
     <string name="core_designsystem_training_start">Treinar agora</string>
     <string name="core_designsystem_training_done_title">Treino de hoje feito</string>
     <string name="core_designsystem_training_done_detail">Sua sequência está garantida. Quer treinar mais?</string>

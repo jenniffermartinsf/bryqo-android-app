@@ -73,6 +73,8 @@ import com.jenniffermartinsf.bryqo.domain.model.Exercise
 import com.jenniffermartinsf.bryqo.domain.model.ExerciseOption
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
+import com.jenniffermartinsf.bryqo.feature.practice.challenge.ChallengeOutcome
+import com.jenniffermartinsf.bryqo.feature.practice.challenge.ChallengeScreen
 
 private val MonoLabel = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, letterSpacing = 1.sp)
 
@@ -86,6 +88,15 @@ internal fun PracticeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lessonWithoutQuestions = (uiState as? PracticeUiState.NoQuestions)?.lessonId
     LaunchedEffect(lessonWithoutQuestions) { lessonWithoutQuestions?.let(onLessonReview) }
+    (uiState as? PracticeUiState.Challenge)?.let { state ->
+        ChallengeScreen(
+            challengeId = state.challengeId,
+            onClose = onClose,
+            onFinished = { viewModel.finishChallenge(it.outcome == ChallengeOutcome.SOLVED, it.xpEarned) },
+            onSkip = { viewModel.finishChallenge(solved = false, xpEarned = 0) },
+        )
+        return
+    }
     PracticeContent(
         uiState = uiState,
         actions = PracticeActions(
@@ -111,7 +122,7 @@ internal data class PracticeActions(
 @Composable
 internal fun PracticeContent(uiState: PracticeUiState, actions: PracticeActions) {
     when (uiState) {
-        PracticeUiState.Loading -> Loading()
+        PracticeUiState.Loading, is PracticeUiState.Challenge -> Loading()
         is PracticeUiState.NoQuestions -> if (uiState.lessonId != null) {
             Loading()
         } else {
@@ -138,6 +149,7 @@ private fun Loading() {
 @Composable
 private fun InProgress(state: PracticeUiState.InProgress, actions: PracticeActions) {
     val session = state.session
+    val isLastStep = session.isLast && state.challengeId == null
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(session.index, session.hasAnswered) {
         if (session.hasAnswered) {
@@ -160,7 +172,7 @@ private fun InProgress(state: PracticeUiState.InProgress, actions: PracticeActio
                 .fillMaxWidth()
                 .weight(1f),
         ) {
-            TopBar(session, actions.onClose)
+            TopBar(session, state.stepCount, actions.onClose)
             AnimatedContent(
                 targetState = session.index,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -181,7 +193,7 @@ private fun InProgress(state: PracticeUiState.InProgress, actions: PracticeActio
                     correct = session.isCorrect,
                     explanation = session.question.exercise.explanation,
                     buttonText = stringResource(
-                        if (session.isLast) R.string.feature_practice_finish else R.string.feature_practice_continue,
+                        if (isLastStep) R.string.feature_practice_finish else R.string.feature_practice_continue,
                     ),
                     onContinue = actions.onAdvance,
                 )
@@ -200,10 +212,10 @@ private fun InProgress(state: PracticeUiState.InProgress, actions: PracticeActio
 }
 
 @Composable
-private fun TopBar(session: PracticeSession, onClose: () -> Unit) {
+private fun TopBar(session: PracticeSession, stepCount: Int, onClose: () -> Unit) {
     val colors = BryqoTheme.colors
     val description =
-        stringResource(R.string.feature_practice_progress_a11y, session.index + 1, session.questions.size)
+        stringResource(R.string.feature_practice_progress_a11y, session.index + 1, stepCount)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(start = 12.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
@@ -220,7 +232,7 @@ private fun TopBar(session: PracticeSession, onClose: () -> Unit) {
         }
         Spacer(Modifier.width(8.dp))
         BryqoProgressBar(
-            progress = (session.index + if (session.hasAnswered) 1 else 0).toFloat() / session.questions.size,
+            progress = (session.index + if (session.hasAnswered) 1 else 0).toFloat() / stepCount,
             height = 10.dp,
             modifier = Modifier
                 .weight(1f)
@@ -228,7 +240,7 @@ private fun TopBar(session: PracticeSession, onClose: () -> Unit) {
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            stringResource(R.string.feature_practice_counter, session.index + 1, session.questions.size),
+            stringResource(R.string.feature_practice_counter, session.index + 1, stepCount),
             style = MonoLabel,
             color = colors.textSecondary,
             modifier = Modifier.clearAndSetSemantics {},
@@ -350,6 +362,14 @@ private fun Completed(state: PracticeUiState.Completed, actions: PracticeActions
                     color = colors.textSecondary,
                     textAlign = TextAlign.Center,
                 )
+                if (state.challengeSolved) {
+                    Text(
+                        stringResource(R.string.feature_practice_training_challenge_solved),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.primary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
                 Rewards(state)
                 state.firmed.forEach { concept ->
@@ -455,7 +475,6 @@ private fun QuestionPreview() {
             PracticeUiState.InProgress(
                 PracticeSession(listOf(question, question), selectedOptionId = "2", hasAnswered = true),
                 mapOf("l" to "Busca Linear"),
-                isReview = false,
             ),
             PracticeActions(),
         )

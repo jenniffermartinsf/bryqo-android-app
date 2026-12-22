@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.feature.practice
 
 import androidx.lifecycle.SavedStateHandle
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoOptionState
+import com.jenniffermartinsf.bryqo.core.testing.FakeChallengeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
@@ -17,9 +18,11 @@ import com.jenniffermartinsf.bryqo.domain.practice.PracticeAnswer
 import com.jenniffermartinsf.bryqo.domain.usecase.AnswerPracticeQuestionUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteReviewUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteTrainingUseCase
+import com.jenniffermartinsf.bryqo.domain.usecase.ObserveWorkshopUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.StartPracticeUseCase
 import java.time.Duration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,6 +34,7 @@ class PracticeViewModelTest {
 
     private val clock = MutableClock.at("2026-12-22T10:00:00")
     private val questions = FakeQuestionRepository()
+    private val challenges = FakeChallengeRepository()
     private val practice = FakePracticeRepository()
     private val reviews = FakeReviewRepository()
     private val progress = FakeProgressRepository(
@@ -39,10 +43,11 @@ class PracticeViewModelTest {
 
     private fun viewModel(lessonId: String? = null): PracticeViewModel {
         val content = FakeContentRepository()
+        val workshop = ObserveWorkshopUseCase(challenges, content, progress, practice, clock)
         return PracticeViewModel(
             savedStateHandle = SavedStateHandle(if (lessonId == null) emptyMap() else mapOf("lessonId" to lessonId)),
             contentRepository = content,
-            startPractice = StartPracticeUseCase(questions, practice, content, progress, reviews, clock),
+            startPractice = StartPracticeUseCase(questions, practice, content, progress, reviews, workshop, clock),
             answerQuestion = AnswerPracticeQuestionUseCase(practice, clock),
             completeTraining = CompleteTrainingUseCase(progress, practice, clock),
             completeReview = CompleteReviewUseCase(progress, reviews, clock),
@@ -69,6 +74,40 @@ class PracticeViewModelTest {
         assertNull(done.reviewedLessonId)
         assertEquals(2, progress.state.value.progress.hearts)
         assertEquals(5, practice.answersState.value.size)
+    }
+
+    @Test
+    fun `the challenge is the last step and its xp enters the total`() {
+        challenges.state.value = listOf(TestContent.challenge("c1", "l1"))
+        val viewModel = viewModel()
+        assertEquals(5, (viewModel.uiState.value as PracticeUiState.InProgress).stepCount)
+        repeat(4) { viewModel.answer("a") }
+        assertEquals("c1", (viewModel.uiState.value as PracticeUiState.Challenge).challengeId)
+        assertTrue(practice.trainingsState.value.isEmpty())
+
+        viewModel.finishChallenge(solved = true, xpEarned = 10)
+        viewModel.finishChallenge(solved = true, xpEarned = 10)
+        val done = viewModel.uiState.value as PracticeUiState.Completed
+        assertEquals(listOf(4, 4, 22), listOf(done.correctCount, done.questionCount, done.xpEarned))
+        assertTrue(done.challengeSolved)
+        assertEquals(listOf(1), practice.trainingsState.value.values.toList())
+    }
+
+    @Test
+    fun `skipping the challenge still completes the training`() {
+        challenges.state.value = listOf(TestContent.challenge("c1", "l1"))
+        val viewModel = viewModel()
+        repeat(4) { viewModel.answer("a") }
+        viewModel.finishChallenge(solved = false, xpEarned = 0)
+        val done = viewModel.uiState.value as PracticeUiState.Completed
+        assertEquals(listOf(12, 1), listOf(done.xpEarned, done.streakDays))
+        assertFalse(done.challengeSolved)
+    }
+
+    @Test
+    fun `a review never brings a challenge`() {
+        challenges.state.value = listOf(TestContent.challenge("c1", "l1"))
+        assertNull((viewModel("l1").uiState.value as PracticeUiState.InProgress).challengeId)
     }
 
     @Test

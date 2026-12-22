@@ -10,6 +10,7 @@ import com.jenniffermartinsf.bryqo.domain.usecase.AnswerPracticeQuestionUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteReviewUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteTrainingUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.StartPracticeUseCase
+import com.jenniffermartinsf.bryqo.domain.usecase.Training
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -46,11 +47,12 @@ class PracticeViewModel @Inject constructor(
         firmed.clear()
         _uiState.value = PracticeUiState.Loading
         viewModelScope.launch {
-            val questions = reviewLessonId?.let { startPractice.review(it) } ?: startPractice.training()
+            val (questions, challenge) =
+                reviewLessonId?.let { Training(startPractice.review(it), challenge = null) } ?: startPractice.training()
             _uiState.value = if (questions.isEmpty()) {
                 PracticeUiState.NoQuestions(reviewLessonId)
             } else {
-                PracticeUiState.InProgress(PracticeSession(questions), titles(), isReview = reviewLessonId != null)
+                PracticeUiState.InProgress(PracticeSession(questions), titles(), challengeId = challenge?.id)
             }
         }
     }
@@ -74,15 +76,25 @@ class PracticeViewModel @Inject constructor(
     fun advance() {
         val state = inProgress() ?: return
         if (!state.session.hasAnswered) return
-        if (state.session.isLast) finish(state) else edit(PracticeSession::next)
+        val challengeId = state.challengeId
+        when {
+            !state.session.isLast -> edit(PracticeSession::next)
+            challengeId != null -> _uiState.value = PracticeUiState.Challenge(challengeId, state.session)
+            else -> finish(state.session)
+        }
     }
 
-    private fun finish(state: PracticeUiState.InProgress) {
+    /** O fim do desafio, resolvido ou pulado. O XP dele já foi salvo na hora; aqui só entra no total. */
+    fun finishChallenge(solved: Boolean, xpEarned: Int) {
+        val state = _uiState.value as? PracticeUiState.Challenge ?: return
+        finish(state.session, solved, xpEarned)
+    }
+
+    private fun finish(session: PracticeSession, challengeSolved: Boolean = false, challengeXp: Int = 0) {
         // Trocar o estado antes de gravar: um segundo toque não conclui de novo.
         _uiState.value = PracticeUiState.Loading
         viewModelScope.launch {
             saving?.join()
-            val session = state.session
             val lessonId = reviewLessonId
             _uiState.value = if (lessonId != null) {
                 completeReview(lessonId, session.mistakeCount)
@@ -98,7 +110,8 @@ class PracticeViewModel @Inject constructor(
                 PracticeUiState.Completed(
                     correctCount = session.correctCount,
                     questionCount = session.questions.size,
-                    xpEarned = result.xpEarned,
+                    xpEarned = result.xpEarned + challengeXp,
+                    challengeSolved = challengeSolved,
                     firmed = firmed.toList(),
                     streakDays = result.streakDays,
                     isPastDailyReward = result.trainingNumber > GamificationRules.REWARDED_TRAININGS_PER_DAY,
@@ -127,8 +140,17 @@ sealed interface PracticeUiState {
     /** Ainda não há perguntas: uma revisão ([lessonId]) segue pela própria lição. */
     data class NoQuestions(val lessonId: String?) : PracticeUiState
 
-    data class InProgress(val session: PracticeSession, val lessonTitles: Map<String, String>, val isReview: Boolean) :
-        PracticeUiState
+    data class InProgress(
+        val session: PracticeSession,
+        val lessonTitles: Map<String, String>,
+        /** O desafio que vem depois das perguntas do treino, se houver. */
+        val challengeId: String? = null,
+    ) : PracticeUiState {
+        val stepCount: Int get() = session.questions.size + if (challengeId == null) 0 else 1
+    }
+
+    /** O último passo do treino, com as perguntas já respondidas. */
+    data class Challenge(val challengeId: String, val session: PracticeSession) : PracticeUiState
 
     data class Completed(
         val correctCount: Int,
@@ -138,6 +160,7 @@ sealed interface PracticeUiState {
         /** Só no treino: a revisão não mexe na sequência. */
         val streakDays: Int? = null,
         val isPastDailyReward: Boolean = false,
+        val challengeSolved: Boolean = false,
         /** Só na revisão: a lição que dá para reler. */
         val reviewedLessonId: String? = null,
     ) : PracticeUiState
