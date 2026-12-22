@@ -9,6 +9,7 @@ import javax.inject.Inject
 enum class ContentFile(val fileName: String) {
     CATALOG("catalog.json"),
     QUESTIONS("exercises.json"),
+    CHALLENGES("challenges.json"),
 }
 
 /**

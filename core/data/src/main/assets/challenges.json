@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "challenges": [
+    {
+      "id": "par-ou-impar",
+      "title": "Par ou ímpar",
+      "level": "warmUp",
+      "topic": "conditions",
+      "lessonIds": ["logica-decisoes"],
+      "statement": "O Brix separa os troncos em pares. Devolva verdadeiro se o número for par e falso se for ímpar.\n\nO símbolo % dá o resto da divisão: 7 % 2 é 1.",
+      "function": "é_par",
+      "params": ["número"],
+      "blocks": [
+        {"id": "se", "text": "se número % 2 == ___:", "gaps": [["0", "1", "2"]]},
+        {"id": "sim", "text": "devolva verdadeiro"},
+        {"id": "nao", "text": "devolva falso"},
+        {"id": "metade", "text": "devolva número / 2"}
+      ],
+      "solution": [
+        {"block": "se", "indent": 0, "choices": ["0"]},
+        {"block": "sim", "indent": 1},
+        {"block": "nao", "indent": 0}
+      ],
+      "cases": [
+        {"args": [4], "expected": true},
+        {"args": [7], "expected": false},
+        {"args": [0], "expected": true},
+        {"args": [13], "expected": false}
+      ],
+      "hint": "Um número par, dividido por 2, não deixa resto.",
+      "explanation": "O resto da divisão por 2 só pode ser 0 ou 1. Se for 0, o número é par, e a função já termina ali. Quem chega à última linha é ímpar.",
+      "python": ["def é_par(número):", "    if número % 2 == 0:", "        return True", "    return False"]
+    },
+    {
+      "id": "maior-de-dois",
+      "title": "O maior de dois",
+      "level": "warmUp",
+      "topic": "conditions",
+      "lessonIds": ["logica-decisoes"],
+      "statement": "Dois troncos chegaram à barragem. Receba o tamanho dos dois e devolva o maior. Se forem iguais, tanto faz qual.",
+      "function": "maior",
+      "params": ["a", "b"],
+      "blocks": [
+        {"id": "se", "text": "se a ___ b:", "gaps": [["<", ">", "=="]]},
+        {"id": "a", "text": "devolva a"},
+        {"id": "b", "text": "devolva b"},
+        {"id": "soma", "text": "devolva a + b"}
+      ],
+      "solution": [
+        {"block": "se", "indent": 0, "choices": [">"]},
+        {"block": "a", "indent": 1},
+        {"block": "b", "indent": 0}
+      ],
+      "cases": [
+        {"args": [3, 8], "expected": 8},
+        {"args": [9, 2], "expected": 9},
+        {"args": [5, 5], "expected": 5},
+        {"args": [-4, -1], "expected": -1}
+      ],
+      "hint": "Compare os dois. O que você devolve quando a comparação é verdadeira? E quando não é?",
+      "explanation": "Uma comparação basta. Se a é maior, ele é a resposta. Se não é, b é maior ou igual, então b também serve no empate.",
+      "python": ["def maior(a, b):", "    if a > b:", "        return a", "    return b"]
+    },
+    {
+      "id": "situacao-do-aluno",
+      "title": "Situação do aluno",
+      "level": "base",
+      "topic": "conditions",
+      "lessonIds": ["logica-decisoes"],
+      "statement": "Receba a nota de um aluno e devolva a situação dele:\n\n• 7 ou mais: \"aprovado\"\n• de 5 até menos de 7: \"recuperação\"\n• menos de 5: \"reprovado\"",
+      "function": "situação",
+      "params": ["nota"],
+      "blocks": [
+        {"id": "se", "text": "se nota >= ___:", "gaps": [["5", "7"]]},
+        {"id": "ap", "text": "devolva \"aprovado\""},
+        {"id": "senaose", "text": "senão se nota >= ___:", "gaps": [["5", "7"]]},
+        {"id": "rec", "text": "devolva \"recuperação\""},
+        {"id": "senao", "text": "senão:"},
+        {"id": "rep", "text": "devolva \"reprovado\""},
+        {"id": "nota", "text": "devolva nota"}
+      ],
+      "solution": [
+        {"block": "se", "indent": 0, "choices": ["7"]},
+        {"block": "ap", "indent": 1},
+        {"block": "senaose", "indent": 0, "choices": ["5"]},
+        {"block": "rec", "indent": 1},
+        {"block": "senao", "indent": 0},
+        {"block": "rep", "indent": 1}
+      ],
+      "cases": [
+        {"args": [8], "expected": "aprovado"},
+        {"args": [5], "expected": "recuperação"},
+        {"args": [3], "expected": "reprovado"},
+        {"args": [7], "expected": "aprovado"},
+        {"args": [6.5], "expected": "recuperação"}
+      ],
+      "hint": "As condições são lidas de cima para baixo, e a primeira verdadeira vence. Qual nota precisa ser testada antes?",
+      "explanation": "A ordem importa: 8 também é maior que 5. Testando 7 primeiro, quem chega ao segundo teste já tem menos de 7.",
+      "python": [
+        "def situação(nota):",
+        "    if nota >= 7:",
+        "        return \"aprovado\"",
+        "    elif nota >= 5:",
+        "        return \"recuperação\"",
+        "    else:",
+        "        return \"reprovado\""
+      ]
+    },
+    {
+      "id": "soma-da-lista",
+      "title": "Caixa do dia",
+      "level": "warmUp",
+      "topic": "loops",
+      "lessonIds": ["logica-loops"],
+      "statement": "A lojinha do vale anotou o valor de cada venda numa lista. Devolva o total do dia. Sem vendas, o total é 0.",
+      "function": "total_do_dia",
+      "params": ["vendas"],
+      "blocks": [
+        {"id": "zero", "text": "total = 0"},
+        {"id": "para", "text": "para cada venda em vendas:"},
+        {"id": "soma", "text": "total = total ___ venda", "gaps": [["+", "-", "*"]]},
+        {"id": "fim", "text": "devolva total"},
+        {"id": "troca", "text": "total = venda"}
+      ],
+      "solution": [
+        {"block": "zero", "indent": 0},
+        {"block": "para", "indent": 0},
+        {"block": "soma", "indent": 1, "choices": ["+"]},
+        {"block": "fim", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[10, 5, 20]], "expected": 35},
+        {"args": [[]], "expected": 0},
+        {"args": [[7]], "expected": 7},
+        {"args": [[3, 3, 3]], "expected": 9}
+      ],
+      "hint": "Guarde o total numa variável que começa em 0 e cresce a cada venda.",
+      "explanation": "A variável total acumula: começa em 0 e recebe uma venda por volta. Por isso ela é criada antes do laço e devolvida depois dele.",
+      "python": [
+        "def total_do_dia(vendas):",
+        "    total = 0",
+        "    for venda in vendas:",
+        "        total = total + venda",
+        "    return total"
+      ]
+    },
+    {
+      "id": "contagem-regressiva",
+      "title": "Contagem regressiva",
+      "level": "warmUp",
+      "topic": "loops",
+      "lessonIds": ["logica-loops"],
+      "statement": "A comporta vai abrir! Receba um número e devolva a lista da contagem, dele até 1. Se o número for 0, a lista fica vazia.",
+      "function": "contagem",
+      "params": ["n"],
+      "blocks": [
+        {"id": "lista", "text": "números = []"},
+        {"id": "enq", "text": "enquanto n ___ 0:", "gaps": [[">", "<", "=="]]},
+        {"id": "add", "text": "adicione n em números"},
+        {"id": "menos", "text": "n = n ___ 1", "gaps": [["-", "+"]]},
+        {"id": "fim", "text": "devolva números"},
+        {"id": "zera", "text": "n = 0"}
+      ],
+      "solution": [
+        {"block": "lista", "indent": 0},
+        {"block": "enq", "indent": 0, "choices": [">"]},
+        {"block": "add", "indent": 1},
+        {"block": "menos", "indent": 1, "choices": ["-"]},
+        {"block": "fim", "indent": 0}
+      ],
+      "cases": [
+        {"args": [3], "expected": [3, 2, 1]},
+        {"args": [1], "expected": [1]},
+        {"args": [0], "expected": []},
+        {"args": [5], "expected": [5, 4, 3, 2, 1]}
+      ],
+      "hint": "O laço continua enquanto ainda houver número para contar. O que precisa mudar a cada volta para ele parar?",
+      "explanation": "Todo enquanto precisa de algo que o aproxime do fim. Aqui, n diminui 1 por volta até chegar a 0, e a condição fica falsa.",
+      "python": [
+        "def contagem(n):",
+        "    números = []",
+        "    while n > 0:",
+        "        números.append(n)",
+        "        n = n - 1",
+        "    return números"
+      ]
+    },
+    {
+      "id": "contar-letra",
+      "title": "Quantas vezes a letra aparece",
+      "level": "warmUp",
+      "topic": "texts",
+      "lessonIds": ["logica-decisoes", "logica-loops"],
+      "statement": "Receba uma palavra e uma letra. Devolva quantas vezes a letra aparece na palavra.",
+      "function": "contar",
+      "params": ["palavra", "letra"],
+      "blocks": [
+        {"id": "zero", "text": "vezes = 0"},
+        {"id": "para", "text": "para cada atual em palavra:"},
+        {"id": "se", "text": "se atual == ___:", "gaps": [["letra", "palavra"]]},
+        {"id": "mais", "text": "vezes = vezes + 1"},
+        {"id": "fim", "text": "devolva vezes"},
+        {"id": "um", "text": "vezes = 1"}
+      ],
+      "solution": [
+        {"block": "zero", "indent": 0},
+        {"block": "para", "indent": 0},
+        {"block": "se", "indent": 1, "choices": ["letra"]},
+        {"block": "mais", "indent": 2},
+        {"block": "fim", "indent": 0}
+      ],
+      "cases": [
+        {"args": ["banana", "a"], "expected": 3},
+        {"args": ["sol", "a"], "expected": 0},
+        {"args": ["ovo", "o"], "expected": 2},
+        {"args": ["", "x"], "expected": 0}
+      ],
+      "hint": "Percorra a palavra uma letra por vez. Só some quando a letra atual for a procurada.",
+      "explanation": "É o acumulador com uma condição dentro: o laço passa por todas as letras, e o contador só cresce nas que são iguais à procurada.",
+      "python": [
+        "def contar(palavra, letra):",
+        "    vezes = 0",
+        "    for atual in palavra:",
+        "        if atual == letra:",
+        "            vezes = vezes + 1",
+        "    return vezes"
+      ]
+    },
+    {
+      "id": "inverter-texto",
+      "title": "Texto ao contrário",
+      "level": "base",
+      "topic": "texts",
+      "lessonIds": ["logica-loops"],
+      "statement": "O reflexo no rio mostra as palavras ao contrário. Receba um texto e devolva ele invertido.",
+      "function": "inverter",
+      "params": ["texto"],
+      "blocks": [
+        {"id": "vazio", "text": "invertido = \"\""},
+        {"id": "para", "text": "para cada letra em texto:"},
+        {"id": "junta", "text": "invertido = ___", "gaps": [["invertido + letra", "letra + invertido"]]},
+        {"id": "fim", "text": "devolva invertido"},
+        {"id": "troca", "text": "invertido = letra"}
+      ],
+      "solution": [
+        {"block": "vazio", "indent": 0},
+        {"block": "para", "indent": 0},
+        {"block": "junta", "indent": 1, "choices": ["letra + invertido"]},
+        {"block": "fim", "indent": 0}
+      ],
+      "cases": [
+        {"args": ["amor"], "expected": "roma"},
+        {"args": ["sol"], "expected": "los"},
+        {"args": [""], "expected": ""},
+        {"args": ["a"], "expected": "a"}
+      ],
+      "hint": "Some textos na mão com \"sol\": primeiro o s, depois o o. De que lado o o precisa entrar?",
+      "explanation": "Cada letra nova entra na frente das anteriores, então a primeira acaba no fim. Trocar a ordem da soma devolveria o texto igual.",
+      "python": [
+        "def inverter(texto):",
+        "    invertido = \"\"",
+        "    for letra in texto:",
+        "        invertido = letra + invertido",
+        "    return invertido"
+      ]
+    },
+    {
+      "id": "maior-da-lista",
+      "title": "O maior da lista",
+      "level": "base",
+      "topic": "lists",
+      "lessonIds": ["logica-loops", "alg-conceito"],
+      "statement": "O sensor mediu o nível do rio várias vezes e guardou tudo numa lista. Devolva a maior medida. Há sempre pelo menos uma, e o nível pode ser negativo.",
+      "function": "maior_medida",
+      "params": ["medidas"],
+      "blocks": [
+        {"id": "prim", "text": "maior = medidas[___]", "gaps": [["0", "1"]]},
+        {"id": "para", "text": "para cada medida em medidas:"},
+        {"id": "se", "text": "se medida ___ maior:", "gaps": [["<", ">", "=="]]},
+        {"id": "troca", "text": "maior = medida"},
+        {"id": "fim", "text": "devolva maior"},
+        {"id": "zero", "text": "maior = 0"}
+      ],
+      "solution": [
+        {"block": "prim", "indent": 0, "choices": ["0"]},
+        {"block": "para", "indent": 0},
+        {"block": "se", "indent": 1, "choices": [">"]},
+        {"block": "troca", "indent": 2},
+        {"block": "fim", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[3, 9, 4]], "expected": 9},
+        {"args": [[7]], "expected": 7},
+        {"args": [[-5, -2, -8]], "expected": -2},
+        {"args": [[9, 1, 1]], "expected": 9}
+      ],
+      "hint": "Com qual valor o maior deve começar para funcionar até quando todas as medidas são negativas?",
+      "explanation": "O primeiro candidato é um item da própria lista. Começar em 0 falharia com medidas negativas, porque 0 seria maior que todas elas.",
+      "python": [
+        "def maior_medida(medidas):",
+        "    maior = medidas[0]",
+        "    for medida in medidas:",
+        "        if medida > maior:",
+        "            maior = medida",
+        "    return maior"
+      ]
+    },
+    {
+      "id": "posicao-do-alvo",
+      "title": "Onde está?",
+      "level": "base",
+      "topic": "search",
+      "lessonIds": ["alg-busca-linear"],
+      "statement": "Receba uma lista e um alvo. Devolva a posição em que o alvo aparece, contando a partir de 0. Se ele não estiver na lista, devolva -1.",
+      "function": "posição",
+      "params": ["lista", "alvo"],
+      "blocks": [
+        {"id": "i", "text": "i = 0"},
+        {"id": "enq", "text": "enquanto i ___ tamanho(lista):", "gaps": [["<", "<="]]},
+        {"id": "se", "text": "se lista[i] == alvo:"},
+        {"id": "achou", "text": "devolva i"},
+        {"id": "mais", "text": "i = i + 1"},
+        {"id": "nao", "text": "devolva -1"},
+        {"id": "alvo", "text": "devolva alvo"}
+      ],
+      "solution": [
+        {"block": "i", "indent": 0},
+        {"block": "enq", "indent": 0, "choices": ["<"]},
+        {"block": "se", "indent": 1},
+        {"block": "achou", "indent": 2},
+        {"block": "mais", "indent": 1},
+        {"block": "nao", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[4, 7, 9, 2], 9], "expected": 2},
+        {"args": [[4, 7], 5], "expected": -1},
+        {"args": [[6], 6], "expected": 0},
+        {"args": [[], 1], "expected": -1}
+      ],
+      "hint": "Numa lista com 3 itens, as posições são 0, 1 e 2. Até onde i pode ir?",
+      "explanation": "É a busca linear: olha um item por vez e para assim que encontra. O -1 só é devolvido depois do laço, quando todos já foram vistos.",
+      "python": [
+        "def posição(lista, alvo):",
+        "    i = 0",
+        "    while i < len(lista):",
+        "        if lista[i] == alvo:",
+        "            return i",
+        "        i = i + 1",
+        "    return -1"
+      ]
+    },
+    {
+      "id": "busca-binaria",
+      "title": "Metade de cada vez",
+      "level": "interview",
+      "topic": "search",
+      "lessonIds": ["alg-busca-binaria"],
+      "statement": "A lista está em ordem crescente. Encontre o alvo descartando metade dela a cada passo e devolva a posição. Se ele não estiver lá, devolva -1.\n\ninteiro(2.5) tira a parte decimal: dá 2.",
+      "function": "buscar",
+      "params": ["lista", "alvo"],
+      "blocks": [
+        {"id": "ini", "text": "início = 0"},
+        {"id": "fim", "text": "fim = tamanho(lista) - 1"},
+        {"id": "enq", "text": "enquanto início ___ fim:", "gaps": [["<", "<=", "=="]]},
+        {"id": "meio", "text": "meio = inteiro((início + fim) / 2)"},
+        {"id": "se", "text": "se lista[meio] == alvo:"},
+        {"id": "achou", "text": "devolva meio"},
+        {"id": "senaose", "text": "senão se lista[meio] ___ alvo:", "gaps": [["<", ">"]]},
+        {"id": "dir", "text": "início = meio ___ 1", "gaps": [["+", "-"]]},
+        {"id": "senao", "text": "senão:"},
+        {"id": "esq", "text": "fim = meio ___ 1", "gaps": [["+", "-"]]},
+        {"id": "nao", "text": "devolva -1"},
+        {"id": "anda", "text": "meio = meio + 1"}
+      ],
+      "solution": [
+        {"block": "ini", "indent": 0},
+        {"block": "fim", "indent": 0},
+        {"block": "enq", "indent": 0, "choices": ["<="]},
+        {"block": "meio", "indent": 1},
+        {"block": "se", "indent": 1},
+        {"block": "achou", "indent": 2},
+        {"block": "senaose", "indent": 1, "choices": ["<"]},
+        {"block": "dir", "indent": 2, "choices": ["+"]},
+        {"block": "senao", "indent": 1},
+        {"block": "esq", "indent": 2, "choices": ["-"]},
+        {"block": "nao", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[2, 5, 8, 12, 16], 12], "expected": 3},
+        {"args": [[2, 5, 8, 12, 16], 2], "expected": 0},
+        {"args": [[2, 5, 8, 12, 16], 16], "expected": 4},
+        {"args": [[2, 5, 8, 12, 16], 7], "expected": -1},
+        {"args": [[9], 9], "expected": 0},
+        {"args": [[], 3], "expected": -1}
+      ],
+      "hint": "Se o valor do meio é menor que o alvo, o alvo só pode estar à direita. Qual limite muda?",
+      "explanation": "Cada comparação elimina metade da lista: são O(log n) passos. O <= importa porque, quando início e fim se encontram, ainda falta olhar um item.",
+      "python": [
+        "def buscar(lista, alvo):",
+        "    início = 0",
+        "    fim = len(lista) - 1",
+        "    while início <= fim:",
+        "        meio = (início + fim) // 2",
+        "        if lista[meio] == alvo:",
+        "            return meio",
+        "        elif lista[meio] < alvo:",
+        "            início = meio + 1",
+        "        else:",
+        "            fim = meio - 1",
+        "    return -1"
+      ]
+    },
+    {
+      "id": "esta-em-ordem",
+      "title": "Já está em ordem?",
+      "level": "base",
+      "topic": "sorting",
+      "lessonIds": ["alg-ordenacao"],
+      "statement": "Antes de ordenar, vale conferir se precisa. Devolva verdadeiro se a lista estiver em ordem crescente e falso se não estiver. Itens iguais lado a lado não atrapalham.",
+      "function": "em_ordem",
+      "params": ["lista"],
+      "blocks": [
+        {"id": "i", "text": "i = 0"},
+        {"id": "enq", "text": "enquanto i < tamanho(lista) ___ 1:", "gaps": [["-", "+"]]},
+        {"id": "se", "text": "se lista[i] ___ lista[i + 1]:", "gaps": [["<", ">", "=="]]},
+        {"id": "nao", "text": "devolva falso"},
+        {"id": "mais", "text": "i = i + 1"},
+        {"id": "sim", "text": "devolva verdadeiro"},
+        {"id": "menos", "text": "i = i - 1"}
+      ],
+      "solution": [
+        {"block": "i", "indent": 0},
+        {"block": "enq", "indent": 0, "choices": ["-"]},
+        {"block": "se", "indent": 1, "choices": [">"]},
+        {"block": "nao", "indent": 2},
+        {"block": "mais", "indent": 1},
+        {"block": "sim", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[1, 3, 8]], "expected": true},
+        {"args": [[2, 9, 4]], "expected": false},
+        {"args": [[5]], "expected": true},
+        {"args": [[4, 4, 6]], "expected": true},
+        {"args": [[]], "expected": true},
+        {"args": [[3, 1]], "expected": false}
+      ],
+      "hint": "Compare cada item com o vizinho da direita. Qual é o último item que ainda tem vizinho?",
+      "explanation": "Basta um par fora de ordem para a resposta ser falso. O laço para um item antes do fim, porque o último não tem vizinho à direita.",
+      "python": [
+        "def em_ordem(lista):",
+        "    i = 0",
+        "    while i < len(lista) - 1:",
+        "        if lista[i] > lista[i + 1]:",
+        "            return False",
+        "        i = i + 1",
+        "    return True"
+      ]
+    },
+    {
+      "id": "tem-repetido",
+      "title": "Tem repetido?",
+      "level": "interview",
+      "topic": "lists",
+      "lessonIds": ["bigo-ruim"],
+      "statement": "Cada tronco tem um número de registro. Devolva verdadeiro se algum número aparecer mais de uma vez na lista e falso se todos forem diferentes. Use um laço só.",
+      "function": "tem_repetido",
+      "params": ["registros"],
+      "blocks": [
+        {"id": "vistos", "text": "vistos = []"},
+        {"id": "para", "text": "para cada n em registros:"},
+        {"id": "se", "text": "se n em ___:", "gaps": [["registros", "vistos"]]},
+        {"id": "sim", "text": "devolva verdadeiro"},
+        {"id": "add", "text": "adicione n em ___", "gaps": [["registros", "vistos"]]},
+        {"id": "nao", "text": "devolva falso"},
+        {"id": "so", "text": "vistos = [n]"}
+      ],
+      "solution": [
+        {"block": "vistos", "indent": 0},
+        {"block": "para", "indent": 0},
+        {"block": "se", "indent": 1, "choices": ["vistos"]},
+        {"block": "sim", "indent": 2},
+        {"block": "add", "indent": 1, "choices": ["vistos"]},
+        {"block": "nao", "indent": 0}
+      ],
+      "cases": [
+        {"args": [[4, 1, 7, 1]], "expected": true},
+        {"args": [[1, 2, 3]], "expected": false},
+        {"args": [[]], "expected": false},
+        {"args": [[5, 5]], "expected": true},
+        {"args": [[2, 8, 6, 2]], "expected": true}
+      ],
+      "hint": "Se você anotar cada número que já passou, como descobre que o próximo é repetido?",
+      "explanation": "Guardar o que já foi visto evita o laço dentro de laço. Numa lista, a pergunta \"n está em vistos?\" ainda olha item por item, então o total segue O(n²). Com uma hash table, ela fica quase instantânea, e o total cai para O(n).",
+      "python": [
+        "def tem_repetido(registros):",
+        "    vistos = []",
+        "    for n in registros:",
+        "        if n in vistos:",
+        "            return True",
+        "        vistos.append(n)",
+        "    return False"
+      ]
+    }
+  ]
+}
