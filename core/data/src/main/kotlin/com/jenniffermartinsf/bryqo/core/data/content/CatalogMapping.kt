@@ -8,6 +8,7 @@ import com.jenniffermartinsf.bryqo.domain.model.ExerciseOption
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.Lesson
 import com.jenniffermartinsf.bryqo.domain.model.LessonStep
+import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.model.VariableTraceExercise
 import com.jenniffermartinsf.bryqo.domain.model.VariableTraceStep
 
@@ -31,11 +32,14 @@ object CatalogMapping {
 
     fun map(dto: CatalogDto): MappedCatalog {
         val dropped = mutableListOf<String>()
+        val tracks = dto.tracks.associate { it.id to Track(it.id, it.title, it.subtitle) }
         val units = dto.units.mapNotNull { unit ->
             val lessons = unit.lessons.mapNotNull { lesson ->
                 lesson.toDomain().also { mapped -> if (mapped == null) dropped += lesson.id }
             }
-            lessons.takeIf { it.isNotEmpty() }?.let { LearningUnit(unit.id, unit.title, unit.subtitle, it) }
+            // Uma trilha que o catálogo não declara não teria nome: a unidade fica na base, e não some.
+            val track = tracks[unit.trackId] ?: tracks[Track.Base.id] ?: Track.Base
+            lessons.takeIf { it.isNotEmpty() }?.let { LearningUnit(unit.id, unit.title, unit.subtitle, it, track) }
         }
         return MappedCatalog(dto.version, units, dropped)
     }

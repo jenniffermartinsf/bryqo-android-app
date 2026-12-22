@@ -65,6 +65,17 @@ class CatalogMappingTest {
         assertEquals(listOf("bad"), CatalogMapping.map(catalog(lesson("bad", steps = listOf(step)))).droppedLessonIds)
     }
 
+    @Test
+    fun `units join the declared track and fall back to the base`() {
+        val units = listOf("ia", null, "sumiu").mapIndexed { index, track ->
+            UnitDto("u$index", "U", "s", listOf(lesson("l$index")), track)
+        }
+        val mapped = CatalogMapping.map(CatalogDto(1, units, listOf(TrackDto("ia", "Fundamentos de IA", "s"))))
+
+        assertEquals(listOf("ia", "base", "base"), mapped.units.map { it.track.id })
+        assertEquals("Fundamentos de IA", mapped.units.first().track.title)
+    }
+
     private fun catalog(vararg lessons: LessonDto) = CatalogDto(1, listOf(UnitDto("u", "U", "s", lessons.toList())))
 
     private fun lesson(

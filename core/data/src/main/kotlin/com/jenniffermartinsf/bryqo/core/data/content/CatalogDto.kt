@@ -11,10 +11,21 @@ data class CatalogDto(
     /** Sobe a cada mudança de conteúdo, para um cache antigo nunca substituir um mais novo. */
     val version: Int,
     val units: List<UnitDto>,
+    /** Sem trilhas declaradas, tudo fica na base. */
+    val tracks: List<TrackDto> = emptyList(),
 )
 
 @Serializable
-data class UnitDto(val id: String, val title: String, val subtitle: String, val lessons: List<LessonDto>)
+data class TrackDto(val id: String, val title: String, val subtitle: String)
+
+@Serializable
+data class UnitDto(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val lessons: List<LessonDto>,
+    val trackId: String? = null,
+)
 
 @Serializable
 data class LessonDto(
