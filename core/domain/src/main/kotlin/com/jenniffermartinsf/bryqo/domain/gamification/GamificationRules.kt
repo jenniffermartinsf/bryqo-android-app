@@ -17,6 +17,10 @@ import java.time.LocalDate
 object GamificationRules {
     val HEART_REGEN_INTERVAL: Duration = Duration.ofMinutes(30)
     const val REVIEW_XP = 5
+    const val TRAINING_XP_PER_CORRECT = 3
+
+    /** Treinos por dia que rendem XP. Treinar mais é livre, só não vira caça a pontos. */
+    const val REWARDED_TRAININGS_PER_DAY = 4
     val STREAK_MILESTONES = setOf(7, 30, 100)
 
     /** Zera a meta diária quando o último estudo foi antes de hoje. */
@@ -114,6 +118,20 @@ object GamificationRules {
             .addXpOn(today, REVIEW_XP)
     }
 
+    /** XP de um treino: por acerto, só nos primeiros [REWARDED_TRAININGS_PER_DAY] do dia. */
+    fun trainingXp(correctCount: Int, trainingNumber: Int): Int =
+        if (trainingNumber <= REWARDED_TRAININGS_PER_DAY) correctCount * TRAINING_XP_PER_CORRECT else 0
+
+    /** Treino do dia: conta como dia de estudo, mesmo sem XP, e nunca tira corações. */
+    fun completeTraining(progress: UserProgress, xp: Int, today: LocalDate): LessonOutcome {
+        val streak = updateStreak(progress, today)
+        val next = streak.progress
+            .copy(xp = progress.xp + xp, dailyXpEarned = streak.progress.dailyXpEarned + xp)
+            .let { it.copy(activityDates = it.activityDates + today) }
+            .let { if (xp > 0) it.addXpOn(today, xp) else it }
+        return LessonOutcome(evaluateAchievements(next), streak.milestone)
+    }
+
     private fun UserProgress.addXpOn(day: LocalDate, amount: Int): UserProgress =
         copy(xpByDate = xpByDate + (day to (xpByDate[day] ?: 0) + amount))
 
@@ -159,5 +177,5 @@ object GamificationRules {
     private data class StreakUpdate(val progress: UserProgress, val milestone: Int?)
 }
 
-/** O progresso depois da lição e o marco de sequência alcançado (7, 30 ou 100 dias), se houver. */
+/** O progresso depois da lição ou do treino e o marco de sequência alcançado (7, 30 ou 100 dias), se houver. */
 data class LessonOutcome(val progress: UserProgress, val streakMilestone: Int?)

@@ -6,6 +6,9 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
+import com.jenniffermartinsf.bryqo.domain.practice.PracticeAnswer
+import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
@@ -13,8 +16,10 @@ import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRefreshResult
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.QuestionRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
@@ -27,6 +32,7 @@ import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionRepository
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
 import java.math.BigDecimal
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -67,6 +73,39 @@ class FakeReviewRepository : ReviewRepository {
     override suspend fun upsert(review: ReviewState) = state.update { it + (review.lessonId to review) }
 
     override suspend fun deleteAll() = state.update { emptyMap() }
+}
+
+class FakeQuestionRepository(questions: List<PracticeQuestion> = TestContent.questions) : QuestionRepository {
+    val state = MutableStateFlow(questions)
+
+    override val questions: Flow<List<PracticeQuestion>> = state
+
+    override suspend fun refresh(): ContentRefreshResult = ContentRefreshResult.UNCHANGED
+}
+
+class FakePracticeRepository : PracticeRepository {
+    val answersState = MutableStateFlow<List<PracticeAnswer>>(emptyList())
+    val masteryState = MutableStateFlow<Map<String, MasteryLevel>>(emptyMap())
+    val trainingsState = MutableStateFlow<Map<LocalDate, Int>>(emptyMap())
+
+    override val answers: Flow<List<PracticeAnswer>> = answersState
+    override val mastery: Flow<Map<String, MasteryLevel>> = masteryState
+    override val trainingsByDay: Flow<Map<LocalDate, Int>> = trainingsState
+
+    override suspend fun addAnswer(answer: PracticeAnswer) = answersState.update { it + answer }
+
+    override suspend fun setMastery(levels: Map<String, MasteryLevel>) = masteryState.update { it + levels }
+
+    override suspend fun addTraining(day: LocalDate): Int {
+        trainingsState.update { it + (day to (it[day] ?: 0) + 1) }
+        return trainingsState.value.getValue(day)
+    }
+
+    override suspend fun deleteAll() {
+        answersState.value = emptyList()
+        masteryState.value = emptyMap()
+        trainingsState.value = emptyMap()
+    }
 }
 
 class FakePreferencesRepository : PreferencesRepository {
