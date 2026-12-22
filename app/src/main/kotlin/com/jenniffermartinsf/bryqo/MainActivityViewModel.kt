@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.RefreshDayUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.SyncProgressUseCase
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
@@ -22,16 +24,25 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
     progressRepository: ProgressRepository,
+    subscriptionRepository: SubscriptionRepository,
+    preferencesRepository: PreferencesRepository,
     private val authRepository: AuthRepository,
     private val contentRepository: ContentRepository,
     private val refreshDay: RefreshDayUseCase,
     private val syncProgress: SyncProgressUseCase,
 ) : ViewModel() {
-    val uiState: StateFlow<MainUiState> = combine(progressRepository.userState, authRepository.account) {
-            user,
-            account,
-        ->
-        MainUiState.Ready(hasCompletedOnboarding = user.hasCompletedOnboarding, isSignedIn = account != null)
+    val uiState: StateFlow<MainUiState> = combine(
+        progressRepository.userState,
+        authRepository.account,
+        subscriptionRepository.status,
+        preferencesRepository.syncedAccountId,
+    ) { user, account, subscription, syncedAccountId ->
+        MainUiState.Ready(
+            hasCompletedOnboarding = user.hasCompletedOnboarding,
+            isSubscribed = subscription.isActive,
+            isSignedIn = account != null,
+            hasHadAccount = syncedAccountId != null,
+        )
     }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainUiState.Loading)
 
@@ -62,14 +73,21 @@ class MainActivityViewModel @Inject constructor(
 sealed interface MainUiState {
     data object Loading : MainUiState
 
-    data class Ready(val hasCompletedOnboarding: Boolean, val isSignedIn: Boolean) : MainUiState {
-        /** Sem conta não se usa o app: primeiro o onboarding, depois o cadastro ou o login. */
+    data class Ready(
+        val hasCompletedOnboarding: Boolean,
+        val isSubscribed: Boolean,
+        val isSignedIn: Boolean,
+        /** Este aparelho já teve uma conta: é mais provável a pessoa entrar do que criar outra. */
+        val hasHadAccount: Boolean,
+    ) : MainUiState {
+        /** O app abre com três coisas, nesta ordem: onboarding feito, assinatura ativa e conta. */
         val startDestination: StartDestination = when {
             !hasCompletedOnboarding -> StartDestination.ONBOARDING
-            !isSignedIn -> StartDestination.SIGN_IN
+            !isSubscribed -> StartDestination.PAYWALL
+            !isSignedIn -> if (hasHadAccount) StartDestination.SIGN_IN else StartDestination.SIGN_UP
             else -> StartDestination.APP
         }
     }
 }
 
-enum class StartDestination { ONBOARDING, SIGN_IN, APP }
+enum class StartDestination { ONBOARDING, PAYWALL, SIGN_UP, SIGN_IN, APP }

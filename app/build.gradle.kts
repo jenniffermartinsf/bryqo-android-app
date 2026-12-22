@@ -34,6 +34,7 @@ dependencies {
     implementation(projects.core.designsystem)
 
     implementation(projects.feature.onboarding)
+    implementation(projects.feature.paywall)
     implementation(projects.feature.auth)
     implementation(projects.feature.valley)
     implementation(projects.feature.learn)

@@ -24,10 +24,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavDestination.Companion.hasRoute
+import com.jenniffermartinsf.bryqo.MainUiState
 import com.jenniffermartinsf.bryqo.R
 import com.jenniffermartinsf.bryqo.StartDestination
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
+import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.navigation.BryqoNavHost
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
 import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
@@ -38,9 +41,7 @@ import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
  */
 @Composable
 fun BryqoApp(
-    startDestination: StartDestination,
-    isSignedIn: Boolean,
-    hasCompletedOnboarding: Boolean,
+    state: MainUiState.Ready,
     pendingDeepLink: DeepLink?,
     onDeepLinkHandled: () -> Unit,
     appState: BryqoAppState = rememberBryqoAppState(),
@@ -53,12 +54,15 @@ fun BryqoApp(
     }
 
     // A primeira tela é decidida uma vez; depois, quem muda de tela é a navegação.
+    val startDestination = state.startDestination
     val initialDestination = remember { startDestination }
+    val isSignedIn = state.isSignedIn
+    val hasCompletedOnboarding = state.hasCompletedOnboarding
 
     // Sair da conta, de qualquer aba, leva ao login e apaga a pilha: voltar não reabre o app.
     var wasSignedIn by remember { mutableStateOf(isSignedIn) }
     LaunchedEffect(isSignedIn) {
-        if (wasSignedIn && !isSignedIn) appState.navigateToSignIn()
+        if (wasSignedIn && !isSignedIn) appState.navigateTo(StartDestination.SIGN_IN)
         wasSignedIn = isSignedIn
     }
 
@@ -68,19 +72,30 @@ fun BryqoApp(
     LaunchedEffect(hasCompletedOnboarding) {
         if (wasOnboarded && !hasCompletedOnboarding) {
             Toast.makeText(context, R.string.app_account_deleted, Toast.LENGTH_LONG).show()
-            appState.navigateToOnboarding()
+            appState.navigateTo(StartDestination.ONBOARDING)
         }
         wasOnboarded = hasCompletedOnboarding
     }
 
-    // Entrou pelo "Já tenho conta" e a nuvem trouxe o perfil: o onboarding já foi feito em outro aparelho.
+    // Cada etapa da entrada termina quando o estado muda, não quando a tela avisa: vale para quem
+    // aceitou o plano, para o perfil que chegou da nuvem e para a compra confirmada mais tarde.
     val onOnboarding = currentDestination?.hasRoute<OnboardingRoute>() == true
-    LaunchedEffect(isSignedIn, hasCompletedOnboarding, onOnboarding) {
-        if (isSignedIn && hasCompletedOnboarding && onOnboarding) appState.navigateToApp()
+    val onPaywall = currentDestination?.hasRoute<PaywallRoute>() == true
+    LaunchedEffect(startDestination, onOnboarding, onPaywall) {
+        val onboardingIsOver = onOnboarding && hasCompletedOnboarding
+        val paywallIsOver = onPaywall && state.isSubscribed
+        if (onboardingIsOver || paywallIsOver) appState.navigateTo(startDestination)
+    }
+
+    // A assinatura acabou com o app aberto. Uma lição em andamento termina antes.
+    val insideApp = TopLevelDestination.entries.any { currentDestination.isInHierarchyOf(it) }
+    val inLesson = currentDestination?.hasRoute<LessonRoute>() == true
+    LaunchedEffect(state.isSubscribed, insideApp, inLesson) {
+        if (!state.isSubscribed && insideApp && !inLesson) appState.navigateTo(StartDestination.PAYWALL)
     }
 
     LaunchedEffect(pendingDeepLink, startDestination) {
-        // Antes do onboarding e da conta não há trilha para abrir: o link espera.
+        // Sem onboarding, assinatura e conta não há trilha para abrir: o link espera.
         if (pendingDeepLink != null && startDestination == StartDestination.APP) {
             appState.handle(pendingDeepLink)
             onDeepLinkHandled()
@@ -135,7 +150,7 @@ fun BryqoApp(
         },
     ) {
         Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BryqoNavHost(appState = appState, startDestination = initialDestination, isSignedIn = isSignedIn)
+            BryqoNavHost(appState = appState, startDestination = initialDestination, isSubscribed = state.isSubscribed)
         }
     }
 }

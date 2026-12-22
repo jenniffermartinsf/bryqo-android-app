@@ -11,12 +11,15 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import com.jenniffermartinsf.bryqo.StartDestination
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.LoginRoute
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.SignUpRoute
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnGraph
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
+import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
+import com.jenniffermartinsf.bryqo.feature.profile.navigation.AccountRoute
 import com.jenniffermartinsf.bryqo.feature.review.navigation.navigateToReview
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
 import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
@@ -37,7 +40,7 @@ class BryqoAppState(val navController: NavHostController) {
             return entry?.destination
         }
 
-    /** A barra some durante a lição, no onboarding e nas telas de conta, como no iOS. */
+    /** A barra some durante a lição, no onboarding, no paywall e nas telas de conta. */
     val shouldShowNavigationBar: Boolean
         @Composable get() {
             val destination = currentDestination ?: return false
@@ -58,21 +61,18 @@ class BryqoAppState(val navController: NavHostController) {
         )
     }
 
-    /** Entra no app com a conta pronta: onboarding e telas de conta saem da pilha. */
-    fun navigateToApp() {
-        // Já na trilha (o onboarding e a sincronização podem pedir isto juntos): nada a fazer.
-        if (navController.currentDestination?.hierarchy?.any { it.hasRoute<LearnGraph>() } == true) return
-        navController.navigate(LearnGraph, navOptions { popUpTo(navController.graph.id) { inclusive = true } })
-    }
-
-    /** Sem conta, só o login: a pilha inteira some, e voltar fecha o app. */
-    fun navigateToSignIn() {
-        navController.navigate(LoginRoute, navOptions { popUpTo(navController.graph.id) { inclusive = true } })
-    }
-
-    /** Recomeço depois de excluir a conta: nada do app antigo fica na pilha. */
-    fun navigateToOnboarding() {
-        navController.navigate(OnboardingRoute, navOptions { popUpTo(navController.graph.id) { inclusive = true } })
+    /**
+     * Muda de etapa: onboarding, paywall, conta ou app. A pilha inteira some, e voltar fecha o app em
+     * vez de reabrir a etapa anterior.
+     */
+    fun navigateTo(destination: StartDestination) {
+        // Já no app (duas mudanças de estado podem pedir isto juntas): nada a fazer.
+        val insideApp = navController.currentDestination?.hierarchy?.any { it.hasRoute<LearnGraph>() } == true
+        if (destination == StartDestination.APP && insideApp) return
+        navController.navigate(
+            destination.route,
+            navOptions { popUpTo(navController.graph.id) { inclusive = true } },
+        )
     }
 
     fun handle(deepLink: DeepLink) {
@@ -86,4 +86,21 @@ class BryqoAppState(val navController: NavHostController) {
 fun NavDestination?.isInHierarchyOf(destination: TopLevelDestination): Boolean =
     this?.hierarchy?.any { it.hasRoute(destination.routeClass) } == true
 
-private val fullScreenRoutes = listOf(LessonRoute::class, OnboardingRoute::class, LoginRoute::class, SignUpRoute::class)
+private val fullScreenRoutes = listOf(
+    LessonRoute::class,
+    OnboardingRoute::class,
+    PaywallRoute::class,
+    AccountRoute::class,
+    LoginRoute::class,
+    SignUpRoute::class,
+)
+
+/** A tela que abre cada etapa do app. */
+val StartDestination.route: Any
+    get() = when (this) {
+        StartDestination.ONBOARDING -> OnboardingRoute
+        StartDestination.PAYWALL -> PaywallRoute
+        StartDestination.SIGN_UP -> SignUpRoute
+        StartDestination.SIGN_IN -> LoginRoute
+        StartDestination.APP -> LearnGraph
+    }

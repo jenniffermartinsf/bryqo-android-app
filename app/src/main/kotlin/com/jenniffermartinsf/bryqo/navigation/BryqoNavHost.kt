@@ -14,24 +14,28 @@ import com.jenniffermartinsf.bryqo.feature.auth.navigation.loginScreen
 import com.jenniffermartinsf.bryqo.feature.auth.navigation.signUpScreen
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.backpackScreen
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.navigateToBackpackNotes
-import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnGraph
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.learnSection
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.lessonScreen
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.navigateToLesson
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.onboardingScreen
+import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
+import com.jenniffermartinsf.bryqo.feature.paywall.navigation.paywallScreen
+import com.jenniffermartinsf.bryqo.feature.profile.navigation.accountScreen
+import com.jenniffermartinsf.bryqo.feature.profile.navigation.navigateToAccount
 import com.jenniffermartinsf.bryqo.feature.profile.navigation.profileScreen
 import com.jenniffermartinsf.bryqo.feature.review.navigation.navigateToReview
 import com.jenniffermartinsf.bryqo.feature.review.navigation.reviewScreen
 import com.jenniffermartinsf.bryqo.feature.valley.navigation.valleyScreen
 import com.jenniffermartinsf.bryqo.ui.BryqoAppState
+import com.jenniffermartinsf.bryqo.ui.route
 
 /** Liga as features entre si. Nenhuma feature conhece outra: as rotas se encontram aqui. */
 @Composable
 fun BryqoNavHost(
     appState: BryqoAppState,
     startDestination: StartDestination,
-    isSignedIn: Boolean,
+    isSubscribed: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val navController = appState.navController
@@ -47,35 +51,28 @@ fun BryqoNavHost(
             navController.popBackStack()
         }
     }
-    // Login aberto pelo "Já tenho conta" do onboarding volta para terminá-lo: o progresso ainda
-    // não vem da nuvem. Nos outros casos a conta pronta abre o app.
+    // Login aberto pelo "Já tenho conta" volta para a tela de onde veio, que segue sozinha se a conta
+    // já trouxer o que faltava. Nos outros casos a conta pronta abre o app.
     val onAuthenticated: () -> Unit = {
-        if (navController.previousBackStackEntry?.destination?.hasRoute<OnboardingRoute>() == true) {
-            navController.popBackStack()
-        } else {
-            appState.navigateToApp()
+        val previous = navController.previousBackStackEntry?.destination
+        when {
+            previous?.hasRoute<OnboardingRoute>() == true || previous?.hasRoute<PaywallRoute>() == true ->
+                navController.popBackStack()
+            isSubscribed -> appState.navigateTo(StartDestination.APP)
+            else -> appState.navigateTo(StartDestination.PAYWALL)
         }
     }
     NavHost(
         navController = navController,
-        startDestination = when (startDestination) {
-            StartDestination.ONBOARDING -> OnboardingRoute
-            StartDestination.SIGN_IN -> LoginRoute
-            StartDestination.APP -> LearnGraph
-        },
+        startDestination = startDestination.route,
         modifier = modifier,
     ) {
-        onboardingScreen(
-            onFinished = {
-                if (isSignedIn) {
-                    appState.navigateToApp()
-                } else {
-                    // A conta é obrigatória: terminado o onboarding, o cadastro toma o lugar dele.
-                    navController.navigate(SignUpRoute, navOptions { popUpTo(OnboardingRoute) { inclusive = true } })
-                }
-            },
+        onboardingScreen(onSignInClick = { navController.navigate(LoginRoute) })
+        paywallScreen(
             onSignInClick = { navController.navigate(LoginRoute) },
+            onAccountClick = { navController.navigateToAccount() },
         )
+        accountScreen(onBack = back)
         // Login e cadastro trocam de lugar entre si, sem empilhar um sobre o outro.
         loginScreen(
             onBack = back,
