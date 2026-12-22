@@ -40,9 +40,18 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
         dataStore.edit { if (obstacle == null) it.remove(LEARNING_OBSTACLE) else it[LEARNING_OBSTACLE] = obstacle.key }
     }
 
+    override val selectedTrackId: Flow<String?> = dataStore.data
+        .map { it[SELECTED_TRACK] }
+        .distinctUntilChanged()
+
+    override suspend fun setSelectedTrackId(id: String) {
+        dataStore.edit { it[SELECTED_TRACK] = id }
+    }
+
     private companion object {
         val DAILY_REMINDER = booleanPreferencesKey("daily_reminder_enabled")
         val SYNCED_ACCOUNT = stringPreferencesKey("synced_account_id")
         val LEARNING_OBSTACLE = stringPreferencesKey("learning_obstacle")
+        val SELECTED_TRACK = stringPreferencesKey("selected_track_id")
     }
 }

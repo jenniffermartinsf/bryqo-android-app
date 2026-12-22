@@ -151,6 +151,14 @@ class FakePreferencesRepository : PreferencesRepository {
     override suspend fun setLearningObstacle(obstacle: LearningObstacle?) {
         this.obstacle.value = obstacle
     }
+
+    val selectedTrack = MutableStateFlow<String?>(null)
+
+    override val selectedTrackId: Flow<String?> = selectedTrack
+
+    override suspend fun setSelectedTrackId(id: String) {
+        selectedTrack.value = id
+    }
 }
 
 class FakeCloudBackup : CloudBackup {

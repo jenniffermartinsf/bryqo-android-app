@@ -21,4 +21,9 @@ interface PreferencesRepository {
     val learningObstacle: Flow<LearningObstacle?>
 
     suspend fun setLearningObstacle(obstacle: LearningObstacle?)
+
+    /** A última trilha escolhida em Aprender; nula até a primeira troca. */
+    val selectedTrackId: Flow<String?>
+
+    suspend fun setSelectedTrackId(id: String)
 }
