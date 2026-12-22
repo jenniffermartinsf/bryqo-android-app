@@ -46,7 +46,8 @@ class UserDocumentTest {
         "xp", "streakDays", "hearts", "heartsUpdatedAt", "lastActivityDate", "completedLessonIds",
         "earnedMaterials", "earnedAchievementIds", "perfectLessonCount", "streakFreezeCount",
         "dailyMinutesStudied", "dailyXpEarned", "displayName", "experience", "goal", "dailyGoalMinutes",
-        "accountCreatedDate", "activityDates", "xpByDate", "reviews", "mastery", "updatedAt",
+        "accountCreatedDate", "activityDates", "xpByDate", "reviews", "mastery",
+        "solvedChallengeIds", "updatedAt",
     )
 
     @Test
@@ -117,6 +118,16 @@ class UserDocumentTest {
         val progress = UserDocument.decode(data, zone).progress
         assertEquals(setOf(LocalDate.of(2026, 12, 14)), progress.activityDates)
         assertEquals(mapOf(LocalDate.of(2026, 12, 14) to 20), progress.xpByDate)
+    }
+
+    @Test
+    fun `solved challenges survive the round trip and anything else stays out`() {
+        val ids = setOf("maior-de-dois", "busca-binaria")
+        val fields = UserDocument.encodeSolvedChallenges(ids)
+        assertTrue(allowed.containsAll(fields.keys))
+        assertEquals(ids, UserDocument.decodeSolvedChallenges(fields))
+        assertEquals(setOf("a"), UserDocument.decodeSolvedChallenges(mapOf("solvedChallengeIds" to listOf("a", 3L))))
+        assertTrue(UserDocument.decodeSolvedChallenges(mapOf("solvedChallengeIds" to "x")).isEmpty())
     }
 
     @Test

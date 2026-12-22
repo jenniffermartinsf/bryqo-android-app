@@ -15,8 +15,8 @@ import java.time.ZoneId
  * O documento `users/{uid}`, campo a campo como o app iOS grava (BryqoFirestoreService) e como o
  * `firestore.rules` aceita. Datas saem como [Instant]; quem fala com o Firestore troca por `Timestamp`.
  *
- * `activityDates`, `xpByDate`, `reviews` e `mastery` são só do Android: o iOS os ignora e, como grava com
- * merge, os preserva. Campo novo entra antes no `firestore.rules`: um a mais recusa tudo.
+ * `activityDates`, `xpByDate`, `reviews`, `mastery` e `solvedChallengeIds` são só do Android: o iOS os
+ * ignora e, como grava com merge, os preserva. Campo novo entra antes no `firestore.rules`: um a mais recusa tudo.
  */
 internal object UserDocument {
     /** Limites do `firestore.rules`: passar deles faria a gravação inteira falhar. */
@@ -134,6 +134,12 @@ internal object UserDocument {
             val level = MasteryLevel.fromNumber((value as? Number)?.toInt()) ?: return@mapNotNull null
             (id as? String)?.let { it to level }
         }.toMap()
+
+    fun encodeSolvedChallenges(ids: Set<String>): Map<String, Any> =
+        mapOf("solvedChallengeIds" to ids.sorted().take(MAX_IDS))
+
+    fun decodeSolvedChallenges(data: Map<String, Any?>): Set<String> =
+        (data["solvedChallengeIds"] as? List<*>)?.filterIsInstance<String>().orEmpty().toSet()
 
     private fun day(value: Any?): LocalDate? = (value as? String)?.let {
         runCatching { LocalDate.parse(it) }.getOrNull()

@@ -54,6 +54,7 @@ class FirestoreCloudBackup @Inject constructor(
                         UserDocument.decode(it, clock.zone),
                         UserDocument.decodeReviews(it),
                         UserDocument.decodeMastery(it),
+                        UserDocument.decodeSolvedChallenges(it),
                     )
                 }
             else -> CloudLoadResult.NotFound
@@ -64,11 +65,13 @@ class FirestoreCloudBackup @Inject constructor(
         state: UserState,
         reviews: List<ReviewState>,
         mastery: Map<String, MasteryLevel>,
+        solvedChallengeIds: Set<String>,
     ) {
         val uid = auth.currentUser?.uid ?: return
         reconciledUid = uid
         write(uid, encode(state) + UserDocument.encodeReviews(reviews))
         saveMastery(mastery)
+        saveSolvedChallenges(solvedChallengeIds)
     }
 
     override suspend fun save(state: UserState) {
@@ -85,6 +88,12 @@ class FirestoreCloudBackup @Inject constructor(
     override suspend fun saveMastery(mastery: Map<String, MasteryLevel>) {
         val uid = auth.currentUser?.uid ?: return
         if (uid == reconciledUid && mastery.isNotEmpty()) write(uid, UserDocument.encodeMastery(mastery))
+    }
+
+    /** Separada pelo mesmo motivo de [saveMastery]. */
+    override suspend fun saveSolvedChallenges(ids: Set<String>) {
+        val uid = auth.currentUser?.uid ?: return
+        if (uid == reconciledUid && ids.isNotEmpty()) write(uid, UserDocument.encodeSolvedChallenges(ids))
     }
 
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {

@@ -31,7 +31,7 @@ service cloud.firestore {
           'xp', 'streakDays', 'hearts', 'heartsUpdatedAt', 'lastActivityDate',
           'completedLessonIds', 'earnedMaterials', 'earnedAchievementIds',
           'perfectLessonCount', 'streakFreezeCount', 'dailyMinutesStudied', 'dailyXpEarned',
-          'activityDates', 'xpByDate', 'reviews', 'mastery',
+          'activityDates', 'xpByDate', 'reviews', 'mastery', 'solvedChallengeIds',
           'displayName', 'experience', 'goal', 'dailyGoalMinutes', 'accountCreatedDate',
           'updatedAt'
         ])
@@ -50,6 +50,7 @@ service cloud.firestore {
         && (!('xpByDate' in data) || (data.xpByDate is map && data.xpByDate.size() <= 4000))
         && (!('reviews' in data) || (data.reviews is map && data.reviews.size() <= 500))
         && (!('mastery' in data) || (data.mastery is map && data.mastery.size() <= 500))
+        && (!('solvedChallengeIds' in data) || isIdList(data.solvedChallengeIds))
         && (!('displayName' in data) || isShortString(data.displayName, 60))
         && (!('experience' in data) || isShortString(data.experience, 60))
         && (!('goal' in data) || isShortString(data.goal, 120))

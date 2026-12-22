@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.core.data.cloud
 
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
@@ -49,6 +50,12 @@ class CloudSync @Inject constructor(
         scope.launch {
             practiceRepository.mastery.distinctUntilChanged().drop(1).debounce(MIRROR_DELAY_MILLIS)
                 .collect { cloudBackup.saveMastery(it) }
+        }
+        scope.launch {
+            practiceRepository.challenges
+                .map { all -> all.values.filter(ChallengeProgress::isSolved).map { it.challengeId }.toSet() }
+                .distinctUntilChanged().drop(1).debounce(MIRROR_DELAY_MILLIS)
+                .collect { cloudBackup.saveSolvedChallenges(it) }
         }
     }
 
