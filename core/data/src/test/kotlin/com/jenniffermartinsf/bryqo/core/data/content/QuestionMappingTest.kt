@@ -38,10 +38,11 @@ class QuestionMappingTest {
     }
 
     @Test
-    fun `each lesson with questions has two to understand two to apply and one of interview`() {
+    fun `every lesson has two questions to understand two to apply and one of interview`() {
         val expected = mapOf(MasteryLevel.UNDERSTAND to 2, MasteryLevel.APPLY to 2, MasteryLevel.INTERVIEW to 1)
-        bundled.questions.groupBy { it.lessonId }.forEach { (lesson, questions) ->
-            assertEquals(lesson, expected, questions.groupingBy { it.level }.eachCount())
+        val byLesson = bundled.questions.groupBy { it.lessonId }
+        catalog.units.flatMap { it.lessons }.forEach { lesson ->
+            assertEquals(lesson.id, expected, byLesson[lesson.id].orEmpty().groupingBy { it.level }.eachCount())
         }
     }
 

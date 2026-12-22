@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "questions": [
   {
    "id": "logica-instrucoes-1",
@@ -1528,6 +1528,5096 @@
    }
   },
   {
+   "id": "rec-conceito-1",
+   "lessonId": "rec-conceito",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que acontece quando uma função recursiva se chama?",
+    "explanation": "Cada chamada é independente. A anterior fica esperando a nova terminar para continuar de onde parou.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Começa uma nova chamada, com a sua própria entrada"
+     },
+     {
+      "id": "b",
+      "text": "A chamada atual recomeça do zero, com a mesma entrada"
+     },
+     {
+      "id": "c",
+      "text": "O programa inteiro é copiado na memória"
+     },
+     {
+      "id": "d",
+      "text": "O último resultado guardado é usado de novo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "rec-conceito-2",
+   "lessonId": "rec-conceito",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Cada chamada recursiva tem as suas próprias variáveis locais.",
+    "explanation": "O n de uma chamada não se mistura com o n da outra. Por isso a chamada anterior continua certa quando volta a rodar.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "rec-conceito-3",
+   "lessonId": "rec-conceito",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual valor f(4) devolve?",
+    "explanation": "A função soma 4 + 3 + 2 + 1 + 0 = 10. O 24 seria o fatorial, que multiplica em vez de somar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "10"
+     },
+     {
+      "id": "b",
+      "text": "4"
+     },
+     {
+      "id": "c",
+      "text": "6"
+     },
+     {
+      "id": "d",
+      "text": "24"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função f(n):\n    se n == 0: devolva 0\n    devolva n + f(n - 1)",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "rec-conceito-4",
+   "lessonId": "rec-conceito",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que conta(3) mostra?",
+    "explanation": "Cada chamada mostra o seu n antes de chamar a próxima. Com n = 0, a função volta sem mostrar nada.",
+    "options": [
+     {
+      "id": "a",
+      "text": "3, 2, 1"
+     },
+     {
+      "id": "b",
+      "text": "1, 2, 3"
+     },
+     {
+      "id": "c",
+      "text": "3, 2, 1, 0"
+     },
+     {
+      "id": "d",
+      "text": "3, 3, 3"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função conta(n):\n    se n == 0: devolva\n    mostre n\n    conta(n - 1)",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "rec-conceito-5",
+   "lessonId": "rec-conceito",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Agora a linha \"mostre\" vem depois da chamada. O que conta(3) mostra?",
+    "explanation": "Cada chamada espera a seguinte terminar. A última a começar, com n = 1, é a primeira a mostrar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "1, 2, 3"
+     },
+     {
+      "id": "b",
+      "text": "3, 2, 1"
+     },
+     {
+      "id": "c",
+      "text": "0, 1, 2, 3"
+     },
+     {
+      "id": "d",
+      "text": "Só 3"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função conta(n):\n    se n == 0: devolva\n    conta(n - 1)\n    mostre n",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "rec-caso-base-1",
+   "lessonId": "rec-caso-base",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para que serve o caso base?",
+    "explanation": "É o caso tão simples que já tem resposta. Nele a recursão para, e os resultados começam a voltar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Responder direto, sem uma nova chamada"
+     },
+     {
+      "id": "b",
+      "text": "Fazer a primeira chamada da função"
+     },
+     {
+      "id": "c",
+      "text": "Guardar o maior valor já visto"
+     },
+     {
+      "id": "d",
+      "text": "Deixar as próximas chamadas mais rápidas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "rec-caso-base-2",
+   "lessonId": "rec-caso-base",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Ter um caso base escrito já garante que a recursão termina.",
+    "explanation": "As chamadas também precisam chegar até ele. Se n só aumenta, um caso base em n = 0 nunca é alcançado.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "rec-caso-base-3",
+   "lessonId": "rec-caso-base",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que acontece ao chamar fatorial(0)?",
+    "explanation": "n vai para -1, -2, -3 e se afasta de 1, até a pilha estourar. O teste n <= 1 resolve, já que 0! também é 1.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Nunca chega ao caso base"
+     },
+     {
+      "id": "b",
+      "text": "Devolve 0, porque 0 × 1 é 0"
+     },
+     {
+      "id": "c",
+      "text": "Devolve 1, porque 0! é 1"
+     },
+     {
+      "id": "d",
+      "text": "Devolve -1 e para"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função fatorial(n):\n    se n == 1: devolva 1\n    devolva n * fatorial(n - 1)",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "rec-caso-base-4",
+   "lessonId": "rec-caso-base",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Esta função soma os itens de uma lista. Qual condição completa o caso base?",
+    "explanation": "A soma de nenhum item é 0. Parar com 1 item e devolver 0 perderia o último valor.",
+    "options": [
+     {
+      "id": "a",
+      "text": "a lista está vazia"
+     },
+     {
+      "id": "b",
+      "text": "a lista tem 1 item"
+     },
+     {
+      "id": "c",
+      "text": "lista[0] == 0"
+     },
+     {
+      "id": "d",
+      "text": "a lista está em ordem"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função soma(lista):\n    se ___: devolva 0\n    devolva lista[0] + soma(resto da lista)",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "rec-caso-base-5",
+   "lessonId": "rec-caso-base",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Esta função deveria calcular Fibonacci: 0, 1, 1, 2, 3, 5... O que está errado?",
+    "explanation": "fib(1) chama fib(0) e fib(-1), que nunca para. Com duas chamadas para trás, são precisos dois casos base.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Falta o caso base para n = 1"
+     },
+     {
+      "id": "b",
+      "text": "O caso base deveria devolver 1"
+     },
+     {
+      "id": "c",
+      "text": "Falta somar n ao resultado"
+     },
+     {
+      "id": "d",
+      "text": "Nada, o código está certo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função fib(n):\n    se n == 0: devolva 0\n    devolva fib(n - 1) + fib(n - 2)",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "rec-uso-1",
+   "lessonId": "rec-uso",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual destes tem uma estrutura recursiva?",
+    "explanation": "Cada resposta pode ter outras respostas, com o mesmo formato. A mesma função serve para todos os níveis.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Comentários com respostas dentro de respostas"
+     },
+     {
+      "id": "b",
+      "text": "Uma lista de preços, do menor para o maior valor"
+     },
+     {
+      "id": "c",
+      "text": "Um contador que soma 1 a cada visita"
+     },
+     {
+      "id": "d",
+      "text": "Uma tabela com duas colunas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "rec-uso-2",
+   "lessonId": "rec-uso",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um problema resolvido com recursão também pode ser resolvido com um loop.",
+    "explanation": "Pode, às vezes com uma pilha controlada por você. A escolha é por clareza e custo, não por possibilidade.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "rec-uso-3",
+   "lessonId": "rec-uso",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que esta função devolve?",
+    "explanation": "Arquivo soma 1. Subpasta soma o que a própria função encontrar dentro dela, em qualquer profundidade.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O total de arquivos, com os das subpastas"
+     },
+     {
+      "id": "b",
+      "text": "O total de subpastas, sem contar os arquivos"
+     },
+     {
+      "id": "c",
+      "text": "Só os arquivos do primeiro nível"
+     },
+     {
+      "id": "d",
+      "text": "A profundidade da pasta mais funda"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função conta(pasta):\n    total = 0\n    para cada item em pasta:\n        se item é pasta: total = total + conta(item)\n        senão: total = total + 1\n    devolva total",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "rec-uso-4",
+   "lessonId": "rec-uso",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma função recursiva soma uma lista de 1 milhão de itens, com uma chamada por item. Qual é o risco?",
+    "explanation": "Todas as chamadas ficam abertas até a última voltar. Um loop faz a mesma soma sem empilhar nada.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Estourar a pilha de chamadas"
+     },
+     {
+      "id": "b",
+      "text": "Somar o mesmo item duas vezes"
+     },
+     {
+      "id": "c",
+      "text": "Mudar a ordem dos itens"
+     },
+     {
+      "id": "d",
+      "text": "Gastar tempo O(n²)"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "rec-uso-5",
+   "lessonId": "rec-uso",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "fib(50) recursivo, sem otimização, demora demais. Qual é a causa e a solução?",
+    "explanation": "O mesmo fib(10), por exemplo, é calculado milhões de vezes. Guardar cada resultado reduz o trabalho para O(n).",
+    "options": [
+     {
+      "id": "a",
+      "text": "Recalcula os mesmos valores; guardar resultados resolve"
+     },
+     {
+      "id": "b",
+      "text": "Falta memória para tantas chamadas; aumentar a pilha resolve"
+     },
+     {
+      "id": "c",
+      "text": "Os números são grandes; usar textos resolve"
+     },
+     {
+      "id": "d",
+      "text": "Falta um caso base; incluir n = 2 resolve"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-arrays-1",
+   "lessonId": "ed-arrays",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que acessar lista[500] em um array é imediato?",
+    "explanation": "Os itens são vizinhos e têm o mesmo tamanho. Início + índice × tamanho já dá o endereço exato.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O índice basta para calcular a posição na memória"
+     },
+     {
+      "id": "b",
+      "text": "O computador lê os 500 primeiros itens ao mesmo tempo"
+     },
+     {
+      "id": "c",
+      "text": "Os valores do array estão sempre ordenados"
+     },
+     {
+      "id": "d",
+      "text": "O array guarda uma cópia de cada item"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-arrays-2",
+   "lessonId": "ed-arrays",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Em um array com espaço livre, inserir no começo custa o mesmo que inserir no fim.",
+    "explanation": "No fim, basta ocupar a próxima posição. No começo, todos os itens precisam andar uma casa: O(n).",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ed-arrays-3",
+   "lessonId": "ed-arrays",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um array tem 8 itens. Você remove o de índice 2, sem deixar buraco. Quantos itens mudam de posição?",
+    "explanation": "Os itens dos índices 3 a 7 andam uma casa para trás. São 5 itens.",
+    "options": [
+     {
+      "id": "a",
+      "text": "5"
+     },
+     {
+      "id": "b",
+      "text": "2"
+     },
+     {
+      "id": "c",
+      "text": "6"
+     },
+     {
+      "id": "d",
+      "text": "8"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-arrays-4",
+   "lessonId": "ed-arrays",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como a lista termina?",
+    "explanation": "A posição 1 recebe 9. Depois a posição 2 recebe o valor da posição 0, que é 4.",
+    "options": [
+     {
+      "id": "a",
+      "text": "[4, 9, 4]"
+     },
+     {
+      "id": "b",
+      "text": "[4, 9, 7]"
+     },
+     {
+      "id": "c",
+      "text": "[9, 9, 4]"
+     },
+     {
+      "id": "d",
+      "text": "[4, 7, 4]"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "lista = [4, 7, 9]\nlista[1] = lista[2]\nlista[2] = lista[0]",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "ed-arrays-5",
+   "lessonId": "ed-arrays",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um array cheio dobra de tamanho e copia tudo. Por que adicionar no fim ainda é O(1), em média?",
+    "explanation": "Quanto maior o array, mais inserções acontecem até a próxima cópia. Esse custo médio se chama amortizado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A cópia é rara, e o custo se divide entre as inserções"
+     },
+     {
+      "id": "b",
+      "text": "Dobrar o tamanho não exige copiar os itens"
+     },
+     {
+      "id": "c",
+      "text": "A cópia só acontece depois que o programa inteiro termina"
+     },
+     {
+      "id": "d",
+      "text": "O array reserva toda a memória no início"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-pilha-fila-1",
+   "lessonId": "ed-pilha-fila",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que o \"desfazer\" de um editor combina com uma pilha?",
+    "explanation": "A ação mais recente fica no topo, e é ela que sai primeiro: LIFO, o último a entrar é o primeiro a sair.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A última ação é a primeira a ser desfeita"
+     },
+     {
+      "id": "b",
+      "text": "A ação mais antiga precisa ser desfeita primeiro"
+     },
+     {
+      "id": "c",
+      "text": "As ações ficam em ordem alfabética"
+     },
+     {
+      "id": "d",
+      "text": "A pilha não aceita ações repetidas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-pilha-fila-2",
+   "lessonId": "ed-pilha-fila",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Em uma fila, quem chegou primeiro sai primeiro.",
+    "explanation": "É a regra FIFO, a mesma da fila do banco. Por isso filas servem para tarefas que devem seguir a ordem de chegada.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ed-pilha-fila-3",
+   "lessonId": "ed-pilha-fila",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A pilha começa vazia. Qual valor fica no topo no fim?",
+    "explanation": "Sai o 3, entra o 4 e sai o 4. Sobram 1 e 2, com o 2 no topo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "2"
+     },
+     {
+      "id": "b",
+      "text": "4"
+     },
+     {
+      "id": "c",
+      "text": "3"
+     },
+     {
+      "id": "d",
+      "text": "1"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "empilhe 1\nempilhe 2\nempilhe 3\ndesempilhe\nempilhe 4\ndesempilhe",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "ed-pilha-fila-4",
+   "lessonId": "ed-pilha-fila",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em uma fila entram A, B e C. Sai um, entra D e sai outro. Quem é o próximo a sair?",
+    "explanation": "Saem A e depois B, na ordem de chegada. C chegou antes de D, então é o próximo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "C"
+     },
+     {
+      "id": "b",
+      "text": "D"
+     },
+     {
+      "id": "c",
+      "text": "B"
+     },
+     {
+      "id": "d",
+      "text": "A"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-pilha-fila-5",
+   "lessonId": "ed-pilha-fila",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como verificar se os símbolos de \"([{}])\" fecham na ordem certa?",
+    "explanation": "O último a abrir deve ser o primeiro a fechar. Um contador só aceitaria \"([)]\", que está errado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Com uma pilha: cada fechamento confere com o topo"
+     },
+     {
+      "id": "b",
+      "text": "Com uma fila: cada fechamento confere com o primeiro"
+     },
+     {
+      "id": "c",
+      "text": "Com um contador: abrir soma 1, fechar tira 1"
+     },
+     {
+      "id": "d",
+      "text": "Com um conjunto: basta ver cada símbolo uma vez"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-hash-1",
+   "lessonId": "ed-hash",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que a função de hash faz em uma hash table?",
+    "explanation": "Ela calcula, a partir da chave, onde o valor deve ficar. Na busca, o mesmo cálculo leva direto até ele.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Transforma a chave em uma posição"
+     },
+     {
+      "id": "b",
+      "text": "Coloca as chaves em ordem alfabética"
+     },
+     {
+      "id": "c",
+      "text": "Criptografa o valor guardado"
+     },
+     {
+      "id": "d",
+      "text": "Conta quantas chaves existem"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-hash-2",
+   "lessonId": "ed-hash",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Duas chaves diferentes podem cair na mesma posição de uma hash table.",
+    "explanation": "Isso é uma colisão. A tabela guarda as duas e compara as chaves na busca, então o resultado continua certo.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ed-hash-3",
+   "lessonId": "ed-hash",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual é o valor de contagem[\"a\"] no fim?",
+    "explanation": "A letra \"a\" aparece 3 vezes em \"banana\". Contar com um mapa percorre o texto uma vez só.",
+    "options": [
+     {
+      "id": "a",
+      "text": "3"
+     },
+     {
+      "id": "b",
+      "text": "2"
+     },
+     {
+      "id": "c",
+      "text": "1"
+     },
+     {
+      "id": "d",
+      "text": "6"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "contagem = mapa vazio, com 0 para chaves novas\npara cada letra em \"banana\":\n    contagem[letra] = contagem[letra] + 1",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "ed-hash-4",
+   "lessonId": "ed-hash",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como achar o primeiro item repetido de uma lista enorme passando por ela uma vez só?",
+    "explanation": "Perguntar \"já vi este?\" custa O(1), em média. Comparar com o vizinho perde os repetidos que estão distantes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Guardar os itens já vistos em um conjunto com hash"
+     },
+     {
+      "id": "b",
+      "text": "Comparar cada item só com o vizinho"
+     },
+     {
+      "id": "c",
+      "text": "Procurar cada item na lista inteira"
+     },
+     {
+      "id": "d",
+      "text": "Ordenar a lista inteira e olhar só o primeiro item dela"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-hash-5",
+   "lessonId": "ed-hash",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você precisa listar muitas vezes os clientes de A a F, em ordem. Uma hash table resolve bem?",
+    "explanation": "O hash espalha as chaves. Para faixas de valores em ordem, uma árvore de busca balanceada serve melhor.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Não, ela não guarda as chaves em ordem"
+     },
+     {
+      "id": "b",
+      "text": "Sim, porque toda busca nela é O(1)"
+     },
+     {
+      "id": "c",
+      "text": "Sim, desde que a função de hash seja rápida"
+     },
+     {
+      "id": "d",
+      "text": "Não, ela só aceita números como chave"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-arvores-1",
+   "lessonId": "ed-arvores",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como se chama um nó que não tem filhos?",
+    "explanation": "A raiz fica no topo, e as folhas, nas pontas. No computador, um arquivo é uma folha na árvore de pastas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Folha"
+     },
+     {
+      "id": "b",
+      "text": "Raiz"
+     },
+     {
+      "id": "c",
+      "text": "Aresta"
+     },
+     {
+      "id": "d",
+      "text": "Índice"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-arvores-2",
+   "lessonId": "ed-arvores",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Uma árvore binária de busca sempre encontra um valor em O(log n).",
+    "explanation": "Só quando está balanceada. Inserir 1, 2, 3, 4 em ordem, sem balancear, cria uma linha, e a busca vira O(n).",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "ed-arvores-3",
+   "lessonId": "ed-arvores",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em uma árvore binária de busca, a raiz é 50, com filhos 30 e 70. Onde entra o 60?",
+    "explanation": "60 é maior que 50, então vai para a direita. Lá, é menor que 70, então fica à esquerda dele.",
+    "options": [
+     {
+      "id": "a",
+      "text": "À esquerda do 70"
+     },
+     {
+      "id": "b",
+      "text": "À direita do 70"
+     },
+     {
+      "id": "c",
+      "text": "À direita do 30"
+     },
+     {
+      "id": "d",
+      "text": "À esquerda do 30"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ed-arvores-4",
+   "lessonId": "ed-arvores",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A raiz é 5, com 2 à esquerda e 8 à direita. O que visita(raiz) mostra?",
+    "explanation": "A função visita a esquerda, mostra o nó e visita a direita. Em uma árvore de busca, isso sai em ordem crescente.",
+    "options": [
+     {
+      "id": "a",
+      "text": "2, 5, 8"
+     },
+     {
+      "id": "b",
+      "text": "5, 2, 8"
+     },
+     {
+      "id": "c",
+      "text": "2, 8, 5"
+     },
+     {
+      "id": "d",
+      "text": "8, 5, 2"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função visita(nó):\n    se nó é vazio: devolva\n    visita(nó.esquerda)\n    mostre nó.valor\n    visita(nó.direita)",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "ed-arvores-5",
+   "lessonId": "ed-arvores",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como conferir se uma árvore binária é mesmo uma árvore de busca?",
+    "explanation": "Um neto pode respeitar o pai e violar o avô. Os limites mínimo e máximo precisam descer junto pela árvore.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Checar cada nó contra os limites dos ancestrais"
+     },
+     {
+      "id": "b",
+      "text": "Comparar cada nó só com os seus dois filhos"
+     },
+     {
+      "id": "c",
+      "text": "Ver se os dois lados têm o mesmo número de nós"
+     },
+     {
+      "id": "d",
+      "text": "Ver se a raiz é a média de todos os valores"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-logica-bool-1",
+   "lessonId": "md-logica-bool",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quando \"A ou B\" é falso?",
+    "explanation": "Para o \"ou\", basta um lado verdadeiro. O resultado só é falso quando não há nenhum.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Quando os dois são falsos"
+     },
+     {
+      "id": "b",
+      "text": "Quando pelo menos um é falso"
+     },
+     {
+      "id": "c",
+      "text": "Quando os dois são iguais"
+     },
+     {
+      "id": "d",
+      "text": "Quando só A é falso"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-logica-bool-2",
+   "lessonId": "md-logica-bool",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "\"não (A e B)\" é o mesmo que \"(não A) e (não B)\".",
+    "explanation": "Ao distribuir o \"não\", o \"e\" vira \"ou\": (não A) ou (não B). É a lei de De Morgan.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "md-logica-bool-3",
+   "lessonId": "md-logica-bool",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A entrada exige: maior de idade e (ingresso ou convite). Quem fica de fora?",
+    "explanation": "O parêntese precisa de pelo menos um dos dois. Sem ingresso e sem convite, ele é falso, e o \"e\" também.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Maior, sem ingresso e sem convite"
+     },
+     {
+      "id": "b",
+      "text": "Maior, com ingresso e sem convite"
+     },
+     {
+      "id": "c",
+      "text": "Maior, sem ingresso e com convite"
+     },
+     {
+      "id": "d",
+      "text": "Maior, com ingresso e com convite"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-logica-bool-4",
+   "lessonId": "md-logica-bool",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual condição é igual a \"não (idade >= 18)\"?",
+    "explanation": "O contrário de \"18 ou mais\" é \"menos de 18\". O valor 18 fica fora do resultado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "idade < 18"
+     },
+     {
+      "id": "b",
+      "text": "idade <= 18"
+     },
+     {
+      "id": "c",
+      "text": "idade > 18"
+     },
+     {
+      "id": "d",
+      "text": "idade != 18"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-logica-bool-5",
+   "lessonId": "md-logica-bool",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que a ordem das duas partes desta condição importa?",
+    "explanation": "Em muitas linguagens, o \"e\" para no primeiro falso. Na ordem inversa, ler \"ativo\" de um nulo daria erro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Se o usuário é nulo, a segunda parte nem é avaliada"
+     },
+     {
+      "id": "b",
+      "text": "A parte mais lenta precisa vir primeiro"
+     },
+     {
+      "id": "c",
+      "text": "A segunda parte transforma nulo em falso"
+     },
+     {
+      "id": "d",
+      "text": "Não importa, o \"e\" dá o mesmo resultado em toda ordem"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "se usuário != nulo e usuário.ativo:\n    mostre o painel",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "md-conjuntos-1",
+   "lessonId": "md-conjuntos",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quantos elementos tem o conjunto formado por 1, 2, 2 e 3?",
+    "explanation": "Um conjunto não guarda repetição, então o 2 conta uma vez só: {1, 2, 3}.",
+    "options": [
+     {
+      "id": "a",
+      "text": "3"
+     },
+     {
+      "id": "b",
+      "text": "4"
+     },
+     {
+      "id": "c",
+      "text": "2"
+     },
+     {
+      "id": "d",
+      "text": "1"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-conjuntos-2",
+   "lessonId": "md-conjuntos",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "A − B e B − A podem dar resultados diferentes.",
+    "explanation": "A diferença tem direção. Com A = {1, 2} e B = {2, 3}, A − B é {1}, e B − A é {3}.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "md-conjuntos-3",
+   "lessonId": "md-conjuntos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Com A = {1, 2, 3, 4} e B = {3, 4, 5}, quantos elementos tem a união?",
+    "explanation": "A união é {1, 2, 3, 4, 5}. O 3 e o 4 estão nos dois, mas contam uma vez.",
+    "options": [
+     {
+      "id": "a",
+      "text": "5"
+     },
+     {
+      "id": "b",
+      "text": "7"
+     },
+     {
+      "id": "c",
+      "text": "2"
+     },
+     {
+      "id": "d",
+      "text": "4"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-conjuntos-4",
+   "lessonId": "md-conjuntos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você quer saber quem comprou em maio e não comprou em junho. Qual operação usar?",
+    "explanation": "A diferença mantém quem está em maio e tira quem também está em junho. A interseção daria quem comprou nos dois.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Diferença: maio − junho"
+     },
+     {
+      "id": "b",
+      "text": "Diferença: junho − maio"
+     },
+     {
+      "id": "c",
+      "text": "Interseção de maio e junho"
+     },
+     {
+      "id": "d",
+      "text": "União de maio e junho"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-conjuntos-5",
+   "lessonId": "md-conjuntos",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você tem duas listas de 100 mil emails. Qual é um jeito rápido de achar os que estão nas duas?",
+    "explanation": "Com hash, são cerca de 200 mil passos. Comparar todos com todos daria 10 bilhões.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pôr uma lista em um conjunto e buscar a outra nele"
+     },
+     {
+      "id": "b",
+      "text": "Comparar cada email com todos os da outra lista"
+     },
+     {
+      "id": "c",
+      "text": "Juntar as listas e contar o total de itens"
+     },
+     {
+      "id": "d",
+      "text": "Ordenar só uma das listas e comparar posição por posição"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-grafos-1",
+   "lessonId": "md-grafos",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em um mapa de cidades ligadas por estradas, o que são as arestas do grafo?",
+    "explanation": "As cidades são os vértices, e cada estrada é uma conexão entre dois deles. A distância pode ser o peso da aresta.",
+    "options": [
+     {
+      "id": "a",
+      "text": "As estradas"
+     },
+     {
+      "id": "b",
+      "text": "As cidades"
+     },
+     {
+      "id": "c",
+      "text": "Os nomes das cidades"
+     },
+     {
+      "id": "d",
+      "text": "Os carros"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-grafos-2",
+   "lessonId": "md-grafos",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Toda árvore é um grafo, mas nem todo grafo é uma árvore.",
+    "explanation": "Uma árvore é um grafo conectado e sem ciclos. Um mapa com ruas que dão a volta no quarteirão já não é.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "md-grafos-3",
+   "lessonId": "md-grafos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um grafo não dirigido tem as arestas A-B, B-C, C-A e C-D. Quantos vizinhos C tem?",
+    "explanation": "C está ligado a B, A e D. O número de vizinhos de um vértice também é chamado de grau.",
+    "options": [
+     {
+      "id": "a",
+      "text": "3"
+     },
+     {
+      "id": "b",
+      "text": "2"
+     },
+     {
+      "id": "c",
+      "text": "4"
+     },
+     {
+      "id": "d",
+      "text": "1"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-grafos-4",
+   "lessonId": "md-grafos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você quer o menor número de conexões entre duas pessoas em uma rede. Qual busca usar?",
+    "explanation": "A busca em largura vê primeiro quem está a 1 conexão, depois a 2. O primeiro encontro já é o mais curto.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Em largura, que avança um nível por vez"
+     },
+     {
+      "id": "b",
+      "text": "Em profundidade, que vai até o fim de um caminho"
+     },
+     {
+      "id": "c",
+      "text": "Binária, que corta a rede pela metade"
+     },
+     {
+      "id": "d",
+      "text": "Linear, que lê as pessoas em ordem alfabética"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "md-grafos-5",
+   "lessonId": "md-grafos",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O pacote A precisa de B, B precisa de C, e C precisa de A. Por que não há ordem de instalação?",
+    "explanation": "Só dá para ordenar dependências quando o grafo não tem ciclos. Essa ordem se chama ordenação topológica.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Existe um ciclo, então nenhum pode vir primeiro"
+     },
+     {
+      "id": "b",
+      "text": "O grafo tem vértices demais para ser ordenado"
+     },
+     {
+      "id": "c",
+      "text": "O grafo deveria ser não dirigido"
+     },
+     {
+      "id": "d",
+      "text": "Falta uma aresta que ligue A diretamente a C"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-cpu-1",
+   "lessonId": "arq-cpu",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que acontece com os dados da RAM quando o computador é desligado?",
+    "explanation": "A RAM precisa de energia para manter os dados. O que deve sobreviver tem de ser gravado no SSD ou no HD.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Eles se perdem"
+     },
+     {
+      "id": "b",
+      "text": "Eles continuam na RAM"
+     },
+     {
+      "id": "c",
+      "text": "Eles passam para o cache"
+     },
+     {
+      "id": "d",
+      "text": "Eles vão para os registradores"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-cpu-2",
+   "lessonId": "arq-cpu",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O cache existe porque a RAM é lenta em comparação com a CPU.",
+    "explanation": "A CPU espera muitos ciclos por um dado da RAM. O cache guarda por perto o que ela usou há pouco ou deve usar logo.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "arq-cpu-3",
+   "lessonId": "arq-cpu",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma matriz grande está guardada linha por linha na memória. Qual é o jeito mais rápido de somar tudo?",
+    "explanation": "A memória chega ao cache em blocos de vizinhos. Lendo por linha, os próximos valores já estão lá.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Linha por linha, porque lê posições vizinhas"
+     },
+     {
+      "id": "b",
+      "text": "Coluna por coluna, porque dá saltos maiores"
+     },
+     {
+      "id": "c",
+      "text": "Em ordem aleatória, para variar os acessos"
+     },
+     {
+      "id": "d",
+      "text": "Tanto faz, porque o total de leituras é igual"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-cpu-4",
+   "lessonId": "arq-cpu",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um app lê o mesmo arquivo pequeno do SSD mil vezes por minuto. O que melhora mais?",
+    "explanation": "A RAM é muito mais rápida que o SSD. O cuidado é atualizar a cópia quando o arquivo mudar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Ler uma vez e manter o conteúdo na RAM"
+     },
+     {
+      "id": "b",
+      "text": "Copiar o arquivo para outra pasta do SSD"
+     },
+     {
+      "id": "c",
+      "text": "Ler o arquivo do fim para o começo"
+     },
+     {
+      "id": "d",
+      "text": "Dividir o arquivo em mil partes"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-cpu-5",
+   "lessonId": "arq-cpu",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Percorrer um array ou uma lista encadeada é O(n). Por que o array costuma ser mais rápido?",
+    "explanation": "O Big O conta passos, não o custo de cada um. Na lista, cada nó pode estar longe do anterior na memória.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Os itens são vizinhos e aproveitam o cache"
+     },
+     {
+      "id": "b",
+      "text": "Percorrer um array é, na verdade, O(1)"
+     },
+     {
+      "id": "c",
+      "text": "A lista encadeada fica guardada no disco"
+     },
+     {
+      "id": "d",
+      "text": "O array guarda os itens em ordem crescente"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-bits-1",
+   "lessonId": "arq-bits",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quantos valores diferentes cabem em 3 bits?",
+    "explanation": "Cada bit dobra as possibilidades: 2 × 2 × 2 = 8, de 000 a 111.",
+    "options": [
+     {
+      "id": "a",
+      "text": "8"
+     },
+     {
+      "id": "b",
+      "text": "6"
+     },
+     {
+      "id": "c",
+      "text": "3"
+     },
+     {
+      "id": "d",
+      "text": "9"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-bits-2",
+   "lessonId": "arq-bits",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O mesmo byte pode ser um número ou uma letra, conforme quem o interpreta.",
+    "explanation": "O byte 65 é o número 65 ou a letra \"A\" em UTF-8. Os bits são iguais; o que muda é a leitura.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "arq-bits-3",
+   "lessonId": "arq-bits",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quanto vale o número binário 1011?",
+    "explanation": "As posições valem 8, 4, 2 e 1. Em 1011, somam 8 + 0 + 2 + 1 = 11.",
+    "options": [
+     {
+      "id": "a",
+      "text": "11"
+     },
+     {
+      "id": "b",
+      "text": "13"
+     },
+     {
+      "id": "c",
+      "text": "9"
+     },
+     {
+      "id": "d",
+      "text": "7"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-bits-4",
+   "lessonId": "arq-bits",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um contador de 8 bits sem sinal está em 255 e só mantém 8 bits. O que ele guarda depois de somar 1?",
+    "explanation": "256 precisa de 9 bits. O bit extra se perde, e sobra 00000000. Isso é um overflow.",
+    "options": [
+     {
+      "id": "a",
+      "text": "0"
+     },
+     {
+      "id": "b",
+      "text": "256"
+     },
+     {
+      "id": "c",
+      "text": "255"
+     },
+     {
+      "id": "d",
+      "text": "1"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-bits-5",
+   "lessonId": "arq-bits",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que evitar ponto flutuante binário para guardar dinheiro?",
+    "explanation": "Os erros são pequenos, mas se acumulam. Guardar centavos em inteiros ou usar um tipo decimal evita isso.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Valores como 0,10 não têm representação exata"
+     },
+     {
+      "id": "b",
+      "text": "Ele não guarda valores negativos"
+     },
+     {
+      "id": "c",
+      "text": "Ele só aceita números inteiros"
+     },
+     {
+      "id": "d",
+      "text": "Ele gasta mais memória que o mesmo valor em texto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-execucao-1",
+   "lessonId": "arq-execucao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em que ordem a CPU trata cada instrução?",
+    "explanation": "Ela traz a instrução da memória, descobre o que ela pede e só então a realiza.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Busca, decodifica e executa"
+     },
+     {
+      "id": "b",
+      "text": "Decodifica, busca e executa"
+     },
+     {
+      "id": "c",
+      "text": "Executa, busca e decodifica"
+     },
+     {
+      "id": "d",
+      "text": "Busca, executa e decodifica"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-execucao-2",
+   "lessonId": "arq-execucao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Se o programa compilou, a lógica dele está certa.",
+    "explanation": "O compilador garante que o código segue as regras da linguagem. Ele não sabe que você queria somar em vez de subtrair.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "arq-execucao-3",
+   "lessonId": "arq-execucao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um programa compilado só para processadores x86 não roda em um ARM. Por quê?",
+    "explanation": "O código de máquina é específico do processador. É preciso compilar para ARM ou usar um tradutor.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cada um entende um conjunto de instruções diferente"
+     },
+     {
+      "id": "b",
+      "text": "Processadores ARM só rodam programas interpretados, nunca compilados"
+     },
+     {
+      "id": "c",
+      "text": "O arquivo precisa de outro nome no ARM"
+     },
+     {
+      "id": "d",
+      "text": "Falta o código-fonte junto do programa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "arq-execucao-4",
+   "lessonId": "arq-execucao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em uma linguagem compilada, que exige declarar variáveis, quando este erro de digitação aparece?",
+    "explanation": "O compilador vê que \"totl\" não foi declarado e recusa o código. Em linguagens interpretadas, pode aparecer só ao rodar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Na compilação, antes de o programa rodar"
+     },
+     {
+      "id": "b",
+      "text": "Só quando alguém abrir esta tela do programa"
+     },
+     {
+      "id": "c",
+      "text": "Depois que o programa terminar"
+     },
+     {
+      "id": "d",
+      "text": "Nunca, porque totl passa a valer zero"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "declare total = preço * quantidade\nmostre totl",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "arq-execucao-5",
+   "lessonId": "arq-execucao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que um compilador JIT faz?",
+    "explanation": "Ele observa o programa rodando e costuma compilar os trechos mais usados, que passam a rodar mais rápido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Compila trechos do código durante a execução"
+     },
+     {
+      "id": "b",
+      "text": "Compila todo o código antes de o app ser distribuído"
+     },
+     {
+      "id": "c",
+      "text": "Interpreta cada linha, sem nunca compilar"
+     },
+     {
+      "id": "d",
+      "text": "Corrige erros de lógica com o app aberto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-intro-1",
+   "lessonId": "so-intro",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Como um app pede ao sistema operacional para ler um arquivo?",
+    "explanation": "O app faz o pedido, e o sistema confere a permissão, acessa o disco e devolve os dados.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Com uma chamada de sistema"
+     },
+     {
+      "id": "b",
+      "text": "Com uma instrução direta ao disco"
+     },
+     {
+      "id": "c",
+      "text": "Com uma mudança na memória do sistema"
+     },
+     {
+      "id": "d",
+      "text": "Com um pedido a outro app aberto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-intro-2",
+   "lessonId": "so-intro",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um app comum depende do sistema operacional para usar o hardware.",
+    "explanation": "O sistema fica no meio do caminho: organiza os pedidos, confere permissões e evita que um app atrapalhe o outro.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "so-intro-3",
+   "lessonId": "so-intro",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um app trava, mas os outros continuam funcionando. O que explica isso?",
+    "explanation": "Cada processo tem a própria memória. O sistema pode encerrar um deles sem mexer nos outros.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O sistema isola cada processo dos demais"
+     },
+     {
+      "id": "b",
+      "text": "O app travado estava rodando fora do sistema"
+     },
+     {
+      "id": "c",
+      "text": "Os outros apps não usavam a CPU"
+     },
+     {
+      "id": "d",
+      "text": "A RAM apagou o app com problema"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-intro-4",
+   "lessonId": "so-intro",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um computador com um só núcleo toca música enquanto você digita. Como isso é possível?",
+    "explanation": "O escalonador dá pequenas fatias de tempo a cada programa. A troca é tão rápida que parece simultânea.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O sistema alterna entre os dois muito rápido"
+     },
+     {
+      "id": "b",
+      "text": "Cada programa ocupa metade do núcleo o tempo todo"
+     },
+     {
+      "id": "c",
+      "text": "A música roda dentro da RAM, sem a CPU"
+     },
+     {
+      "id": "d",
+      "text": "O editor espera a música terminar"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-intro-5",
+   "lessonId": "so-intro",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que o sistema, e não cada app, controla a permissão da câmera?",
+    "explanation": "Uma regra só protege se quem pode quebrá-la não for quem a aplica. O sistema é o ponto em que todos passam.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um app mal-intencionado não limitaria a si mesmo"
+     },
+     {
+      "id": "b",
+      "text": "Os apps não sabem que a câmera existe"
+     },
+     {
+      "id": "c",
+      "text": "A câmera só pode ser usada pelo próprio sistema, nunca por apps"
+     },
+     {
+      "id": "d",
+      "text": "Assim os apps ocupam menos espaço"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-processos-1",
+   "lessonId": "so-processos",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que as threads de um mesmo processo compartilham?",
+    "explanation": "Elas veem os mesmos dados da heap, mas cada uma tem a própria pilha de chamadas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A memória do processo"
+     },
+     {
+      "id": "b",
+      "text": "A pilha de chamadas"
+     },
+     {
+      "id": "c",
+      "text": "A memória de outros apps"
+     },
+     {
+      "id": "d",
+      "text": "Nada, cada uma é isolada"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-processos-2",
+   "lessonId": "so-processos",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Quando um processo falha, os outros processos falham junto.",
+    "explanation": "A memória de cada processo é isolada. Já uma falha grave em uma thread pode derrubar o processo dela inteiro.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "so-processos-3",
+   "lessonId": "so-processos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O saldo é 10, e duas threads executam este código juntas. Qual resultado errado pode aparecer?",
+    "explanation": "As duas podem ler 10 antes de qualquer uma gravar, e as duas gravam 11. O certo seria 12.",
+    "options": [
+     {
+      "id": "a",
+      "text": "11"
+     },
+     {
+      "id": "b",
+      "text": "13"
+     },
+     {
+      "id": "c",
+      "text": "9"
+     },
+     {
+      "id": "d",
+      "text": "20"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "x = saldo\nx = x + 1\nsaldo = x",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "so-processos-4",
+   "lessonId": "so-processos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A tela do app congela durante um download. Qual é a correção?",
+    "explanation": "A thread da tela precisa ficar livre para desenhar e responder ao toque. Trabalho demorado vai para outra.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Baixar em outra thread e avisar a tela no fim"
+     },
+     {
+      "id": "b",
+      "text": "Baixar na thread da tela, mas em partes maiores"
+     },
+     {
+      "id": "c",
+      "text": "Dar mais memória para a thread da tela"
+     },
+     {
+      "id": "d",
+      "text": "Mostrar a tela só depois do download"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-processos-5",
+   "lessonId": "so-processos",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A thread 1 tem a trava A e espera a B. A thread 2 tem a B e espera a A. Como evitar isso?",
+    "explanation": "É um deadlock: cada uma espera a outra para sempre. Com a mesma ordem, essa espera em círculo não se forma.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pegar as travas sempre na mesma ordem"
+     },
+     {
+      "id": "b",
+      "text": "Criar uma terceira thread para ajudar"
+     },
+     {
+      "id": "c",
+      "text": "Dar mais memória às duas threads"
+     },
+     {
+      "id": "d",
+      "text": "Trocar as threads por outras mais rápidas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-memoria-1",
+   "lessonId": "so-memoria",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em geral, onde fica o controle das chamadas de função em andamento?",
+    "explanation": "Cada chamada entra no topo da stack com as suas variáveis locais e sai quando a função termina.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Na stack"
+     },
+     {
+      "id": "b",
+      "text": "Na heap"
+     },
+     {
+      "id": "c",
+      "text": "No disco"
+     },
+     {
+      "id": "d",
+      "text": "No cache do navegador"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "so-memoria-2",
+   "lessonId": "so-memoria",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Com garbage collector, um programa nunca tem vazamento de memória.",
+    "explanation": "O coletor só libera o que ninguém mais usa. Um objeto esquecido em uma lista continua ocupando espaço.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "so-memoria-3",
+   "lessonId": "so-memoria",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um servidor roda este código por semanas. O que acontece com a memória?",
+    "explanation": "A lista ainda está em uso, então nada dela é liberado. Um cache precisa de limite de tamanho ou de tempo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O uso só cresce, até faltar memória"
+     },
+     {
+      "id": "b",
+      "text": "A stack estoura na primeira requisição"
+     },
+     {
+      "id": "c",
+      "text": "O coletor esvazia a lista sozinho"
+     },
+     {
+      "id": "d",
+      "text": "O uso fica igual desde o início"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "cache = []\npara cada requisição:\n    resposta = processa(requisição)\n    cache.adicione(resposta)",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "so-memoria-4",
+   "lessonId": "so-memoria",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Aqui, b = a copia só a referência da lista. O que o código mostra?",
+    "explanation": "a e b apontam para a mesma lista na heap. O que muda por um nome aparece pelo outro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "[1, 2, 3]"
+     },
+     {
+      "id": "b",
+      "text": "[1, 2]"
+     },
+     {
+      "id": "c",
+      "text": "[3]"
+     },
+     {
+      "id": "d",
+      "text": "[1, 3]"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "a = [1, 2]\nb = a\nb.adicione(3)\nmostre a",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "so-memoria-5",
+   "lessonId": "so-memoria",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Os programas pedem mais memória do que há de RAM. O computador não para, mas fica muito lento. Por quê?",
+    "explanation": "Isso se chama swap. O disco faz o papel de RAM extra, mas é muito mais lento.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O sistema move dados entre a RAM e o disco"
+     },
+     {
+      "id": "b",
+      "text": "A CPU desliga parte dos núcleos"
+     },
+     {
+      "id": "c",
+      "text": "O coletor de lixo apaga os programas que estão abertos"
+     },
+     {
+      "id": "d",
+      "text": "A stack passa a ocupar a heap"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "client-server-1",
+   "lessonId": "client-server",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em um app de previsão do tempo, quem faz o papel de servidor?",
+    "explanation": "O celular é o cliente, porque inicia o pedido. O servidor recebe, processa e responde.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O computador que devolve a previsão"
+     },
+     {
+      "id": "b",
+      "text": "O celular que pede e mostra a previsão"
+     },
+     {
+      "id": "c",
+      "text": "A pessoa que abre o app"
+     },
+     {
+      "id": "d",
+      "text": "A rede que leva os dados"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "client-server-2",
+   "lessonId": "client-server",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um mesmo computador pode ser cliente em uma conversa e servidor em outra.",
+    "explanation": "Cliente e servidor são papéis. O servidor de uma loja vira cliente quando pede a cobrança ao banco.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "client-server-3",
+   "lessonId": "client-server",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O preço do pedido é calculado e conferido só no app. Qual é o problema?",
+    "explanation": "O cliente está nas mãos do usuário e pode ser alterado. O servidor precisa calcular ou conferir de novo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Alguém pode enviar um pedido com outro preço"
+     },
+     {
+      "id": "b",
+      "text": "O servidor recebe duas vezes o mesmo pedido do app"
+     },
+     {
+      "id": "c",
+      "text": "O app não consegue mostrar o preço"
+     },
+     {
+      "id": "d",
+      "text": "A conta fica lenta demais no celular"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "client-server-4",
+   "lessonId": "client-server",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Sem internet, o app abre, mas a lista de pedidos não carrega. O que isso indica?",
+    "explanation": "O app instalado desenha a tela sozinho. Para a lista, ele depende da resposta do servidor ou de uma cópia local.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A tela está no aparelho, e os dados, no servidor"
+     },
+     {
+      "id": "b",
+      "text": "O app inteiro roda no servidor"
+     },
+     {
+      "id": "c",
+      "text": "O servidor apagou a lista de pedidos quando a rede caiu"
+     },
+     {
+      "id": "d",
+      "text": "A lista está guardada no DNS"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "client-server-5",
+   "lessonId": "client-server",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você vai pôr várias cópias do servidor atrás de um balanceador. O que facilita atender qualquer pedido?",
+    "explanation": "Se a sessão fica em uma cópia, as outras não reconhecem o usuário. Um banco ou cache comum resolve.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Não deixar a sessão só na memória de uma cópia"
+     },
+     {
+      "id": "b",
+      "text": "Dar a cada cópia um banco de dados separado e isolado"
+     },
+     {
+      "id": "c",
+      "text": "Pedir ao usuário que escolha a cópia"
+     },
+     {
+      "id": "d",
+      "text": "Mandar cada tipo de tela para uma cópia"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ip-address-1",
+   "lessonId": "ip-address",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual destes é um endereço IPv4 válido?",
+    "explanation": "São quatro números de 0 a 255, separados por pontos. 300 passa do limite, e exemplo.com é um domínio.",
+    "options": [
+     {
+      "id": "a",
+      "text": "192.168.0.10"
+     },
+     {
+      "id": "b",
+      "text": "192.168.0.300"
+     },
+     {
+      "id": "c",
+      "text": "exemplo.com"
+     },
+     {
+      "id": "d",
+      "text": "192.168.10"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ip-address-2",
+   "lessonId": "ip-address",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O endereço IP de um celular pode mudar quando ele troca de rede.",
+    "explanation": "O endereço vem da rede em que ele está. Por isso o IP não serve, sozinho, para identificar uma pessoa.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "ip-address-3",
+   "lessonId": "ip-address",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Dois celulares, em casas diferentes, têm o IP 192.168.0.5. Isso é um problema?",
+    "explanation": "Endereços privados se repetem em milhões de casas. O roteador usa um endereço público para falar com a internet.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Não, são endereços privados de redes separadas"
+     },
+     {
+      "id": "b",
+      "text": "Sim, um deles fica sem internet"
+     },
+     {
+      "id": "c",
+      "text": "Sim, os dois recebem os mesmos dados"
+     },
+     {
+      "id": "d",
+      "text": "Não, porque cada celular tem outro nome"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ip-address-4",
+   "lessonId": "ip-address",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O servidor roda no seu computador. No celular, http://localhost:8080 falha. Por quê?",
+    "explanation": "localhost sempre aponta para o aparelho em que você está. Use o IP do computador na rede local.",
+    "options": [
+     {
+      "id": "a",
+      "text": "No celular, localhost é o próprio celular"
+     },
+     {
+      "id": "b",
+      "text": "O endereço localhost só aceita conexões com HTTPS"
+     },
+     {
+      "id": "c",
+      "text": "A porta 8080 não existe em celulares"
+     },
+     {
+      "id": "d",
+      "text": "O celular precisa de outro navegador"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "ip-address-5",
+   "lessonId": "ip-address",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual foi o principal motivo para criar o IPv6?",
+    "explanation": "O IPv4 tem 32 bits, cerca de 4,3 bilhões de endereços. O IPv6 tem 128 bits, um número imensamente maior.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Os endereços IPv4 são poucos para tantos aparelhos"
+     },
+     {
+      "id": "b",
+      "text": "O IPv4 não funciona em redes Wi-Fi"
+     },
+     {
+      "id": "c",
+      "text": "Os pacotes IPv4 não conseguem passar por mais de um roteador"
+     },
+     {
+      "id": "d",
+      "text": "O IPv6 dispensa o uso de DNS"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dns-1",
+   "lessonId": "dns",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que o DNS costuma receber e devolver?",
+    "explanation": "Você digita exemplo.com, e o DNS informa em qual endereço esse nome está.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Recebe um nome e devolve um IP"
+     },
+     {
+      "id": "b",
+      "text": "Recebe um IP e devolve uma página"
+     },
+     {
+      "id": "c",
+      "text": "Recebe uma senha e devolve um acesso"
+     },
+     {
+      "id": "d",
+      "text": "Recebe uma página e devolve um nome"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dns-2",
+   "lessonId": "dns",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O DNS entrega o conteúdo da página que você pediu.",
+    "explanation": "Ele só informa o endereço. Quem entrega a página é o servidor que está nesse endereço.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "dns-3",
+   "lessonId": "dns",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O servidor responde pelo IP, mas o domínio não é encontrado. Onde investigar primeiro?",
+    "explanation": "Se o IP responde, o servidor e a rede funcionam. O que falha é a tradução do nome para o endereço.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Na configuração do DNS"
+     },
+     {
+      "id": "b",
+      "text": "No cabo do servidor"
+     },
+     {
+      "id": "c",
+      "text": "No conteúdo da página"
+     },
+     {
+      "id": "d",
+      "text": "Na memória do servidor"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dns-4",
+   "lessonId": "dns",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você apontou o domínio para um servidor novo, mas alguns usuários ainda caem no antigo. Por quê?",
+    "explanation": "Respostas de DNS ficam guardadas por um tempo, o TTL. Até ele acabar, muita gente segue com o endereço antigo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O endereço antigo ainda está em cache"
+     },
+     {
+      "id": "b",
+      "text": "O domínio precisa de um nome novo"
+     },
+     {
+      "id": "c",
+      "text": "O servidor antigo guardou uma cópia do domínio"
+     },
+     {
+      "id": "d",
+      "text": "O navegador só aceita um servidor"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "dns-5",
+   "lessonId": "dns",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Amanhã o site muda de servidor. Como diminuir o tempo de gente caindo no antigo?",
+    "explanation": "Com TTL curto, os caches renovam o endereço logo. É preciso reduzir antes, para o TTL antigo já ter vencido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Reduzir o TTL do DNS com antecedência"
+     },
+     {
+      "id": "b",
+      "text": "Aumentar o TTL do DNS na hora da troca"
+     },
+     {
+      "id": "c",
+      "text": "Apagar o registro de DNS um dia antes"
+     },
+     {
+      "id": "d",
+      "text": "Desligar o servidor antigo antes da troca"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "request-response-1",
+   "lessonId": "request-response",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que a resposta com status 404 informa?",
+    "explanation": "O servidor recebeu o pedido e respondeu, mas não achou aquilo. Desligado, ele não responderia nada.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O recurso pedido não foi encontrado"
+     },
+     {
+      "id": "b",
+      "text": "O pedido foi concluído com sucesso"
+     },
+     {
+      "id": "c",
+      "text": "O servidor está desligado"
+     },
+     {
+      "id": "d",
+      "text": "O cliente perdeu a conexão com a internet"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "request-response-2",
+   "lessonId": "request-response",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Uma mensagem de erro do servidor também é uma resposta.",
+    "explanation": "O ciclo se completa: houve pedido e houve retorno. O status diz se deu certo ou o que falhou.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "request-response-3",
+   "lessonId": "request-response",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma API respondeu com status 500. Onde começar a investigar?",
+    "explanation": "Os códigos 5xx indicam falha no servidor. Os 4xx apontam um problema no pedido do cliente.",
+    "options": [
+     {
+      "id": "a",
+      "text": "No servidor, que falhou ao processar"
+     },
+     {
+      "id": "b",
+      "text": "No DNS, que não achou o nome"
+     },
+     {
+      "id": "c",
+      "text": "No Wi-Fi do cliente, que caiu"
+     },
+     {
+      "id": "d",
+      "text": "No navegador, que está antigo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "request-response-4",
+   "lessonId": "request-response",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual método HTTP é o mais comum para criar um pedido em uma loja?",
+    "explanation": "POST envia dados para criar ou processar algo. GET serve para buscar e não deveria mudar nada no servidor.",
+    "options": [
+     {
+      "id": "a",
+      "text": "POST"
+     },
+     {
+      "id": "b",
+      "text": "GET"
+     },
+     {
+      "id": "c",
+      "text": "DELETE"
+     },
+     {
+      "id": "d",
+      "text": "HEAD"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "request-response-5",
+   "lessonId": "request-response",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O app pediu um pagamento, e a resposta não chegou. Como tentar de novo com segurança?",
+    "explanation": "O servidor pode ter cobrado antes de a resposta se perder. Com a mesma chave, ele reconhece a repetição.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Enviar a mesma chave de idempotência"
+     },
+     {
+      "id": "b",
+      "text": "Enviar o pagamento com um valor menor"
+     },
+     {
+      "id": "c",
+      "text": "Repetir à vontade, pois nada foi cobrado"
+     },
+     {
+      "id": "d",
+      "text": "Esperar 1 minuto e criar outro pagamento"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "http-https-1",
+   "lessonId": "http-https",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que o HTTPS acrescenta ao HTTP?",
+    "explanation": "Quem está no caminho não lê nem altera os dados sem ser notado, e o certificado confirma o domínio.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Criptografia e verificação do servidor"
+     },
+     {
+      "id": "b",
+      "text": "Um banco de dados para a página"
+     },
+     {
+      "id": "c",
+      "text": "Endereços mais curtos para os sites"
+     },
+     {
+      "id": "d",
+      "text": "Compressão de imagens e vídeos da página"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "http-https-2",
+   "lessonId": "http-https",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O cadeado do navegador garante que o site é honesto.",
+    "explanation": "Ele indica uma conexão protegida com aquele domínio. Um site de golpe também pode ter HTTPS.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "http-https-3",
+   "lessonId": "http-https",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Alguém observa o Wi-Fi público enquanto você usa um site com HTTPS. O que essa pessoa ainda pode ver?",
+    "explanation": "O conteúdo vai criptografado, mas a rede precisa do IP de destino para entregar os pacotes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O endereço do servidor que você acessa"
+     },
+     {
+      "id": "b",
+      "text": "A senha que você digita"
+     },
+     {
+      "id": "c",
+      "text": "O texto da página que você lê"
+     },
+     {
+      "id": "d",
+      "text": "Os dados do cartão que você envia"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "http-https-4",
+   "lessonId": "http-https",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um site com HTTPS envia a senha na própria URL. Qual é o problema?",
+    "explanation": "No caminho ela vai criptografada, mas a URL costuma ser gravada no navegador e nos servidores. Use o corpo do pedido.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A URL fica em históricos e registros"
+     },
+     {
+      "id": "b",
+      "text": "O servidor não consegue ler o que vem na URL"
+     },
+     {
+      "id": "c",
+      "text": "O HTTPS só protege as imagens"
+     },
+     {
+      "id": "d",
+      "text": "A URL muda a senha do usuário"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "https://loja.exemplo/entrar?senha=minhasenha",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "http-https-5",
+   "lessonId": "http-https",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Cada pedido HTTP é independente. Como o servidor sabe que você já entrou na conta?",
+    "explanation": "HTTP não guarda estado entre pedidos. O cookie ou token leva a identificação em cada um deles.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O cliente envia um cookie ou token a cada pedido"
+     },
+     {
+      "id": "b",
+      "text": "O DNS guarda quem já entrou na conta"
+     },
+     {
+      "id": "c",
+      "text": "O servidor reconhece a pessoa pelo IP"
+     },
+     {
+      "id": "d",
+      "text": "O próprio HTTP lembra dos pedidos anteriores da pessoa"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-modelos-1",
+   "lessonId": "redes-modelos",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em qual camada do modelo TCP/IP fica o HTTP?",
+    "explanation": "É a camada mais perto do programa. O HTTP define a mensagem e deixa a entrega para as camadas de baixo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Aplicação"
+     },
+     {
+      "id": "b",
+      "text": "Transporte"
+     },
+     {
+      "id": "c",
+      "text": "Rede"
+     },
+     {
+      "id": "d",
+      "text": "Enlace"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-modelos-2",
+   "lessonId": "redes-modelos",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Dá para trocar o cabo pelo Wi-Fi sem mudar nada nos sites.",
+    "explanation": "Cabo e Wi-Fi são da camada de enlace. As camadas de cima não precisam saber como os bits viajam.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "redes-modelos-3",
+   "lessonId": "redes-modelos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um roteador lê o IP de destino e escolhe o próximo caminho. Em qual camada ele está agindo?",
+    "explanation": "Endereços IP e roteamento são da camada de rede. O enlace só cuida de cada trecho do caminho.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Rede"
+     },
+     {
+      "id": "b",
+      "text": "Aplicação"
+     },
+     {
+      "id": "c",
+      "text": "Transporte"
+     },
+     {
+      "id": "d",
+      "text": "Enlace"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-modelos-4",
+   "lessonId": "redes-modelos",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O servidor responde ao ping, mas o site dele não abre. O que é mais provável?",
+    "explanation": "O ping mostra que a camada de rede funciona. O problema deve estar acima, na porta ou na aplicação.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O programa do site parou ou a porta está fechada"
+     },
+     {
+      "id": "b",
+      "text": "O cabo de rede do servidor está solto ou com defeito"
+     },
+     {
+      "id": "c",
+      "text": "O servidor está desligado da energia"
+     },
+     {
+      "id": "d",
+      "text": "O seu computador está sem rede"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-modelos-5",
+   "lessonId": "redes-modelos",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um pedido HTTP vai sair por um cabo Ethernet. Em que ordem ele é embrulhado?",
+    "explanation": "Cada camada põe o que recebeu de cima dentro do próprio pacote. No destino, a ordem se inverte.",
+    "options": [
+     {
+      "id": "a",
+      "text": "TCP, depois IP, depois Ethernet"
+     },
+     {
+      "id": "b",
+      "text": "Ethernet, depois IP, depois TCP"
+     },
+     {
+      "id": "c",
+      "text": "IP, depois TCP, depois Ethernet"
+     },
+     {
+      "id": "d",
+      "text": "TCP, depois Ethernet, depois IP"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-tcp-udp-1",
+   "lessonId": "redes-tcp-udp",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que o TCP faz quando um pacote se perde?",
+    "explanation": "Sem a confirmação do destino, o TCP reenvia. O programa recebe tudo completo e em ordem.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Envia o pacote de novo"
+     },
+     {
+      "id": "b",
+      "text": "Segue sem o pacote"
+     },
+     {
+      "id": "c",
+      "text": "Avisa o usuário na tela"
+     },
+     {
+      "id": "d",
+      "text": "Muda a conexão para UDP"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-tcp-udp-2",
+   "lessonId": "redes-tcp-udp",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O UDP avisa quem enviou quando um pacote se perde.",
+    "explanation": "Ele envia e não acompanha. Se a perda importa, o próprio programa precisa perceber e reagir.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "redes-tcp-udp-3",
+   "lessonId": "redes-tcp-udp",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você vai criar um protocolo simples para enviar arquivos de instalação. O que usar como base?",
+    "explanation": "Um byte errado já estraga o arquivo. O TCP cuida da ordem e do reenvio.",
+    "options": [
+     {
+      "id": "a",
+      "text": "TCP, porque nenhum byte pode faltar"
+     },
+     {
+      "id": "b",
+      "text": "UDP, porque o arquivo é grande"
+     },
+     {
+      "id": "c",
+      "text": "UDP, porque ele reordena os pacotes"
+     },
+     {
+      "id": "d",
+      "text": "TCP, porque ele não confirma a entrega"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-tcp-udp-4",
+   "lessonId": "redes-tcp-udp",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em uma chamada de voz, 20 milissegundos de áudio se perderam. O que costuma ser melhor?",
+    "explanation": "O trecho reenviado chegaria tarde, e a pausa incomoda mais que a falha. Por isso chamadas preferem UDP.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Seguir com o áudio seguinte"
+     },
+     {
+      "id": "b",
+      "text": "Parar até o trecho ser reenviado"
+     },
+     {
+      "id": "c",
+      "text": "Reiniciar a chamada"
+     },
+     {
+      "id": "d",
+      "text": "Repetir o último segundo"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-tcp-udp-5",
+   "lessonId": "redes-tcp-udp",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um jogo usa UDP, mas a mensagem \"partida encerrada\" não pode se perder. O que fazer?",
+    "explanation": "O programa pode criar garantia só onde precisa. As posições dos jogadores seguem rápidas, sem reenvio.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Confirmar o recebimento e reenviar essa mensagem"
+     },
+     {
+      "id": "b",
+      "text": "Enviar essa mensagem uma vez, sem pressa"
+     },
+     {
+      "id": "c",
+      "text": "Aumentar o tamanho dessa mensagem"
+     },
+     {
+      "id": "d",
+      "text": "Contar com o UDP para entregar as mensagens em ordem"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-seguranca-1",
+   "lessonId": "redes-seguranca",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Em um par de chaves, qual pode ser divulgada?",
+    "explanation": "A pública pode circular livremente. A privada fica só com o dono, e a segurança depende disso.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Só a pública"
+     },
+     {
+      "id": "b",
+      "text": "Só a privada"
+     },
+     {
+      "id": "c",
+      "text": "As duas"
+     },
+     {
+      "id": "d",
+      "text": "Nenhuma das duas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-seguranca-2",
+   "lessonId": "redes-seguranca",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Quem intercepta uma conexão TLS consegue ler os dados com a chave pública do servidor.",
+    "explanation": "A chave pública não abre a conversa. Só as duas pontas têm a chave combinada para aquela sessão.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "redes-seguranca-3",
+   "lessonId": "redes-seguranca",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O navegador avisa que o certificado não é do domínio do seu banco. O que fazer?",
+    "explanation": "O aviso diz que não dá para confirmar com quem você está falando. Pode ser alguém no meio do caminho.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Sair sem digitar nada"
+     },
+     {
+      "id": "b",
+      "text": "Continuar, se a página parecer igual"
+     },
+     {
+      "id": "c",
+      "text": "Continuar em uma janela anônima"
+     },
+     {
+      "id": "d",
+      "text": "Entrar e trocar a senha depois"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-seguranca-4",
+   "lessonId": "redes-seguranca",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O TLS protege a senha no caminho. Como o servidor deve guardá-la no banco?",
+    "explanation": "O TLS só protege o trajeto. Com hash lento e salt, um vazamento do banco não entrega as senhas prontas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Como hash lento, com um salt por usuário"
+     },
+     {
+      "id": "b",
+      "text": "Em texto, porque o TLS já protege"
+     },
+     {
+      "id": "c",
+      "text": "Em Base64, para que ninguém consiga entender"
+     },
+     {
+      "id": "d",
+      "text": "De trás para frente, como disfarce"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "redes-seguranca-5",
+   "lessonId": "redes-seguranca",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que o TLS usa criptografia assimétrica no início e simétrica depois?",
+    "explanation": "A assimétrica ajuda a confirmar o servidor e combinar uma chave. A simétrica usa essa chave no resto da conversa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "A simétrica é mais rápida para os dados"
+     },
+     {
+      "id": "b",
+      "text": "A simétrica dispensa qualquer chave"
+     },
+     {
+      "id": "c",
+      "text": "A assimétrica só funciona uma vez por dia"
+     },
+     {
+      "id": "d",
+      "text": "Cada uma protege metade da mensagem"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-intro-1",
+   "lessonId": "bd-intro",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que um banco de dados oferece além de guardar os dados?",
+    "explanation": "Ele responde perguntas sobre os dados, recusa o que viola as regras e organiza quem lê e grava ao mesmo tempo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Consultas, regras e acesso simultâneo"
+     },
+     {
+      "id": "b",
+      "text": "Telas prontas para os usuários do app"
+     },
+     {
+      "id": "c",
+      "text": "A garantia de um código sem erros de lógica"
+     },
+     {
+      "id": "d",
+      "text": "Uma internet mais rápida"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-intro-2",
+   "lessonId": "bd-intro",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Bancos NoSQL podem guardar os dados de formas bem diferentes entre si.",
+    "explanation": "NoSQL é um nome amplo. Há bancos de documentos, de chave e valor, de colunas e de grafos.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "bd-intro-3",
+   "lessonId": "bd-intro",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que esta consulta devolve?",
+    "explanation": "SELECT escolhe a coluna nome, e WHERE filtra as linhas. Para contar, seria SELECT COUNT(*).",
+    "options": [
+     {
+      "id": "a",
+      "text": "Os nomes dos clientes de Recife"
+     },
+     {
+      "id": "b",
+      "text": "Todos os dados dos clientes de Recife"
+     },
+     {
+      "id": "c",
+      "text": "Os nomes de todos os clientes"
+     },
+     {
+      "id": "d",
+      "text": "A quantidade de clientes de Recife"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "SELECT nome\nFROM clientes\nWHERE cidade = 'Recife'",
+     "language": "SQL"
+    }
+   }
+  },
+  {
+   "id": "bd-intro-4",
+   "lessonId": "bd-intro",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma loja tem clientes, pedidos e produtos ligados entre si, e pede relatórios variados. Por onde começar?",
+    "explanation": "Os dados têm relações claras e as perguntas mudam. É o cenário em que tabelas e SQL ajudam mais.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Por um banco relacional"
+     },
+     {
+      "id": "b",
+      "text": "Por um banco só em memória"
+     },
+     {
+      "id": "c",
+      "text": "Por um arquivo de texto por cliente"
+     },
+     {
+      "id": "d",
+      "text": "Por uma planilha para cada mês"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-intro-5",
+   "lessonId": "bd-intro",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O time quer trocar o banco SQL por um NoSQL \"porque escala\". O que perguntar primeiro?",
+    "explanation": "Sem um problema medido, a troca custa caro e pode não resolver nada. Índices ou cache talvez bastem.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Qual limite o banco atual já atingiu?"
+     },
+     {
+      "id": "b",
+      "text": "Qual dos dois é mais novo?"
+     },
+     {
+      "id": "c",
+      "text": "Qual deles as grandes empresas mais usam?"
+     },
+     {
+      "id": "d",
+      "text": "Qual deles tem menos comandos?"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-tabelas-1",
+   "lessonId": "bd-tabelas",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para que serve uma chave estrangeira?",
+    "explanation": "cliente_id em pedidos guarda a chave primária do cliente. É assim que o pedido sabe de quem é.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Apontar para uma linha de outra tabela"
+     },
+     {
+      "id": "b",
+      "text": "Proteger a tabela com uma senha"
+     },
+     {
+      "id": "c",
+      "text": "Colocar as linhas em ordem"
+     },
+     {
+      "id": "d",
+      "text": "Contar quantas linhas existem"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-tabelas-2",
+   "lessonId": "bd-tabelas",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Com a chave estrangeira ativa, o banco recusa um pedido com o id de um cliente que não existe.",
+    "explanation": "Essa regra se chama integridade referencial. Ela evita pedidos que apontam para ninguém.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "bd-tabelas-3",
+   "lessonId": "bd-tabelas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Cada pedido guarda uma cópia do telefone atual do cliente. Ele troca de número. O que pode dar errado?",
+    "explanation": "Dado repetido precisa ser mudado em todo lugar. Guardar o telefone só em clientes evita a diferença.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Parte dos pedidos fica com o número antigo"
+     },
+     {
+      "id": "b",
+      "text": "Os pedidos antigos passam a ser de outro cliente"
+     },
+     {
+      "id": "c",
+      "text": "O banco apaga os pedidos antigos"
+     },
+     {
+      "id": "d",
+      "text": "A chave primária do cliente muda"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-tabelas-4",
+   "lessonId": "bd-tabelas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um aluno faz vários cursos, e um curso tem vários alunos. Como modelar?",
+    "explanation": "Cada matrícula vira uma linha que liga um aluno a um curso. Não há limite de cursos, e a busca fica simples.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma tabela matrículas, com aluno_id e curso_id"
+     },
+     {
+      "id": "b",
+      "text": "Uma coluna em alunos, com os cursos entre vírgulas"
+     },
+     {
+      "id": "c",
+      "text": "Colunas curso1, curso2 e curso3 em alunos"
+     },
+     {
+      "id": "d",
+      "text": "Uma tabela de alunos para cada curso"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-tabelas-5",
+   "lessonId": "bd-tabelas",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que preferir um id próprio como chave primária, em vez do email do cliente?",
+    "explanation": "Uma boa chave é estável. O email pode continuar único, como regra à parte, sem ser a chave.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O email pode mudar, e as referências mudariam junto"
+     },
+     {
+      "id": "b",
+      "text": "O banco não aceita texto como chave"
+     },
+     {
+      "id": "c",
+      "text": "O id próprio dispensa o uso de chaves estrangeiras nas tabelas"
+     },
+     {
+      "id": "d",
+      "text": "O email não pode ser marcado como único"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-indices-1",
+   "lessonId": "bd-indices",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Com o que o índice de um banco se parece?",
+    "explanation": "Você acha a palavra no índice, vê a página e vai direto. Sem ele, seria preciso folhear o livro todo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Com o índice remissivo de um livro"
+     },
+     {
+      "id": "b",
+      "text": "Com a capa de um livro"
+     },
+     {
+      "id": "c",
+      "text": "Com uma cópia de segurança do banco"
+     },
+     {
+      "id": "d",
+      "text": "Com uma lista de senhas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-indices-2",
+   "lessonId": "bd-indices",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Quanto mais índices uma tabela tiver, melhor.",
+    "explanation": "Cada índice ocupa espaço e precisa ser atualizado a cada escrita. Vale criar os que as consultas usam.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "bd-indices-3",
+   "lessonId": "bd-indices",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A tabela tem 10 milhões de linhas, e esta consulta é lenta. O que tentar primeiro?",
+    "explanation": "O filtro usa email, então é nele que o índice ajuda. Sem o índice, o banco lê a tabela toda.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um índice na coluna email"
+     },
+     {
+      "id": "b",
+      "text": "Um índice na coluna nome"
+     },
+     {
+      "id": "c",
+      "text": "Uma cópia da tabela inteira"
+     },
+     {
+      "id": "d",
+      "text": "Uma ordenação por nome"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "SELECT nome\nFROM clientes\nWHERE email = 'ana@exemplo.com'",
+     "language": "SQL"
+    }
+   }
+  },
+  {
+   "id": "bd-indices-4",
+   "lessonId": "bd-indices",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Uma tabela de registros recebe 5 mil gravações por segundo e quase nunca é consultada. O que faz sentido?",
+    "explanation": "Aqui a escrita é o que importa, e cada índice a deixa mais lenta. Sem consultas, eles quase não trazem ganho.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Manter só os índices necessários"
+     },
+     {
+      "id": "b",
+      "text": "Criar um índice para cada coluna"
+     },
+     {
+      "id": "c",
+      "text": "Criar um índice novo a cada hora"
+     },
+     {
+      "id": "d",
+      "text": "Repetir o mesmo índice para garantir"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "bd-indices-5",
+   "lessonId": "bd-indices",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Existe um índice em (cidade, nome), nessa ordem. Qual filtro aproveita menos esse índice?",
+    "explanation": "O índice está organizado por cidade primeiro. É como procurar um nome em uma lista separada por cidades.",
+    "options": [
+     {
+      "id": "a",
+      "text": "nome = 'Ana'"
+     },
+     {
+      "id": "b",
+      "text": "cidade = 'Recife'"
+     },
+     {
+      "id": "c",
+      "text": "cidade = 'Recife' e nome = 'Ana'"
+     },
+     {
+      "id": "d",
+      "text": "cidade = 'Recife', em ordem de nome"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-paradigmas-1",
+   "lessonId": "eng-paradigmas",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual destas funções é pura?",
+    "explanation": "A pura depende só dos argumentos e não muda nada fora dela. As outras dependem do mundo externo ou o alteram.",
+    "options": [
+     {
+      "id": "a",
+      "text": "soma(a, b), que devolve a + b"
+     },
+     {
+      "id": "b",
+      "text": "agora(), que devolve a hora atual"
+     },
+     {
+      "id": "c",
+      "text": "salva(x), que grava x no banco"
+     },
+     {
+      "id": "d",
+      "text": "sorteia(), que devolve um número ao acaso"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-paradigmas-2",
+   "lessonId": "eng-paradigmas",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Um projeto precisa escolher entre orientação a objetos e programação funcional.",
+    "explanation": "Dá para usar os dois. É comum organizar o app em classes e tratar listas com funções puras.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "eng-paradigmas-3",
+   "lessonId": "eng-paradigmas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A variável total fica fora da função. O que a segunda chamada de adiciona(5) devolve?",
+    "explanation": "A primeira chamada deixa total em 5, e a segunda soma mais 5. A mesma entrada deu resultados diferentes: não é pura.",
+    "options": [
+     {
+      "id": "a",
+      "text": "10"
+     },
+     {
+      "id": "b",
+      "text": "5"
+     },
+     {
+      "id": "c",
+      "text": "0"
+     },
+     {
+      "id": "d",
+      "text": "15"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "total = 0\nfunção adiciona(x):\n    total = total + x\n    devolva total",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "eng-paradigmas-4",
+   "lessonId": "eng-paradigmas",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Várias telas mudam o saldo da conta direto, e às vezes ele fica negativo. O que o encapsulamento sugere?",
+    "explanation": "Com um método sacar(), a regra fica em um lugar só. Ninguém consegue mudar o saldo sem passar por ela.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Esconder o saldo e mudá-lo só por métodos"
+     },
+     {
+      "id": "b",
+      "text": "Copiar o saldo para cada uma das telas"
+     },
+     {
+      "id": "c",
+      "text": "Deixar o saldo em uma variável global"
+     },
+     {
+      "id": "d",
+      "text": "Repetir a mesma checagem em cada uma das telas"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-paradigmas-5",
+   "lessonId": "eng-paradigmas",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "PatoDeBorracha herda de Pato e ganha voar(), que não faz sentido para ele. O que fazer?",
+    "explanation": "Herança promete que o filho faz tudo o que o pai faz. Com composição, só recebe o voo quem voa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Compor com um comportamento de voo, sem herdar"
+     },
+     {
+      "id": "b",
+      "text": "Deixar voar() vazio no pato de borracha"
+     },
+     {
+      "id": "c",
+      "text": "Copiar a classe Pato e apagar voar()"
+     },
+     {
+      "id": "d",
+      "text": "Fazer Pato herdar de PatoDeBorracha"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-patterns-1",
+   "lessonId": "eng-patterns",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Que problema o padrão Factory resolve?",
+    "explanation": "Quem usa pede o objeto pronto, sem conhecer os detalhes. Se a criação mudar, só a fábrica muda.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Centralizar como os objetos são criados"
+     },
+     {
+      "id": "b",
+      "text": "Avisar vários objetos sobre uma mudança"
+     },
+     {
+      "id": "c",
+      "text": "Garantir uma única instância"
+     },
+     {
+      "id": "d",
+      "text": "Desfazer a última ação"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-patterns-2",
+   "lessonId": "eng-patterns",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Usar mais design patterns sempre deixa o código melhor.",
+    "explanation": "Cada padrão traz mais classes e mais caminhos para ler. Só compensa quando o problema que ele resolve existe.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "eng-patterns-3",
+   "lessonId": "eng-patterns",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quando o preço muda, a tela, o estoque e o email devem reagir. O produto não deve conhecer cada um. Qual padrão usar?",
+    "explanation": "Os interessados se registram, e o produto só avisa que mudou. Incluir mais um não altera o produto.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Observer"
+     },
+     {
+      "id": "b",
+      "text": "Singleton"
+     },
+     {
+      "id": "c",
+      "text": "Factory"
+     },
+     {
+      "id": "d",
+      "text": "Builder"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-patterns-4",
+   "lessonId": "eng-patterns",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "A cada tipo de frete novo, alguém mexe nesta função. Qual mudança evita isso?",
+    "explanation": "No Strategy, cada cálculo é uma peça com a mesma interface. Um frete novo vira uma peça nova.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Strategy: cada tipo com o seu próprio cálculo"
+     },
+     {
+      "id": "b",
+      "text": "Singleton: uma única classe para o frete"
+     },
+     {
+      "id": "c",
+      "text": "Observer: avisar cada tipo de frete"
+     },
+     {
+      "id": "d",
+      "text": "Juntar todos os fretes em uma só fórmula"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função frete(tipo, peso):\n    se tipo == \"normal\": devolva peso * 2\n    se tipo == \"expresso\": devolva peso * 5",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "eng-patterns-5",
+   "lessonId": "eng-patterns",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Por que o Singleton costuma atrapalhar os testes?",
+    "explanation": "A instância é global e continua viva entre os testes. Receber a dependência por parâmetro deixa trocar por uma falsa.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O estado de um teste pode afetar o seguinte"
+     },
+     {
+      "id": "b",
+      "text": "Ele cria um objeto novo na memória a cada chamada"
+     },
+     {
+      "id": "c",
+      "text": "Ele só funciona com uma thread"
+     },
+     {
+      "id": "d",
+      "text": "Ele não pode ter métodos"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-git-1",
+   "lessonId": "eng-git",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é um commit?",
+    "explanation": "Ele guarda o estado dos arquivos, o autor e uma mensagem. O histórico é a sequência desses registros.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Um registro do projeto naquele momento"
+     },
+     {
+      "id": "b",
+      "text": "Uma cópia do projeto enviada para o servidor"
+     },
+     {
+      "id": "c",
+      "text": "Uma linha alterada em um arquivo"
+     },
+     {
+      "id": "d",
+      "text": "Um pedido para revisarem o código"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-git-2",
+   "lessonId": "eng-git",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Depois do git commit e antes do git push, a mudança está só no seu computador.",
+    "explanation": "O commit é local. Os colegas só recebem a mudança depois que você a envia com o push.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "eng-git-3",
+   "lessonId": "eng-git",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você alterou login.kt e tema.kt, dois arquivos já no Git, e rodou isto. O que entra no commit?",
+    "explanation": "O commit leva o que passou pelo git add. A mudança em tema.kt continua no seu computador, fora do commit.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Só login.kt"
+     },
+     {
+      "id": "b",
+      "text": "Só tema.kt"
+     },
+     {
+      "id": "c",
+      "text": "Os dois arquivos"
+     },
+     {
+      "id": "d",
+      "text": "Nenhum, falta o push"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "git add login.kt\ngit commit -m \"Corrige o login\"",
+     "language": "Terminal"
+    }
+   }
+  },
+  {
+   "id": "eng-git-4",
+   "lessonId": "eng-git",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Dois colegas mudaram a mesma linha, de formas diferentes, em branches separadas. O que acontece no merge?",
+    "explanation": "O Git não sabe qual versão é a certa. Ele marca o trecho e espera uma pessoa resolver.",
+    "options": [
+     {
+      "id": "a",
+      "text": "O Git aponta um conflito, e alguém decide"
+     },
+     {
+      "id": "b",
+      "text": "O Git fica sempre com a mudança mais recente"
+     },
+     {
+      "id": "c",
+      "text": "O Git descarta as duas mudanças"
+     },
+     {
+      "id": "d",
+      "text": "O Git junta as duas linhas em uma"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-git-5",
+   "lessonId": "eng-git",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um commit já enviado para a branch do time causou um erro. Qual é o jeito mais seguro de desfazer?",
+    "explanation": "O revert desfaz a mudança sem reescrever o histórico. O push forçado pode apagar o trabalho dos colegas.",
+    "options": [
+     {
+      "id": "a",
+      "text": "git revert, que cria um commit contrário"
+     },
+     {
+      "id": "b",
+      "text": "git reset, seguido de um push forçado"
+     },
+     {
+      "id": "c",
+      "text": "Apagar a branch e criar outra igual"
+     },
+     {
+      "id": "d",
+      "text": "Corrigir o arquivo direto no servidor"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-testes-1",
+   "lessonId": "eng-testes",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que um teste unitário verifica?",
+    "explanation": "Por ser pequeno e isolado, ele roda rápido e mostra logo onde está o erro.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma parte pequena do código, isolada"
+     },
+     {
+      "id": "b",
+      "text": "O fluxo completo, como um usuário faria"
+     },
+     {
+      "id": "c",
+      "text": "A conversa entre o app e o banco real"
+     },
+     {
+      "id": "d",
+      "text": "Quantos usuários o servidor aguenta"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-testes-2",
+   "lessonId": "eng-testes",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "Com 100% de cobertura, o código não tem bugs.",
+    "explanation": "Cobertura mostra as linhas que rodaram nos testes, não se o resultado foi conferido nem se faltou algum caso.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "eng-testes-3",
+   "lessonId": "eng-testes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual par de valores testa melhor o limite desta regra?",
+    "explanation": "Erros como trocar >= por > aparecem na fronteira. 99 deve dar 0, e 100 deve dar 10.",
+    "options": [
+     {
+      "id": "a",
+      "text": "99 e 100"
+     },
+     {
+      "id": "b",
+      "text": "50 e 500"
+     },
+     {
+      "id": "c",
+      "text": "0 e 1"
+     },
+     {
+      "id": "d",
+      "text": "100 e 1000"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ],
+    "codeSnippet": {
+     "code": "função desconto(total):\n    se total >= 100: devolva 10\n    devolva 0",
+     "language": "Código"
+    }
+   }
+  },
+  {
+   "id": "eng-testes-4",
+   "lessonId": "eng-testes",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Chegou um bug. O que fazer antes da correção, para ele não voltar sem ninguém perceber?",
+    "explanation": "O teste prova que você entendeu o problema. Depois da correção, ele passa e fica de guarda.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Escrever um teste que falha por causa do bug"
+     },
+     {
+      "id": "b",
+      "text": "Reescrever o módulo inteiro do zero"
+     },
+     {
+      "id": "c",
+      "text": "Apagar os testes que não pegaram o bug"
+     },
+     {
+      "id": "d",
+      "text": "Anotar o bug em um documento do time"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "eng-testes-5",
+   "lessonId": "eng-testes",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Quase todos os testes são E2E. A suíte leva 2 horas e falha à toa. O que fazer?",
+    "explanation": "É a ideia da pirâmide de testes: muitos rápidos na base, poucos completos no topo, só para os fluxos principais.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Testar as regras com unitários e manter poucos E2E"
+     },
+     {
+      "id": "b",
+      "text": "Repetir cada teste até ele passar"
+     },
+     {
+      "id": "c",
+      "text": "Rodar a suíte só uma vez por mês"
+     },
+     {
+      "id": "d",
+      "text": "Trocar os testes unitários que ainda restam por mais E2E"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-1",
+   "lessonId": "req-problema",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que é levantar requisitos?",
+    "explanation": "É a etapa de entender o problema. As decisões técnicas vêm depois e dependem do que foi descoberto aqui.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Descobrir o que o sistema precisa fazer e por quê"
+     },
+     {
+      "id": "b",
+      "text": "Escolher a linguagem e o banco que serão usados no projeto"
+     },
+     {
+      "id": "c",
+      "text": "Escrever a documentação depois que o sistema fica pronto"
+     },
+     {
+      "id": "d",
+      "text": "Dividir as tarefas entre as pessoas do time"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-2",
+   "lessonId": "req-problema",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "\"Quero um botão de exportar\" já é uma solução, não um problema.",
+    "explanation": "O problema está por trás: para que a pessoa precisa dos dados? Só depois disso dá para saber se o botão é a melhor saída.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "true"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-3",
+   "lessonId": "req-problema",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Pedem para \"deixar o cadastro mais rápido\". O que perguntar primeiro?",
+    "explanation": "\"Rápido\" pode ser tempo de carregar ou excesso de campos. Sem saber onde dói, você corre o risco de otimizar o lugar errado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Em que parte as pessoas demoram ou desistem hoje?"
+     },
+     {
+      "id": "b",
+      "text": "Podemos trocar o servidor por um mais potente neste mês?"
+     },
+     {
+      "id": "c",
+      "text": "Qual cor de botão chama mais a atenção?"
+     },
+     {
+      "id": "d",
+      "text": "Quantos campos o formulário dos concorrentes tem?"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-4",
+   "lessonId": "req-problema",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Você vai criar um sistema para o balcão de uma farmácia. Qual fonte revela mais sobre a rotina real?",
+    "explanation": "Observando, você vê interrupções, atalhos e exceções que ninguém lembraria de contar em uma reunião.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Observar o atendimento por algumas horas"
+     },
+     {
+      "id": "b",
+      "text": "Ler o contrato assinado com a empresa"
+     },
+     {
+      "id": "c",
+      "text": "Perguntar ao diretor como ele imagina o atendimento"
+     },
+     {
+      "id": "d",
+      "text": "Pesquisar outros sistemas de farmácia na internet"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-problema-5",
+   "lessonId": "req-problema",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um cliente insiste em uma solução que parece não resolver o problema dele. O que fazer?",
+    "explanation": "O cliente conhece o negócio, e você conhece as opções. Partir do objetivo em comum leva a uma decisão melhor dos dois lados.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Voltar ao objetivo e mostrar alternativas com prós e contras"
+     },
+     {
+      "id": "b",
+      "text": "Fazer exatamente o que foi pedido, já que é ele quem paga pelo projeto"
+     },
+     {
+      "id": "c",
+      "text": "Fazer do seu jeito e explicar só na entrega"
+     },
+     {
+      "id": "d",
+      "text": "Recusar o projeto"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-1",
+   "lessonId": "req-funcionais",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O que descreve um requisito não funcional?",
+    "explanation": "Desempenho, segurança e disponibilidade são exemplos. O nome confunde, mas eles são tão importantes quanto as funções.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Como o sistema deve se comportar"
+     },
+     {
+      "id": "b",
+      "text": "Uma função que foi retirada do projeto"
+     },
+     {
+      "id": "c",
+      "text": "Uma função que ainda não está funcionando direito"
+     },
+     {
+      "id": "d",
+      "text": "O que o usuário consegue fazer no sistema"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-2",
+   "lessonId": "req-funcionais",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "\"O sistema deve ser rápido\" é um bom requisito.",
+    "explanation": "Rápido para quem? Sem um número, não dá para testar nem para saber se foi atendido.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-3",
+   "lessonId": "req-funcionais",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual versão deste requisito pode ser testada?",
+    "explanation": "Tem medida, limite e proporção. Qualquer pessoa pode conferir se passou ou não.",
+    "options": [
+     {
+      "id": "a",
+      "text": "95% das buscas respondem em até 1 segundo"
+     },
+     {
+      "id": "b",
+      "text": "A busca precisa ser muito rápida, mesmo nos piores dias"
+     },
+     {
+      "id": "c",
+      "text": "A busca deve agradar a maioria dos usuários"
+     },
+     {
+      "id": "d",
+      "text": "A busca deve usar a tecnologia mais moderna"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-4",
+   "lessonId": "req-funcionais",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Um sistema com 99% de disponibilidade pode ficar fora do ar por quanto tempo em 30 dias?",
+    "explanation": "30 dias são 720 horas, e 1% disso são 7,2 horas. Parece um número alto, até você calcular o tempo parado.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cerca de 7 horas"
+     },
+     {
+      "id": "b",
+      "text": "Cerca de 7 minutos"
+     },
+     {
+      "id": "c",
+      "text": "Cerca de 1 hora"
+     },
+     {
+      "id": "d",
+      "text": "Cerca de 3 dias"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-funcionais-5",
+   "lessonId": "req-funcionais",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "O time quer 100% de disponibilidade para um blog interno. O que você diria?",
+    "explanation": "Requisito também é trade-off. Se uma hora fora do ar quase não afeta ninguém, o dinheiro rende mais em outro lugar.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cada passo rumo aos 100% custa muito; vale ver o que uma queda causa"
+     },
+     {
+      "id": "b",
+      "text": "Concordaria, porque todo sistema sério precisa ficar sempre no ar"
+     },
+     {
+      "id": "c",
+      "text": "Diria que disponibilidade só importa para bancos"
+     },
+     {
+      "id": "d",
+      "text": "Diria que isso se resolve depois do lançamento"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-1",
+   "lessonId": "req-aceitacao",
+   "level": "understand",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Para que servem os critérios de aceitação?",
+    "explanation": "Eles alinham a expectativa de quem pede e de quem faz, e servem de base para os testes.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Definir quando uma entrega está pronta"
+     },
+     {
+      "id": "b",
+      "text": "Escolher quem do time vai fazer cada parte do trabalho"
+     },
+     {
+      "id": "c",
+      "text": "Medir a velocidade de cada programador"
+     },
+     {
+      "id": "d",
+      "text": "Descrever o código depois de escrito"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-2",
+   "lessonId": "req-aceitacao",
+   "level": "understand",
+   "kind": "trueFalse",
+   "exercise": {
+    "prompt": "O melhor momento para escrever os critérios é depois de o código ficar pronto.",
+    "explanation": "Escritos antes, eles guiam a construção e revelam dúvidas cedo, quando mudar ainda é barato.",
+    "options": [
+     {
+      "id": "true",
+      "text": "Verdadeiro"
+     },
+     {
+      "id": "false",
+      "text": "Falso"
+     }
+    ],
+    "correctOptionIds": [
+     "false"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-3",
+   "lessonId": "req-aceitacao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Qual destes é o melhor critério de aceitação para um login?",
+    "explanation": "Ele diz a situação e o resultado esperado. Os outros dependem de opinião ou falam de prazo.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Após 5 senhas erradas, o acesso fica bloqueado por 15 minutos"
+     },
+     {
+      "id": "b",
+      "text": "O login deve ser seguro, simples e agradável para qualquer pessoa"
+     },
+     {
+      "id": "c",
+      "text": "O login deve seguir as boas práticas do mercado"
+     },
+     {
+      "id": "d",
+      "text": "O login deve ser feito até sexta-feira"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-4",
+   "lessonId": "req-aceitacao",
+   "level": "apply",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "Critério: \"frete grátis em compras acima de R$ 100\". Qual caso ele deixa em dúvida?",
+    "explanation": "\"Acima de\" inclui o próprio 100? Perguntar sobre os limites, antes de programar, evita um erro clássico.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Uma compra de exatamente R$ 100"
+     },
+     {
+      "id": "b",
+      "text": "Uma compra de R$ 250 feita por um cliente antigo"
+     },
+     {
+      "id": "c",
+      "text": "Uma compra de R$ 30"
+     },
+     {
+      "id": "d",
+      "text": "Uma compra de R$ 101"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "req-aceitacao-5",
+   "lessonId": "req-aceitacao",
+   "level": "interview",
+   "kind": "singleChoice",
+   "exercise": {
+    "prompt": "No meio do trabalho, você descobre um caso que os critérios não cobrem. O que fazer?",
+    "explanation": "Decidir em silêncio cria uma surpresa para depois. Uma pergunta rápida e a resposta registrada resolvem.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Perguntar a quem pediu e registrar a decisão"
+     },
+     {
+      "id": "b",
+      "text": "Escolher o que parecer melhor e seguir sem avisar ninguém"
+     },
+     {
+      "id": "c",
+      "text": "Ignorar, já que não estava no combinado"
+     },
+     {
+      "id": "d",
+      "text": "Parar tudo até a próxima reunião mensal"
+     }
+    ],
+    "correctOptionIds": [
+     "a"
+    ]
+   }
+  },
+  {
    "id": "dec-tradeoffs-1",
    "lessonId": "dec-tradeoffs",
    "level": "understand",
@@ -2108,447 +7198,6 @@
      {
       "id": "d",
       "text": "Recusar sem um número exato"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-problema-1",
-   "lessonId": "req-problema",
-   "level": "understand",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "O que é levantar requisitos?",
-    "explanation": "É a etapa de entender o problema. As decisões técnicas vêm depois e dependem do que foi descoberto aqui.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Descobrir o que o sistema precisa fazer e por quê"
-     },
-     {
-      "id": "b",
-      "text": "Escolher a linguagem e o banco que serão usados no projeto"
-     },
-     {
-      "id": "c",
-      "text": "Escrever a documentação depois que o sistema fica pronto"
-     },
-     {
-      "id": "d",
-      "text": "Dividir as tarefas entre as pessoas do time"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-problema-2",
-   "lessonId": "req-problema",
-   "level": "understand",
-   "kind": "trueFalse",
-   "exercise": {
-    "prompt": "\"Quero um botão de exportar\" já é uma solução, não um problema.",
-    "explanation": "O problema está por trás: para que a pessoa precisa dos dados? Só depois disso dá para saber se o botão é a melhor saída.",
-    "options": [
-     {
-      "id": "true",
-      "text": "Verdadeiro"
-     },
-     {
-      "id": "false",
-      "text": "Falso"
-     }
-    ],
-    "correctOptionIds": [
-     "true"
-    ]
-   }
-  },
-  {
-   "id": "req-problema-3",
-   "lessonId": "req-problema",
-   "level": "apply",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "Pedem para \"deixar o cadastro mais rápido\". O que perguntar primeiro?",
-    "explanation": "\"Rápido\" pode ser tempo de carregar ou excesso de campos. Sem saber onde dói, você corre o risco de otimizar o lugar errado.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Em que parte as pessoas demoram ou desistem hoje?"
-     },
-     {
-      "id": "b",
-      "text": "Podemos trocar o servidor por um mais potente neste mês?"
-     },
-     {
-      "id": "c",
-      "text": "Qual cor de botão chama mais a atenção?"
-     },
-     {
-      "id": "d",
-      "text": "Quantos campos o formulário dos concorrentes tem?"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-problema-4",
-   "lessonId": "req-problema",
-   "level": "apply",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "Você vai criar um sistema para o balcão de uma farmácia. Qual fonte revela mais sobre a rotina real?",
-    "explanation": "Observando, você vê interrupções, atalhos e exceções que ninguém lembraria de contar em uma reunião.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Observar o atendimento por algumas horas"
-     },
-     {
-      "id": "b",
-      "text": "Ler o contrato assinado com a empresa"
-     },
-     {
-      "id": "c",
-      "text": "Perguntar ao diretor como ele imagina o atendimento"
-     },
-     {
-      "id": "d",
-      "text": "Pesquisar outros sistemas de farmácia na internet"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-problema-5",
-   "lessonId": "req-problema",
-   "level": "interview",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "Um cliente insiste em uma solução que parece não resolver o problema dele. O que fazer?",
-    "explanation": "O cliente conhece o negócio, e você conhece as opções. Partir do objetivo em comum leva a uma decisão melhor dos dois lados.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Voltar ao objetivo e mostrar alternativas com prós e contras"
-     },
-     {
-      "id": "b",
-      "text": "Fazer exatamente o que foi pedido, já que é ele quem paga pelo projeto"
-     },
-     {
-      "id": "c",
-      "text": "Fazer do seu jeito e explicar só na entrega"
-     },
-     {
-      "id": "d",
-      "text": "Recusar o projeto"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-funcionais-1",
-   "lessonId": "req-funcionais",
-   "level": "understand",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "O que descreve um requisito não funcional?",
-    "explanation": "Desempenho, segurança e disponibilidade são exemplos. O nome confunde, mas eles são tão importantes quanto as funções.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Como o sistema deve se comportar"
-     },
-     {
-      "id": "b",
-      "text": "Uma função que foi retirada do projeto"
-     },
-     {
-      "id": "c",
-      "text": "Uma função que ainda não está funcionando direito"
-     },
-     {
-      "id": "d",
-      "text": "O que o usuário consegue fazer no sistema"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-funcionais-2",
-   "lessonId": "req-funcionais",
-   "level": "understand",
-   "kind": "trueFalse",
-   "exercise": {
-    "prompt": "\"O sistema deve ser rápido\" é um bom requisito.",
-    "explanation": "Rápido para quem? Sem um número, não dá para testar nem para saber se foi atendido.",
-    "options": [
-     {
-      "id": "true",
-      "text": "Verdadeiro"
-     },
-     {
-      "id": "false",
-      "text": "Falso"
-     }
-    ],
-    "correctOptionIds": [
-     "false"
-    ]
-   }
-  },
-  {
-   "id": "req-funcionais-3",
-   "lessonId": "req-funcionais",
-   "level": "apply",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "Qual versão deste requisito pode ser testada?",
-    "explanation": "Tem medida, limite e proporção. Qualquer pessoa pode conferir se passou ou não.",
-    "options": [
-     {
-      "id": "a",
-      "text": "95% das buscas respondem em até 1 segundo"
-     },
-     {
-      "id": "b",
-      "text": "A busca precisa ser muito rápida, mesmo nos piores dias"
-     },
-     {
-      "id": "c",
-      "text": "A busca deve agradar a maioria dos usuários"
-     },
-     {
-      "id": "d",
-      "text": "A busca deve usar a tecnologia mais moderna"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-funcionais-4",
-   "lessonId": "req-funcionais",
-   "level": "apply",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "Um sistema com 99% de disponibilidade pode ficar fora do ar por quanto tempo em 30 dias?",
-    "explanation": "30 dias são 720 horas, e 1% disso são 7,2 horas. Parece um número alto, até você calcular o tempo parado.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Cerca de 7 horas"
-     },
-     {
-      "id": "b",
-      "text": "Cerca de 7 minutos"
-     },
-     {
-      "id": "c",
-      "text": "Cerca de 1 hora"
-     },
-     {
-      "id": "d",
-      "text": "Cerca de 3 dias"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-funcionais-5",
-   "lessonId": "req-funcionais",
-   "level": "interview",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "O time quer 100% de disponibilidade para um blog interno. O que você diria?",
-    "explanation": "Requisito também é trade-off. Se uma hora fora do ar quase não afeta ninguém, o dinheiro rende mais em outro lugar.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Cada passo rumo aos 100% custa muito; vale ver o que uma queda causa"
-     },
-     {
-      "id": "b",
-      "text": "Concordaria, porque todo sistema sério precisa ficar sempre no ar"
-     },
-     {
-      "id": "c",
-      "text": "Diria que disponibilidade só importa para bancos"
-     },
-     {
-      "id": "d",
-      "text": "Diria que isso se resolve depois do lançamento"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-aceitacao-1",
-   "lessonId": "req-aceitacao",
-   "level": "understand",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "Para que servem os critérios de aceitação?",
-    "explanation": "Eles alinham a expectativa de quem pede e de quem faz, e servem de base para os testes.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Definir quando uma entrega está pronta"
-     },
-     {
-      "id": "b",
-      "text": "Escolher quem do time vai fazer cada parte do trabalho"
-     },
-     {
-      "id": "c",
-      "text": "Medir a velocidade de cada programador"
-     },
-     {
-      "id": "d",
-      "text": "Descrever o código depois de escrito"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-aceitacao-2",
-   "lessonId": "req-aceitacao",
-   "level": "understand",
-   "kind": "trueFalse",
-   "exercise": {
-    "prompt": "O melhor momento para escrever os critérios é depois de o código ficar pronto.",
-    "explanation": "Escritos antes, eles guiam a construção e revelam dúvidas cedo, quando mudar ainda é barato.",
-    "options": [
-     {
-      "id": "true",
-      "text": "Verdadeiro"
-     },
-     {
-      "id": "false",
-      "text": "Falso"
-     }
-    ],
-    "correctOptionIds": [
-     "false"
-    ]
-   }
-  },
-  {
-   "id": "req-aceitacao-3",
-   "lessonId": "req-aceitacao",
-   "level": "apply",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "Qual destes é o melhor critério de aceitação para um login?",
-    "explanation": "Ele diz a situação e o resultado esperado. Os outros dependem de opinião ou falam de prazo.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Após 5 senhas erradas, o acesso fica bloqueado por 15 minutos"
-     },
-     {
-      "id": "b",
-      "text": "O login deve ser seguro, simples e agradável para qualquer pessoa"
-     },
-     {
-      "id": "c",
-      "text": "O login deve seguir as boas práticas do mercado"
-     },
-     {
-      "id": "d",
-      "text": "O login deve ser feito até sexta-feira"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-aceitacao-4",
-   "lessonId": "req-aceitacao",
-   "level": "apply",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "Critério: \"frete grátis em compras acima de R$ 100\". Qual caso ele deixa em dúvida?",
-    "explanation": "\"Acima de\" inclui o próprio 100? Perguntar sobre os limites, antes de programar, evita um erro clássico.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Uma compra de exatamente R$ 100"
-     },
-     {
-      "id": "b",
-      "text": "Uma compra de R$ 250 feita por um cliente antigo"
-     },
-     {
-      "id": "c",
-      "text": "Uma compra de R$ 30"
-     },
-     {
-      "id": "d",
-      "text": "Uma compra de R$ 101"
-     }
-    ],
-    "correctOptionIds": [
-     "a"
-    ]
-   }
-  },
-  {
-   "id": "req-aceitacao-5",
-   "lessonId": "req-aceitacao",
-   "level": "interview",
-   "kind": "singleChoice",
-   "exercise": {
-    "prompt": "No meio do trabalho, você descobre um caso que os critérios não cobrem. O que fazer?",
-    "explanation": "Decidir em silêncio cria uma surpresa para depois. Uma pergunta rápida e a resposta registrada resolvem.",
-    "options": [
-     {
-      "id": "a",
-      "text": "Perguntar a quem pediu e registrar a decisão"
-     },
-     {
-      "id": "b",
-      "text": "Escolher o que parecer melhor e seguir sem avisar ninguém"
-     },
-     {
-      "id": "c",
-      "text": "Ignorar, já que não estava no combinado"
-     },
-     {
-      "id": "d",
-      "text": "Parar tudo até a próxima reunião mensal"
      }
     ],
     "correctOptionIds": [
