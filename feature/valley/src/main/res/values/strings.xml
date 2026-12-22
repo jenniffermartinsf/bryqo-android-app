@@ -32,7 +32,7 @@
     <string name="feature_valley_project_software_engineering">A Vila do Vale</string>
 
     <!-- Trilha -->
-    <string name="feature_valley_track_label">Track · %1$s</string>
+    <string name="feature_valley_track_label">Unidade · %1$s</string>
     <string name="feature_valley_track_count">%1$d / %2$d</string>
     <string name="feature_valley_track_continue">Continuar construindo</string>
     <string name="feature_valley_track_done_title">Vale completo!</string>
