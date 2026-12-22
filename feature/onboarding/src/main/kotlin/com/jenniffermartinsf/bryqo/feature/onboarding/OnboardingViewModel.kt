@@ -11,6 +11,7 @@ import com.jenniffermartinsf.bryqo.domain.model.Experience
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteOnboardingUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,7 +39,11 @@ class OnboardingViewModel @Inject constructor(
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch { contentRepository.units.collect { units -> update { it.copy(units = units) } } }
+        viewModelScope.launch {
+            contentRepository.units.collect { units ->
+                update { state -> state.copy(units = units.filter { it.track.id == Track.Base.id }) }
+            }
+        }
     }
 
     fun onNameChange(name: String) {
@@ -154,6 +159,7 @@ data class OnboardingUiState(
     val obstacle: LearningObstacle? = null,
     val dailyGoal: DailyGoal = DailyGoal.REGULAR,
     val demo: NumberGuess = NumberGuess(),
+    /** Só a base: a data do plano promete a trilha por onde todo mundo começa. */
     val units: List<LearningUnit> = emptyList(),
     val today: LocalDate = LocalDate.now(),
     val isSaving: Boolean = false,

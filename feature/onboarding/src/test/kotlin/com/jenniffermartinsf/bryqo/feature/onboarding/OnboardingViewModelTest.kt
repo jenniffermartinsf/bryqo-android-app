@@ -13,6 +13,7 @@ import com.jenniffermartinsf.bryqo.domain.model.Experience
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteOnboardingUseCase
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -118,6 +119,15 @@ class OnboardingViewModelTest {
         assertEquals(20, viewModel.uiState.value.plan?.days)
         assertEquals("11 de janeiro", dayAndMonth(viewModel.uiState.value.plan!!.finishDate))
         assertNull(viewModel(units = emptyList()).uiState.value.plan)
+    }
+
+    @Test
+    fun `the plan promises only the base, not every track`() {
+        val base = LearningUnit("u", "U", "", List(35) { TestContent.lesson("l$it") })
+        val ai = LearningUnit("ai", "IA", "", List(35) { TestContent.lesson("a$it") }, Track("ia", "IA", ""))
+        val viewModel = viewModel(units = listOf(base, ai))
+        assertEquals(listOf("u"), viewModel.uiState.value.units.map { it.id })
+        assertEquals(20, viewModel.uiState.value.plan?.days)
     }
 
     @Test

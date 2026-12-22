@@ -110,7 +110,7 @@
     <string name="feature_onboarding_plan_title">%1$s, este é o seu plano.</string>
     <string name="feature_onboarding_plan_pace_title">%1$d minutos por dia</string>
     <string name="feature_onboarding_plan_pace_description">Lição nova e treino.</string>
-    <string name="feature_onboarding_plan_date_title">Trilha completa por volta de %1$s</string>
+    <string name="feature_onboarding_plan_date_title">Base completa por volta de %1$s</string>
     <plurals name="feature_onboarding_plan_date_description" tools:ignore="MissingQuantity">
         <item quantity="one">%1$d lição, no seu ritmo.</item>
         <item quantity="other">%1$d lições, no seu ritmo.</item>
