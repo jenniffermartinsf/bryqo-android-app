@@ -43,6 +43,19 @@ object LessonUnlock {
         return firstBaseUnit.lessons.count { it.id !in completed }
     }
 
+    /** A trilha escolhida, ou a primeira se ela não existe mais ou está fechada (outra conta, por exemplo). */
+    fun currentTrackId(
+        units: List<LearningUnit>,
+        selectedId: String?,
+        completed: Set<String>,
+        allUnitsOpen: Boolean = false,
+    ): String? {
+        val trackIds = units.map { it.track.id }
+        val isOpen = selectedId in trackIds &&
+            lessonsToOpenTrack(units, selectedId.orEmpty(), completed, allUnitsOpen) == 0
+        return if (isOpen) selectedId else trackIds.firstOrNull()
+    }
+
     /** Lições que dá para abrir agora e ainda não foram concluídas, em todas as unidades liberadas. */
     fun startableLessonIds(
         units: List<LearningUnit>,

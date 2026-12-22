@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.feature.learn
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jenniffermartinsf.bryqo.domain.learning.LessonUnlock
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
@@ -29,8 +30,12 @@ class TrackMapViewModel @Inject constructor(
         preferencesRepository.selectedTrackId,
         done,
     ) { units, user, selectedId, isDone ->
-        val tracks = units.toTracks(user.progress.completedLessonIds, user.opensAllUnits)
-        TrackMapUiState(tracks, tracks.current(selectedId)?.id, isDone)
+        val completed = user.progress.completedLessonIds
+        TrackMapUiState(
+            tracks = units.toTracks(completed, user.opensAllUnits),
+            currentTrackId = LessonUnlock.currentTrackId(units, selectedId, completed, user.opensAllUnits),
+            isDone = isDone,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** A tela só fecha depois de gravar: fechar antes cancelaria a gravação. */

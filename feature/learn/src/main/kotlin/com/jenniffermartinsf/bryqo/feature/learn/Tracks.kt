@@ -30,7 +30,3 @@ internal fun List<LearningUnit>.toTracks(completed: Set<String>, allUnitsOpen: B
             lessonsToOpen = LessonUnlock.lessonsToOpenTrack(this, track.id, completed, allUnitsOpen),
         )
     }
-
-/** A trilha escolhida, ou a primeira se ela não existe mais ou está fechada (outra conta, por exemplo). */
-internal fun List<TrackUi>.current(selectedId: String?): TrackUi? =
-    firstOrNull { it.id == selectedId && !it.isLocked } ?: firstOrNull()

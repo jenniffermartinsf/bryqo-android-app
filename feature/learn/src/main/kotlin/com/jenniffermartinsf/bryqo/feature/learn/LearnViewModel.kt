@@ -39,7 +39,8 @@ class LearnViewModel @Inject constructor(
     ) { units, user, selectedId ->
         val completed = user.progress.completedLessonIds
         val tracks = units.toTracks(completed, user.opensAllUnits)
-        val current = tracks.current(selectedId)
+        val current = LessonUnlock.currentTrackId(units, selectedId, completed, user.opensAllUnits)
+            .let { id -> tracks.firstOrNull { it.id == id } }
         Trail(tracks, current, units.toUi(current?.id, completed, user.opensAllUnits))
     }
 

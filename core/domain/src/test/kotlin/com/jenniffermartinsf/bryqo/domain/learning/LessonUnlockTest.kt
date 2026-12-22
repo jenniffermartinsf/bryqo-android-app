@@ -62,6 +62,14 @@ class LessonUnlockTest {
     }
 
     @Test
+    fun `a locked or missing choice falls back to the base`() {
+        assertEquals("ia", LessonUnlock.currentTrackId(withTracks, "ia", setOf("l1", "l2")))
+        assertEquals(Track.Base.id, LessonUnlock.currentTrackId(withTracks, "ia", setOf("l1")))
+        assertEquals(Track.Base.id, LessonUnlock.currentTrackId(withTracks, "sumiu", emptySet()))
+        assertNull(LessonUnlock.currentTrackId(emptyList(), "ia", emptySet()))
+    }
+
+    @Test
     fun `the base and every track for experienced people are always open`() {
         assertEquals(0, LessonUnlock.lessonsToOpenTrack(withTracks, Track.Base.id, emptySet()))
         assertEquals(0, LessonUnlock.lessonsToOpenTrack(withTracks, "ia", emptySet(), allUnitsOpen = true))
