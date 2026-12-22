@@ -46,8 +46,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -56,15 +54,14 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoAnswerFeedback
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPlaceholder
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoProgressBar
@@ -322,45 +319,15 @@ private fun BottomArea(state: LessonUiState.InProgress, actions: LessonActions) 
     }
 }
 
-/** Retorno depois de verificar: Brix feliz no acerto, pensativo no erro, sempre com a explicação. */
 @Composable
 internal fun AnswerFeedback(correct: Boolean, explanation: String, isLast: Boolean, onContinue: () -> Unit) {
-    val colors = BryqoTheme.colors
-    val accent = if (correct) colors.success else colors.error
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(accent.copy(alpha = 0.08f))
-            .drawBehind { drawLine(accent, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 2.dp.toPx()) }
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.Top,
-            modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        ) {
-            BrixAvatar(mood = if (correct) BrixMood.HAPPY else BrixMood.THINKING, size = 52.dp)
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(
-                    stringResource(if (correct) R.string.feature_lesson_correct else R.string.feature_lesson_wrong),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp),
-                    color = accent,
-                )
-                if (explanation.isNotBlank()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(explanation, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-                }
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        BryqoPrimaryButton(
-            text = stringResource(if (isLast) R.string.feature_lesson_finish else R.string.feature_lesson_continue),
-            onClick = onContinue,
-            color = accent,
-            contentColor = if (correct) colors.onPrimary else Color.White,
-            trailingIcon = if (isLast) Icons.Rounded.Verified else null,
-        )
-    }
+    BryqoAnswerFeedback(
+        correct = correct,
+        explanation = explanation,
+        buttonText = stringResource(if (isLast) R.string.feature_lesson_finish else R.string.feature_lesson_continue),
+        onContinue = onContinue,
+        buttonIcon = if (isLast) Icons.Rounded.Verified else null,
+    )
 }
 
 /** Sem corações: a lição para, com a hora em que o próximo coração volta. */

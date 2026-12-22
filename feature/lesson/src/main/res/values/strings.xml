@@ -30,8 +30,6 @@
     <string name="feature_lesson_verify">VERIFICAR</string>
     <string name="feature_lesson_continue">CONTINUAR</string>
     <string name="feature_lesson_finish">CONCLUIR LIÇÃO</string>
-    <string name="feature_lesson_correct">Correto!</string>
-    <string name="feature_lesson_wrong">Ops! Quase lá.</string>
     <string name="feature_lesson_option_correct">resposta certa</string>
     <string name="feature_lesson_option_wrong">resposta errada</string>
     <string name="feature_lesson_correct_order">A ordem certa:\n%1$s</string>

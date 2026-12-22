@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoCodeBlock
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.model.CodeSnippet
 import com.jenniffermartinsf.bryqo.domain.model.Exercise
@@ -81,7 +81,6 @@ internal object LessonColors {
     val OptionSelected = Color(0xFF2D3C31)
     val OptionIcon = Color(0xFFAAB3A9)
     val Code = Color(0xFF0B0F0C)
-    val CodeHighlight = Color(0xFF233127)
 }
 
 internal object LessonType {
@@ -417,37 +416,7 @@ private fun optionLook(state: LessonUiState.InProgress, exercise: Exercise, opti
     }
 }
 
-/** Bloco de código com o nome da linguagem e, opcionalmente, uma linha em destaque. */
 @Composable
 internal fun CodeBlock(snippet: CodeSnippet, highlightedLine: Int? = null) {
-    val lines = snippet.code.lines()
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(LessonColors.Code, RoundedCornerShape(14.dp))
-            .border(1.dp, BryqoTheme.colors.border, RoundedCornerShape(14.dp))
-            .padding(vertical = 12.dp),
-    ) {
-        Text(
-            snippet.language.wireValue.uppercase(),
-            style = LessonType.MonoLabel.copy(fontSize = 10.sp),
-            color = BryqoTheme.colors.textSecondary,
-            modifier = Modifier.padding(horizontal = 14.dp),
-        )
-        Spacer(Modifier.height(8.dp))
-        Column(Modifier.horizontalScroll(rememberScrollState())) {
-            lines.forEachIndexed { index, line ->
-                val highlighted = index == highlightedLine
-                Text(
-                    line.ifEmpty { " " },
-                    style = LessonType.Code,
-                    color = if (highlighted) BryqoTheme.colors.primary else BryqoTheme.colors.textPrimary,
-                    softWrap = false,
-                    modifier = Modifier
-                        .background(if (highlighted) LessonColors.CodeHighlight else Color.Transparent)
-                        .padding(horizontal = 14.dp, vertical = 1.dp),
-                )
-            }
-        }
-    }
+    BryqoCodeBlock(snippet.code, snippet.language.wireValue, highlightedLine = highlightedLine)
 }
