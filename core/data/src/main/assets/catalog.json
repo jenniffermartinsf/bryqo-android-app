@@ -1285,7 +1285,7 @@
               "title" : "A bancada de trabalho"
             },
             {
-              "body" : "Registradores (ns) → Cache L1/L2 (ns) → RAM (µs) → SSD (ms) → HD (ms). Quanto mais longe da CPU, mais lento e maior. Programas eficientes mantêm dados quentes próximos da CPU.",
+              "body" : "Registradores (menos de 1 ns) → Cache L1/L2 (alguns ns) → RAM (cerca de 100 ns) → SSD (dezenas de µs ou mais) → HD (ms). Quanto mais longe da CPU, mais lento e maior. Programas eficientes mantêm dados quentes próximos da CPU.",
               "id" : "ac-c2",
               "kind" : "concept",
               "title" : "Hierarquia de memória"
@@ -1299,7 +1299,7 @@
                   "c",
                   "d"
                 ],
-                "explanation" : "Registradores são parte da CPU — nanossegundos. SSD acessa em milissegundos. A diferença é de milhões de vezes.",
+                "explanation" : "Registradores são parte da CPU e respondem em menos de 1 nanossegundo. O SSD leva dezenas de microssegundos ou mais: uma diferença de dezenas de milhares de vezes.",
                 "options" : [
                   {
                     "id" : "a",
@@ -1585,7 +1585,7 @@
                 "correctOptionIds" : [
                   "true"
                 ],
-                "explanation" : "Recursão infinita ou funções muito profundas enchhem a stack até estourar — daí o nome 'stack overflow'.",
+                "explanation" : "Recursão infinita ou funções muito profundas enchem a stack até estourar — daí o nome 'stack overflow'.",
                 "options" : [
                   {
                     "id" : "true",
@@ -1913,7 +1913,7 @@
               "title" : "Uma carta em muitas mãos"
             },
             {
-              "body" : "Aplicação (HTTP, SMTP, DNS) → Transporte (TCP, UDP) → Rede (IP, roteamento) → Enlace (Ethernet, Wi-Fi). Cada camada encapsula a de baixo. HTTP não precisa saber como bits são transmitidos fisicamente.",
+              "body" : "Aplicação (HTTP, SMTP, DNS) → Transporte (TCP, UDP) → Rede (IP, roteamento) → Enlace (Ethernet, Wi-Fi). Ao enviar, cada camada encapsula o que recebeu da camada de cima. HTTP não precisa saber como bits são transmitidos fisicamente.",
               "id" : "rm-c",
               "kind" : "concept",
               "title" : "TCP/IP em 4 camadas"
@@ -1975,7 +1975,7 @@
               "title" : "Email vs videochamada"
             },
             {
-              "body" : "TCP: cria conexão, confirma cada pacote, reordena se necessário, retransmite perdas. Confiável mas com overhead. UDP: dispara pacotes sem confirmação. Mais rápido, sem garantias. HTTP/SSH usam TCP. Streaming e games preferem UDP.",
+              "body" : "TCP: cria conexão, confirma cada pacote, reordena se necessário, retransmite perdas. Confiável mas com overhead. UDP: dispara pacotes sem confirmação. Mais rápido, sem garantias. SSH e email usam TCP. Chamadas e jogos em tempo real preferem UDP. O HTTP usa TCP até a versão 2; o HTTP/3 roda sobre UDP e cria as próprias garantias.",
               "id" : "rtu-c",
               "kind" : "concept",
               "title" : "Garantia vs velocidade"
@@ -2034,7 +2034,7 @@
               "title" : "Senha em texto puro"
             },
             {
-              "body" : "TLS usa par de chaves: pública (qualquer um pode usar para criptografar) e privada (só o servidor decifra). HTTPS = HTTP + TLS. O cadeado no browser confirma que a conexão é criptografada e autenticada.",
+              "body" : "O servidor tem um par de chaves: a pública, que vai no certificado, e a privada, que só ele guarda. Com elas, prova quem é. Depois, os dois lados combinam uma chave de sessão, e é ela que criptografa os dados. HTTPS = HTTP + TLS. O cadeado no browser confirma que a conexão é criptografada e autenticada.",
               "id" : "rs-c",
               "kind" : "concept",
               "title" : "Criptografia assimétrica"
@@ -2045,7 +2045,7 @@
                 "correctOptionIds" : [
                   "true"
                 ],
-                "explanation" : "A chave privada fica apenas no servidor. Sem ela, os dados interceptados são ilegíveis.",
+                "explanation" : "O certificado confirma o servidor, e a chave de sessão fica só com os dois lados da conversa. Para quem intercepta, os dados são ilegíveis.",
                 "options" : [
                   {
                     "id" : "true",
@@ -6517,5 +6517,5 @@
       "trackId" : "ia"
     }
   ],
-  "version" : 3
+  "version" : 4
 }
