@@ -1,37 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <!-- Navegação -->
-    <string name="feature_onboarding_skip">Pular</string>
     <string name="feature_onboarding_back">Voltar</string>
     <string name="feature_onboarding_progress">%1$d/%2$d</string>
     <string name="feature_onboarding_progress_description">Passo %1$d de %2$d</string>
     <string name="feature_onboarding_continue">Continuar</string>
 
-    <!-- 1. Boas-vindas -->
-    <string name="feature_onboarding_welcome_greeting">Olá, eu sou o Brix!</string>
-    <string name="feature_onboarding_welcome_topic_logic">Lógica</string>
-    <string name="feature_onboarding_welcome_topic_algorithms">Algoritmos</string>
-    <string name="feature_onboarding_welcome_topic_big_o" translatable="false">Big O</string>
-    <string name="feature_onboarding_welcome_title">Aprenda a pensar como programador.</string>
-    <string name="feature_onboarding_welcome_description">Vamos aprender os fundamentos da computação construindo, juntos, um vale inteiro.</string>
-    <string name="feature_onboarding_welcome_start">Vamos construir</string>
+    <!-- 1. Promessa -->
+    <string name="feature_onboarding_promise_greeting">Olá, eu sou o Brix!</string>
+    <string name="feature_onboarding_promise_title">Treine lógica de programação na palma da mão.</string>
+    <string name="feature_onboarding_promise_description">Poucos minutos por dia, sem precisar de computador.</string>
+    <string name="feature_onboarding_promise_code_description">Exemplo de código em execução: entre 3, 8 e 5, ele encontra o maior número, 8.</string>
+    <string name="feature_onboarding_promise_start">Quero ver</string>
     <string name="feature_onboarding_sign_in">Já tenho conta</string>
 
-    <!-- 2. Fundamentos -->
-    <string name="feature_onboarding_fundamentals_title">Fundamentos antes de frameworks.</string>
-    <string name="feature_onboarding_fundamentals_description">Aqui você aprende o que realmente fica.</string>
-    <string name="feature_onboarding_fundamentals_short_title">Lições de 5 minutos</string>
-    <string name="feature_onboarding_fundamentals_short_description">Aprenda um conceito por vez, no seu ritmo, sem pressão.</string>
-    <string name="feature_onboarding_fundamentals_progress_title">XP, streaks e conquistas</string>
-    <string name="feature_onboarding_fundamentals_progress_description">Cada lição te faz crescer e você vê o progresso acontecer.</string>
-    <string name="feature_onboarding_fundamentals_solid_title">Do zero ao sólido, sem enrolação</string>
-    <string name="feature_onboarding_fundamentals_solid_description">Fundamentos reais que ficam para sempre na sua cabeça.</string>
+    <!-- 2. Demonstração -->
+    <string name="feature_onboarding_demo_title">Pense em um número de 1 a 100.</string>
+    <string name="feature_onboarding_demo_description">O Brix acerta em até 7 palpites.</string>
+    <string name="feature_onboarding_demo_attempt">Palpite %1$d</string>
+    <string name="feature_onboarding_demo_guess">É o %1$d?</string>
+    <plurals name="feature_onboarding_demo_remaining" tools:ignore="MissingQuantity">
+        <item quantity="one">Resta %1$d número possível</item>
+        <item quantity="other">Restam %1$d números possíveis</item>
+    </plurals>
+    <string name="feature_onboarding_demo_lower">É menor</string>
+    <string name="feature_onboarding_demo_equal">Acertou</string>
+    <string name="feature_onboarding_demo_higher">É maior</string>
+    <string name="feature_onboarding_demo_found_tag">Achei</string>
+    <string name="feature_onboarding_demo_found">É o %1$d!</string>
+    <plurals name="feature_onboarding_demo_found_attempts" tools:ignore="MissingQuantity">
+        <item quantity="one">Precisei de %1$d palpite.</item>
+        <item quantity="other">Precisei de %1$d palpites.</item>
+    </plurals>
+    <string name="feature_onboarding_demo_lost_tag">Ops</string>
+    <string name="feature_onboarding_demo_lost">Essa conta não fechou.</string>
+    <string name="feature_onboarding_demo_lost_description">Vamos de novo?</string>
+    <string name="feature_onboarding_demo_restart">Recomeçar</string>
+    <string name="feature_onboarding_demo_reveal">Como ele fez isso?</string>
 
-    <!-- 3. Nome -->
-    <string name="feature_onboarding_name_title">Como podemos te chamar?</string>
-    <string name="feature_onboarding_name_description">Seu progresso fica salvo neste dispositivo.</string>
-    <string name="feature_onboarding_name_label">Seu nome</string>
-    <string name="feature_onboarding_name_greeting">Prazer, %1$s! Vamos construir seu vale.</string>
+    <!-- 3. Revelação -->
+    <string name="feature_onboarding_reveal_tag">O truque</string>
+    <string name="feature_onboarding_reveal_title">Isso é um algoritmo: busca binária.</string>
+    <string name="feature_onboarding_reveal_description">Cada palpite corta as opções pela metade. Entre 1&#160;milhão de números, bastariam 20.</string>
+    <string name="feature_onboarding_reveal_yours">Números possíveis na sua partida</string>
+    <string name="feature_onboarding_reveal_longest">Números possíveis na partida mais longa</string>
+    <string name="feature_onboarding_reveal_row_description">Palpite %1$d: %2$d possíveis</string>
 
     <!-- 4. Nível -->
     <string name="feature_onboarding_experience_tag">Experiência</string>
@@ -57,34 +70,56 @@
     <string name="feature_onboarding_goal_review_title">Revisar fundamentos</string>
     <string name="feature_onboarding_goal_review_description">Consolidar o que já sei</string>
 
-    <!-- 6. Mini quiz -->
-    <string name="feature_onboarding_quiz_tag">Aquecimento</string>
-    <string name="feature_onboarding_quiz_title">Um gostinho do que vem por aí</string>
-    <string name="feature_onboarding_quiz_description">Não tem nota, somente um aquecimento.</string>
-    <string name="feature_onboarding_quiz_question">Você está ensinando um robô a fazer um sanduíche, passo a passo. O que você está criando?</string>
-    <string name="feature_onboarding_quiz_algorithm">Um Algoritmo</string>
-    <string name="feature_onboarding_quiz_virus">Um Vírus</string>
-    <string name="feature_onboarding_quiz_ram">Uma RAM</string>
-    <string name="feature_onboarding_quiz_pixel">Um Pixel</string>
-    <string name="feature_onboarding_quiz_correct">Isso! Passos em ordem para chegar a um resultado formam um algoritmo.</string>
-    <string name="feature_onboarding_quiz_wrong">Quase! Uma sequência de passos para resolver algo se chama algoritmo.</string>
+    <!-- 6. Trava -->
+    <string name="feature_onboarding_obstacle_tag">Obstáculo</string>
+    <string name="feature_onboarding_obstacle_title">O que mais te travou até agora?</string>
+    <string name="feature_onboarding_obstacle_alone">Entendo na aula, mas não consigo fazer sozinho</string>
+    <string name="feature_onboarding_obstacle_stopping">Começo e acabo parando</string>
+    <string name="feature_onboarding_obstacle_forgets">Esqueço o que aprendi</string>
+    <string name="feature_onboarding_obstacle_not_started">Ainda não comecei</string>
 
-    <!-- 7. Meta diária -->
+    <!-- 7. Resposta do Brix -->
+    <string name="feature_onboarding_answer_tag">O Brix responde</string>
+    <string name="feature_onboarding_answer_alone_title">Ver não é fazer.</string>
+    <string name="feature_onboarding_answer_alone_description">Aqui você monta o código, executa e descobre na hora se funciona.</string>
+    <string name="feature_onboarding_answer_stopping_title">Curso longo cansa.</string>
+    <string name="feature_onboarding_answer_stopping_description">Seu treino cabe em poucos minutos, e o Brix guarda onde você parou.</string>
+    <string name="feature_onboarding_answer_forgets_title">Esquecer é normal.</string>
+    <string name="feature_onboarding_answer_forgets_description">O Bryqo traz cada conceito de volta pouco antes de ele sumir.</string>
+    <string name="feature_onboarding_answer_not_started_title">Melhor assim.</string>
+    <string name="feature_onboarding_answer_not_started_description">Você começa pela base, sem precisar saber nada antes.</string>
+
+    <!-- 8. Nome -->
+    <string name="feature_onboarding_name_title">Como podemos te chamar?</string>
+    <string name="feature_onboarding_name_description">É assim que o Brix vai falar com você.</string>
+    <string name="feature_onboarding_name_label">Seu nome</string>
+    <string name="feature_onboarding_name_greeting">Prazer, %1$s! Vamos montar o seu plano.</string>
+
+    <!-- 9. Tempo -->
     <string name="feature_onboarding_daily_goal_tag">Ritmo</string>
-    <string name="feature_onboarding_daily_goal_title">Qual é a sua meta diária?</string>
-    <string name="feature_onboarding_daily_goal_description">Você pode mudar isso a qualquer momento.</string>
+    <string name="feature_onboarding_daily_goal_title">Quanto tempo por dia cabe na sua rotina?</string>
+    <string name="feature_onboarding_daily_goal_description">Melhor pouco todo dia do que muito de vez em quando.</string>
     <string name="feature_onboarding_daily_goal_casual">Aprendo quando tenho tempo</string>
     <string name="feature_onboarding_daily_goal_regular">Um hábito leve todo dia</string>
     <string name="feature_onboarding_daily_goal_serious">Comprometido com o progresso</string>
     <string name="feature_onboarding_daily_goal_intense">Foco total no aprendizado</string>
     <string name="feature_onboarding_minutes">%1$d min</string>
 
-    <!-- 8. Tudo pronto -->
-    <string name="feature_onboarding_ready_tag">Vale desbloqueado</string>
-    <string name="feature_onboarding_ready_title">Tudo pronto, %1$s!</string>
-    <string name="feature_onboarding_ready_description">Seu vale já está preparado para você construir um conceito por dia.</string>
-    <string name="feature_onboarding_ready_goal_label">Meta escolhida</string>
-    <string name="feature_onboarding_ready_goal_value">%1$s · %2$d min/dia</string>
-    <string name="feature_onboarding_ready_xp">%1$d XP</string>
-    <string name="feature_onboarding_ready_start">Ir para o vale</string>
+    <!-- 10. Plano pessoal -->
+    <string name="feature_onboarding_plan_tag">Seu plano</string>
+    <string name="feature_onboarding_plan_title">%1$s, este é o seu plano.</string>
+    <string name="feature_onboarding_plan_pace_title">%1$d minutos por dia</string>
+    <string name="feature_onboarding_plan_pace_description">Lição nova e treino.</string>
+    <string name="feature_onboarding_plan_date_title">Trilha completa por volta de %1$s</string>
+    <plurals name="feature_onboarding_plan_date_description" tools:ignore="MissingQuantity">
+        <item quantity="one">%1$d lição, no seu ritmo.</item>
+        <item quantity="other">%1$d lições, no seu ritmo.</item>
+    </plurals>
+    <string name="feature_onboarding_plan_focus_foundation">Foco em uma base completa</string>
+    <string name="feature_onboarding_plan_focus_interviews">Foco em algoritmos e estruturas de dados</string>
+    <string name="feature_onboarding_plan_focus_gaps">Foco no que você mais erra</string>
+    <string name="feature_onboarding_plan_focus_review">Foco em trazer tudo de volta</string>
+    <string name="feature_onboarding_plan_in_order">Uma lição de cada vez, da primeira à última.</string>
+    <string name="feature_onboarding_plan_all_open">Todas as unidades abertas: comece pela que quiser.</string>
+    <string name="feature_onboarding_plan_start">Quero este plano</string>
 </resources>

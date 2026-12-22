@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,7 +57,6 @@ import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 /** Cores que só aparecem no onboarding, tiradas dos protótipos. */
 internal object OnboardingColors {
     val Track = Color(0xFF313631)
-    val Dot = Color(0xFF2F342F)
     val Body = Color(0xFFB5BDB7)
     val Tag = Color(0xFF7FB6E1)
     val Amber = Color(0xFFDBA63A)
@@ -91,43 +91,13 @@ internal val TitleStyle = TextStyle(
     lineHeight = 36.sp,
     fontWeight = FontWeight.ExtraBold,
     letterSpacing = (-0.3).sp,
+    // Títulos quebram em linhas equilibradas, sem uma palavra sozinha no fim.
+    lineBreak = LineBreak.Heading,
 )
 
 internal val OptionCardShape = RoundedCornerShape(16.dp)
 
-/** Pontinhos do primeiro passo, com o "Pular" à direita. */
-@Composable
-internal fun WelcomeTopBar(onSkip: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 20.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.clearAndSetSemantics { }) {
-            Box(Modifier.size(width = 24.dp, height = 6.dp).background(BryqoTheme.colors.primary, CircleShape))
-            repeat(2) { Box(Modifier.size(6.dp).background(OnboardingColors.Dot, CircleShape)) }
-        }
-        Spacer(Modifier.weight(1f))
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(role = Role.Button, onClick = onSkip)
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 8.dp),
-        ) {
-            Text(
-                stringResource(R.string.feature_onboarding_skip),
-                style = MaterialTheme.typography.labelMedium,
-                color = BryqoTheme.colors.textPrimary.copy(alpha = 0.85f),
-            )
-        }
-    }
-}
-
-/** Voltar, barra de progresso e "n/8". */
+/** Voltar, barra de progresso e "n/10". */
 @Composable
 internal fun StepTopBar(step: OnboardingStep, onBack: () -> Unit) {
     val description =
@@ -223,7 +193,7 @@ internal fun StepTag(text: String, color: Color = OnboardingColors.Tag) {
     Text(text.uppercase(), style = MonoLabel, color = color)
 }
 
-/** Etiqueta com ícone e borda ("AQUECIMENTO", "RITMO"). */
+/** Etiqueta com ícone e borda ("RITMO"). */
 @Composable
 internal fun StepChip(text: String, icon: ImageVector, color: Color, background: Color, border: Color) {
     Row(
@@ -276,11 +246,11 @@ internal fun SelectableCard(
     )
 }
 
-/** Opção com ícone, título e descrição: passos de nível e de objetivo. */
+/** Opção com ícone, título e descrição: passos de nível, de objetivo e da trava. */
 @Composable
 internal fun IconOption(
     title: String,
-    description: String,
+    description: String?,
     icon: ImageVector,
     tint: Color,
     selected: Boolean,
@@ -295,8 +265,10 @@ internal fun IconOption(
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = BryqoTheme.colors.textPrimary)
-            Spacer(Modifier.height(2.dp))
-            Text(description, style = OptionDescription, color = OnboardingColors.Body)
+            if (description != null) {
+                Spacer(Modifier.height(2.dp))
+                Text(description, style = OptionDescription, color = OnboardingColors.Body)
+            }
         }
         if (selected) {
             Spacer(Modifier.width(8.dp))
@@ -312,7 +284,7 @@ internal fun IconOption(
 
 internal val OptionDescription = TextStyle(fontSize = 14.sp, lineHeight = 20.sp)
 
-/** "Já tenho conta", abaixo do botão da boas-vindas. */
+/** "Já tenho conta", abaixo do botão da promessa. */
 @Composable
 internal fun SignInLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(

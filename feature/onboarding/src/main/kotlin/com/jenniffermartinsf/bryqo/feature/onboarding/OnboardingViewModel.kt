@@ -3,12 +3,19 @@ package com.jenniffermartinsf.bryqo.feature.onboarding
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
 import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
+import com.jenniffermartinsf.bryqo.domain.learning.StudyPlan
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
 import com.jenniffermartinsf.bryqo.domain.model.Experience
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
+import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
+import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
+import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteOnboardingUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,16 +24,22 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 /**
- * Conduz os 8 passos do onboarding. As escolhas ficam no [SavedStateHandle], então girar a tela
+ * Conduz os 10 passos do onboarding. As escolhas ficam no [SavedStateHandle], então girar a tela
  * ou o sistema matar o app em segundo plano não faz a pessoa recomeçar.
  */
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     private val completeOnboarding: CompleteOnboardingUseCase,
+    contentRepository: ContentRepository,
+    private val clock: Clock,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(restore())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch { contentRepository.units.collect { units -> update { it.copy(units = units) } } }
+    }
 
     fun onNameChange(name: String) {
         // O campo não aceita mais do que as regras da nuvem guardam.
@@ -37,12 +50,13 @@ class OnboardingViewModel @Inject constructor(
 
     fun onGoalSelect(goal: LearningGoal) = update { it.copy(goal = goal) }
 
-    fun onQuizAnswer(answer: QuizAnswer) = update { it.copy(quizAnswer = answer) }
+    fun onObstacleSelect(obstacle: LearningObstacle) = update { it.copy(obstacle = obstacle) }
+
+    fun onDemoAnswer(answer: BinarySearchChoice) = update { it.copy(demo = it.demo.answer(answer)) }
+
+    fun onDemoRestart() = update { it.copy(demo = NumberGuess()) }
 
     fun onDailyGoalSelect(goal: DailyGoal) = update { it.copy(dailyGoal = goal) }
-
-    /** Os dois primeiros passos só apresentam o app: pular leva ao primeiro que pede algo. */
-    fun onSkipIntro() = update { it.copy(step = OnboardingStep.NAME) }
 
     fun onBack() = update { state ->
         val previous = OnboardingStep.entries.getOrNull(state.step.ordinal - 1) ?: return@update state
@@ -59,15 +73,17 @@ class OnboardingViewModel @Inject constructor(
     private fun finish(state: OnboardingUiState) {
         val experience = state.experience ?: return
         val goal = state.goal ?: return
+        val obstacle = state.obstacle ?: return
+        // Continua salvando até sair da tela: o perfil salvo é o que leva a pessoa adiante.
         update { it.copy(isSaving = true) }
         viewModelScope.launch {
             completeOnboarding(
                 displayName = state.name,
                 experience = experience,
                 goal = goal,
+                obstacle = obstacle,
                 dailyGoal = state.dailyGoal,
             )
-            update { it.copy(isSaving = false, isCompleted = true) }
         }
     }
 
@@ -77,18 +93,23 @@ class OnboardingViewModel @Inject constructor(
         savedStateHandle[KEY_NAME] = state.name
         savedStateHandle[KEY_EXPERIENCE] = state.experience?.name
         savedStateHandle[KEY_GOAL] = state.goal?.name
-        savedStateHandle[KEY_QUIZ] = state.quizAnswer?.name
+        savedStateHandle[KEY_OBSTACLE] = state.obstacle?.name
+        savedStateHandle[KEY_DEMO] = state.demo.answers.map { it.ordinal }.toIntArray()
         savedStateHandle[KEY_DAILY_GOAL] = state.dailyGoal.name
     }
 
     private fun restore() = OnboardingUiState(
-        step = savedStateHandle.enumOrNull<OnboardingStep>(KEY_STEP) ?: OnboardingStep.WELCOME,
+        step = savedStateHandle.enumOrNull<OnboardingStep>(KEY_STEP) ?: OnboardingStep.PROMISE,
         name = savedStateHandle[KEY_NAME] ?: "",
         experience = savedStateHandle.enumOrNull<Experience>(KEY_EXPERIENCE),
         goal = savedStateHandle.enumOrNull<LearningGoal>(KEY_GOAL),
-        quizAnswer = savedStateHandle.enumOrNull<QuizAnswer>(KEY_QUIZ),
+        obstacle = savedStateHandle.enumOrNull<LearningObstacle>(KEY_OBSTACLE),
+        demo = NumberGuess(savedStateHandle.get<IntArray>(KEY_DEMO).orEmpty().map { BinarySearchChoice.entries[it] }),
         dailyGoal = savedStateHandle.enumOrNull<DailyGoal>(KEY_DAILY_GOAL) ?: DailyGoal.REGULAR,
+        today = LocalDate.now(clock),
     )
+
+    private fun IntArray?.orEmpty(): IntArray = this ?: IntArray(0)
 
     private inline fun <reified T : Enum<T>> SavedStateHandle.enumOrNull(key: String): T? =
         get<String>(key)?.let { name -> enumValues<T>().firstOrNull { it.name == name } }
@@ -98,23 +119,26 @@ class OnboardingViewModel @Inject constructor(
         const val KEY_NAME = "name"
         const val KEY_EXPERIENCE = "experience"
         const val KEY_GOAL = "goal"
-        const val KEY_QUIZ = "quiz"
+        const val KEY_OBSTACLE = "obstacle"
+        const val KEY_DEMO = "demo"
         const val KEY_DAILY_GOAL = "daily_goal"
     }
 }
 
 enum class OnboardingStep {
-    WELCOME,
-    FUNDAMENTALS,
-    NAME,
+    PROMISE,
+    DEMO,
+    REVEAL,
     EXPERIENCE,
     GOAL,
-    QUIZ,
+    OBSTACLE,
+    ANSWER,
+    NAME,
     DAILY_GOAL,
-    READY,
+    PLAN,
     ;
 
-    /** Posição contada a partir de 1, como aparece na tela ("3/8"). */
+    /** Posição contada a partir de 1, como aparece na tela ("3/10"). */
     val number: Int get() = ordinal + 1
 
     companion object {
@@ -122,35 +146,32 @@ enum class OnboardingStep {
     }
 }
 
-/** Respostas do mini quiz de aquecimento. Não vale nota: só o Brix reage. */
-enum class QuizAnswer(val isCorrect: Boolean) {
-    ALGORITHM(isCorrect = true),
-    VIRUS(isCorrect = false),
-    RAM(isCorrect = false),
-    PIXEL(isCorrect = false),
-}
-
 data class OnboardingUiState(
-    val step: OnboardingStep = OnboardingStep.WELCOME,
+    val step: OnboardingStep = OnboardingStep.PROMISE,
     val name: String = "",
     val experience: Experience? = null,
     val goal: LearningGoal? = null,
-    val quizAnswer: QuizAnswer? = null,
+    val obstacle: LearningObstacle? = null,
     val dailyGoal: DailyGoal = DailyGoal.REGULAR,
+    val demo: NumberGuess = NumberGuess(),
+    val units: List<LearningUnit> = emptyList(),
+    val today: LocalDate = LocalDate.now(),
     val isSaving: Boolean = false,
-    val isCompleted: Boolean = false,
 ) {
-    /** O nome como vai ser salvo; é o que a tela final mostra. */
+    /** O nome como vai ser salvo; é o que o plano mostra. */
     val displayName: String get() = DisplayName.sanitize(name)
+
+    /** `null` enquanto o catálogo não chegou: melhor nenhuma data do que uma data inventada. */
+    val plan: StudyPlan? get() = if (units.isEmpty()) null else StudyPlan.of(units, dailyGoal, today)
 
     val canContinue: Boolean
         get() = !isSaving &&
-            !isCompleted &&
             when (step) {
-                OnboardingStep.NAME -> name.isNotBlank()
+                OnboardingStep.DEMO -> demo.isFound
                 OnboardingStep.EXPERIENCE -> experience != null
                 OnboardingStep.GOAL -> goal != null
-                OnboardingStep.QUIZ -> quizAnswer != null
+                OnboardingStep.OBSTACLE -> obstacle != null
+                OnboardingStep.NAME -> name.isNotBlank()
                 else -> true
             }
 }

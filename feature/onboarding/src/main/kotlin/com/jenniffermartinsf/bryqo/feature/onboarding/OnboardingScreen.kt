@@ -11,16 +11,16 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,32 +31,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
 import com.jenniffermartinsf.bryqo.domain.model.Experience
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
+import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 
 @Composable
-internal fun OnboardingScreen(
-    onFinished: () -> Unit,
-    onSignInClick: () -> Unit,
-    viewModel: OnboardingViewModel = hiltViewModel(),
-) {
+internal fun OnboardingScreen(onSignInClick: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentOnFinished by rememberUpdatedState(onFinished)
-    LaunchedEffect(uiState.isCompleted) {
-        if (uiState.isCompleted) currentOnFinished()
-    }
     // O voltar do sistema volta um passo; no primeiro, sai do app como de costume.
-    BackHandler(enabled = uiState.step != OnboardingStep.WELCOME, onBack = viewModel::onBack)
+    BackHandler(enabled = uiState.step != OnboardingStep.PROMISE, onBack = viewModel::onBack)
     OnboardingContent(
         uiState = uiState,
         actions = OnboardingActions(
             onNameChange = viewModel::onNameChange,
             onExperienceSelect = viewModel::onExperienceSelect,
             onGoalSelect = viewModel::onGoalSelect,
-            onQuizAnswer = viewModel::onQuizAnswer,
+            onObstacleSelect = viewModel::onObstacleSelect,
+            onDemoAnswer = viewModel::onDemoAnswer,
+            onDemoRestart = viewModel::onDemoRestart,
             onDailyGoalSelect = viewModel::onDailyGoalSelect,
-            onSkipIntro = viewModel::onSkipIntro,
             onBack = viewModel::onBack,
             onContinue = viewModel::onContinue,
             onSignInClick = onSignInClick,
@@ -68,9 +63,10 @@ internal data class OnboardingActions(
     val onNameChange: (String) -> Unit = {},
     val onExperienceSelect: (Experience) -> Unit = {},
     val onGoalSelect: (LearningGoal) -> Unit = {},
-    val onQuizAnswer: (QuizAnswer) -> Unit = {},
+    val onObstacleSelect: (LearningObstacle) -> Unit = {},
+    val onDemoAnswer: (BinarySearchChoice) -> Unit = {},
+    val onDemoRestart: () -> Unit = {},
     val onDailyGoalSelect: (DailyGoal) -> Unit = {},
-    val onSkipIntro: () -> Unit = {},
     val onBack: () -> Unit = {},
     val onContinue: () -> Unit = {},
     val onSignInClick: () -> Unit = {},
@@ -85,10 +81,11 @@ internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingAc
             .background(BryqoTheme.colors.background),
     ) {
         // No tablet, a coluna fica com largura de leitura no centro.
-        val isWelcome = uiState.step == OnboardingStep.WELCOME
+        val isPromise = uiState.step == OnboardingStep.PROMISE
         Column(Modifier.widthIn(max = BryqoLayout.readableWidth).weight(1f)) {
-            if (isWelcome) {
-                WelcomeTopBar(onSkip = actions.onSkipIntro)
+            if (isPromise) {
+                // A primeira tela tem uma promessa e um botão: nada mais disputa a atenção.
+                Spacer(Modifier.height(16.dp))
             } else {
                 StepTopBar(step = uiState.step, onBack = actions.onBack)
             }
@@ -100,16 +97,22 @@ internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingAc
             ) { step ->
                 StepContent(step, uiState, actions)
             }
-            BryqoPrimaryButton(
-                text = stringResource(uiState.step.buttonLabel),
-                onClick = actions.onContinue,
-                enabled = uiState.canContinue,
-                trailingIcon = Icons.AutoMirrored.Rounded.ArrowForward,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = if (isWelcome) 4.dp else 24.dp),
-            )
-            if (isWelcome) {
+            val buttonModifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = if (isPromise) 4.dp else 24.dp)
+            if (uiState.step == OnboardingStep.DEMO && !uiState.demo.isFound) {
+                // Durante a brincadeira, as respostas ocupam o lugar do botão: uma decisão por vez.
+                DemoControls(uiState.demo, actions.onDemoAnswer, actions.onDemoRestart, buttonModifier)
+            } else {
+                BryqoPrimaryButton(
+                    text = stringResource(uiState.step.buttonLabel),
+                    onClick = actions.onContinue,
+                    enabled = uiState.canContinue,
+                    trailingIcon = Icons.AutoMirrored.Rounded.ArrowForward,
+                    modifier = buttonModifier,
+                )
+            }
+            if (isPromise) {
                 SignInLink(
                     onClick = actions.onSignInClick,
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
@@ -122,21 +125,24 @@ internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingAc
 @Composable
 private fun StepContent(step: OnboardingStep, uiState: OnboardingUiState, actions: OnboardingActions) {
     when (step) {
-        OnboardingStep.WELCOME -> WelcomeStep()
-        OnboardingStep.FUNDAMENTALS -> FundamentalsStep()
-        OnboardingStep.NAME -> NameStep(uiState.name, actions.onNameChange, onDone = actions.onContinue)
+        OnboardingStep.PROMISE -> PromiseStep()
+        OnboardingStep.DEMO -> DemoStep(uiState.demo)
+        OnboardingStep.REVEAL -> RevealStep(uiState.demo)
         OnboardingStep.EXPERIENCE -> ExperienceStep(uiState.experience, actions.onExperienceSelect)
         OnboardingStep.GOAL -> GoalStep(uiState.goal, actions.onGoalSelect)
-        OnboardingStep.QUIZ -> QuizStep(uiState.quizAnswer, actions.onQuizAnswer)
+        OnboardingStep.OBSTACLE -> ObstacleStep(uiState.obstacle, actions.onObstacleSelect)
+        OnboardingStep.ANSWER -> uiState.obstacle?.let { AnswerStep(it) }
+        OnboardingStep.NAME -> NameStep(uiState.name, actions.onNameChange, onDone = actions.onContinue)
         OnboardingStep.DAILY_GOAL -> DailyGoalStep(uiState.dailyGoal, actions.onDailyGoalSelect)
-        OnboardingStep.READY -> ReadyStep(uiState.displayName, uiState.dailyGoal)
+        OnboardingStep.PLAN -> PlanStep(uiState)
     }
 }
 
 private val OnboardingStep.buttonLabel: Int
     get() = when (this) {
-        OnboardingStep.WELCOME -> R.string.feature_onboarding_welcome_start
-        OnboardingStep.READY -> R.string.feature_onboarding_ready_start
+        OnboardingStep.PROMISE -> R.string.feature_onboarding_promise_start
+        OnboardingStep.DEMO -> R.string.feature_onboarding_demo_reveal
+        OnboardingStep.PLAN -> R.string.feature_onboarding_plan_start
         else -> R.string.feature_onboarding_continue
     }
 
@@ -150,25 +156,20 @@ private fun AnimatedContentTransitionScope<OnboardingStep>.stepTransition(): Con
 
 @Preview(widthDp = 390, heightDp = 884)
 @Composable
-private fun OnboardingWelcomePreview() {
+private fun OnboardingPromisePreview() {
     BryqoTheme { OnboardingContent(OnboardingUiState(), OnboardingActions()) }
 }
 
 @Preview(widthDp = 390, heightDp = 884)
 @Composable
-private fun OnboardingQuizPreview() {
-    BryqoTheme {
-        OnboardingContent(
-            OnboardingUiState(step = OnboardingStep.QUIZ, quizAnswer = QuizAnswer.ALGORITHM),
-            OnboardingActions(),
-        )
-    }
+private fun OnboardingDemoPreview() {
+    BryqoTheme { OnboardingContent(OnboardingUiState(step = OnboardingStep.DEMO), OnboardingActions()) }
 }
 
 @Preview(widthDp = 390, heightDp = 884)
 @Composable
-private fun OnboardingReadyPreview() {
+private fun OnboardingPlanPreview() {
     BryqoTheme {
-        OnboardingContent(OnboardingUiState(step = OnboardingStep.READY, name = "Jenni"), OnboardingActions())
+        OnboardingContent(OnboardingUiState(step = OnboardingStep.PLAN, name = "Jenni"), OnboardingActions())
     }
 }

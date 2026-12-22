@@ -8,13 +8,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,10 +26,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Architecture
-import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -79,19 +72,17 @@ private object HeroColors {
     val River = Color(0xFF2A6264)
     val Sun = Color(0xFFD4A139)
     val PillBackground = Color(0xFF111512)
-    val ChipBackground = Color(0xFF131C19)
-    val ChipBorder = Color(0xFF2D3532)
 }
 
 @Composable
-internal fun WelcomeStep() {
+internal fun PromiseStep() {
     StepBody(horizontalAlignment = Alignment.CenterHorizontally) {
-        WelcomeHero()
+        PromiseHero()
         Spacer(Modifier.height(28.dp))
-        StepTitle(stringResource(R.string.feature_onboarding_welcome_title), textAlign = TextAlign.Center)
+        StepTitle(stringResource(R.string.feature_onboarding_promise_title), textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
         Text(
-            stringResource(R.string.feature_onboarding_welcome_description),
+            stringResource(R.string.feature_onboarding_promise_description),
             style = MaterialTheme.typography.bodyMedium,
             color = OnboardingColors.Body,
             textAlign = TextAlign.Center,
@@ -99,33 +90,27 @@ internal fun WelcomeStep() {
     }
 }
 
-/** O cartão do vale: o Brix no centro, colinas, rio e sol desenhados atrás. */
+/** O cartão do vale: o Brix diante das colinas e, embaixo, um código que roda de verdade. */
 @Composable
-private fun WelcomeHero() {
+private fun PromiseHero() {
     val shape = RoundedCornerShape(18.dp)
     Box(
-        contentAlignment = Alignment.TopCenter,
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(HERO_WIDTH / HERO_HEIGHT)
             .clip(shape)
             .background(BryqoTheme.colors.surface)
             .border(1.dp, BryqoTheme.colors.border, shape),
     ) {
-        Canvas(Modifier.fillMaxSize()) { drawHeroLandscape() }
+        Canvas(Modifier.matchParentSize()) { drawHeroLandscape() }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize().padding(top = 20.dp, bottom = 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 14.dp),
         ) {
             GreetingPill()
-            Spacer(Modifier.weight(1f))
-            BrixBadge(mood = BrixMood.NEUTRAL, ringColor = OnboardingColors.Ring, size = 150.dp)
-            Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TopicChip(stringResource(R.string.feature_onboarding_welcome_topic_logic))
-                TopicChip(stringResource(R.string.feature_onboarding_welcome_topic_algorithms))
-                TopicChip(stringResource(R.string.feature_onboarding_welcome_topic_big_o))
-            }
+            Spacer(Modifier.height(12.dp))
+            BrixBadge(mood = BrixMood.HAPPY, ringColor = OnboardingColors.Ring, size = 124.dp)
+            Spacer(Modifier.height(14.dp))
+            RunningCode()
         }
     }
 }
@@ -142,29 +127,16 @@ private fun GreetingPill() {
         Box(Modifier.size(7.dp).background(BryqoTheme.colors.primary, CircleShape))
         Spacer(Modifier.width(6.dp))
         Text(
-            stringResource(R.string.feature_onboarding_welcome_greeting),
+            stringResource(R.string.feature_onboarding_promise_greeting),
             style = HeroMono,
             color = BryqoTheme.colors.primary,
         )
     }
 }
 
-@Composable
-private fun TopicChip(text: String) {
-    Text(
-        text,
-        style = HeroMono,
-        color = BryqoTheme.colors.textPrimary,
-        modifier = Modifier
-            .background(HeroColors.ChipBackground, CircleShape)
-            .border(1.dp, HeroColors.ChipBorder, CircleShape)
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-    )
-}
-
 private val HeroMono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp)
 
-/** O Brix num círculo esverdeado, com um anel em volta. Usado na boas-vindas e na tela final. */
+/** O Brix num círculo esverdeado, com um anel em volta. Usado na promessa. */
 @Composable
 internal fun BrixBadge(mood: BrixMood, ringColor: Color, modifier: Modifier = Modifier, size: Dp = 156.dp) {
     Box(
@@ -191,12 +163,12 @@ private fun DrawScope.drawHeroLandscape() {
         cubicTo(x1 * sx, y1 * sy, x2 * sx, y2 * sy, x * sx, y * sy)
     fun Path.l(x: Float, y: Float) = lineTo(x * sx, y * sy)
 
-    drawCircle(HeroColors.Sun, radius = 18f * sx, center = Offset(293f * sx, 186f * sy))
+    drawCircle(HeroColors.Sun, radius = 18f * sx, center = Offset(296f * sx, 104f * sy))
     drawPath(
         path {
-            m(0f, 214f)
-            c(90f, 198f, 150f, 222f, 230f, 210f)
-            c(290f, 201f, 330f, 206f, 350f, 212f)
+            m(0f, 134f)
+            c(90f, 112f, 150f, 146f, 230f, 130f)
+            c(290f, 118f, 330f, 124f, 350f, 132f)
             l(350f, 276f)
             l(0f, 276f)
             close()
@@ -205,82 +177,14 @@ private fun DrawScope.drawHeroLandscape() {
     )
     drawPath(
         path {
-            m(0f, 246f)
-            c(100f, 240f, 210f, 256f, 350f, 244f)
+            m(0f, 200f)
+            c(100f, 192f, 210f, 212f, 350f, 198f)
             l(350f, 276f)
             l(0f, 276f)
             close()
         },
         HeroColors.River,
     )
-}
-
-private data class Highlight(
-    val icon: ImageVector,
-    val tint: Color,
-    val tile: Color,
-    val title: Int,
-    val description: Int,
-)
-
-@Composable
-internal fun FundamentalsStep() {
-    val highlights = listOf(
-        Highlight(
-            Icons.Rounded.Timer,
-            OnboardingColors.Blue,
-            OnboardingColors.BlueTile,
-            R.string.feature_onboarding_fundamentals_short_title,
-            R.string.feature_onboarding_fundamentals_short_description,
-        ),
-        Highlight(
-            Icons.Rounded.EmojiEvents,
-            BryqoTheme.colors.primary,
-            OnboardingColors.GreenTile,
-            R.string.feature_onboarding_fundamentals_progress_title,
-            R.string.feature_onboarding_fundamentals_progress_description,
-        ),
-        Highlight(
-            Icons.Rounded.Architecture,
-            BryqoTheme.colors.sun,
-            OnboardingColors.AmberTile,
-            R.string.feature_onboarding_fundamentals_solid_title,
-            R.string.feature_onboarding_fundamentals_solid_description,
-        ),
-    )
-    StepBody {
-        StepTitle(stringResource(R.string.feature_onboarding_fundamentals_title))
-        Spacer(Modifier.height(10.dp))
-        StepDescription(stringResource(R.string.feature_onboarding_fundamentals_description))
-        Spacer(Modifier.height(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            highlights.forEach { item ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(BryqoTheme.colors.surface, OptionCardShape)
-                        .border(1.dp, BryqoTheme.colors.border, OptionCardShape)
-                        .padding(16.dp),
-                ) {
-                    IconTile(item.icon, item.tint, item.tile, size = 44.dp)
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(item.title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = BryqoTheme.colors.textPrimary,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            stringResource(item.description),
-                            style = OptionDescription,
-                            color = OnboardingColors.Body,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable

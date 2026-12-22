@@ -1,12 +1,18 @@
 package com.jenniffermartinsf.bryqo.feature.onboarding
 
 import androidx.lifecycle.SavedStateHandle
+import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
+import com.jenniffermartinsf.bryqo.core.testing.TestContent
+import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
 import com.jenniffermartinsf.bryqo.domain.model.Experience
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
+import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
+import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteOnboardingUseCase
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -21,47 +27,81 @@ class OnboardingViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val progress = FakeProgressRepository()
+    private val preferences = FakePreferencesRepository()
+    private val clock = MutableClock.at("2026-12-22T10:00:00")
 
-    private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = OnboardingViewModel(
-        completeOnboarding = CompleteOnboardingUseCase(progress, MutableClock.at("2026-12-12T10:00:00")),
+    private fun viewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+        units: List<LearningUnit> = listOf(LearningUnit("u", "U", "", List(35) { TestContent.lesson("l$it") })),
+    ) = OnboardingViewModel(
+        completeOnboarding = CompleteOnboardingUseCase(progress, preferences, clock),
+        contentRepository = FakeContentRepository(units),
+        clock = clock,
         savedStateHandle = savedStateHandle,
     )
 
-    @Test
-    fun `skipping the intro goes straight to the name step`() {
-        val viewModel = viewModel()
-        viewModel.onSkipIntro()
-        assertEquals(OnboardingStep.NAME, viewModel.uiState.value.step)
+    private val OnboardingViewModel.step get() = uiState.value.step
+
+    /** Da promessa até a tela [step], respondendo a cada passo. */
+    private fun OnboardingViewModel.advanceTo(step: OnboardingStep) {
+        while (this.step != step) {
+            when (this.step) {
+                OnboardingStep.DEMO -> onDemoAnswer(BinarySearchChoice.EQUAL)
+                OnboardingStep.EXPERIENCE -> onExperienceSelect(Experience.KNOWS_BASICS)
+                OnboardingStep.GOAL -> onGoalSelect(LearningGoal.INTERVIEWS)
+                OnboardingStep.OBSTACLE -> onObstacleSelect(LearningObstacle.FORGETS)
+                OnboardingStep.NAME -> onNameChange("  Jenni  ")
+                OnboardingStep.DAILY_GOAL -> onDailyGoalSelect(DailyGoal.SERIOUS)
+                else -> Unit
+            }
+            onContinue()
+        }
     }
 
     @Test
     fun `steps that ask for something wait for an answer`() {
+        listOf(
+            OnboardingStep.DEMO,
+            OnboardingStep.EXPERIENCE,
+            OnboardingStep.GOAL,
+            OnboardingStep.OBSTACLE,
+            OnboardingStep.NAME,
+        ).forEach { step ->
+            val viewModel = viewModel()
+            viewModel.advanceTo(step)
+            viewModel.onContinue()
+            assertEquals(step, viewModel.step)
+        }
+    }
+
+    @Test
+    fun `a blank name is not a name`() {
         val viewModel = viewModel()
-        viewModel.onSkipIntro()
-
-        viewModel.onContinue()
-        assertEquals(OnboardingStep.NAME, viewModel.uiState.value.step)
-
+        viewModel.advanceTo(OnboardingStep.NAME)
         viewModel.onNameChange("   ")
         assertFalse(viewModel.uiState.value.canContinue)
-
-        viewModel.onNameChange("Jenni")
-        viewModel.onContinue()
-        assertEquals(OnboardingStep.EXPERIENCE, viewModel.uiState.value.step)
-
-        viewModel.onContinue()
-        assertEquals(OnboardingStep.EXPERIENCE, viewModel.uiState.value.step)
     }
 
     @Test
     fun `back returns one step and stops at the first`() {
         val viewModel = viewModel()
-        viewModel.onContinue()
-        assertEquals(OnboardingStep.FUNDAMENTALS, viewModel.uiState.value.step)
+        viewModel.advanceTo(OnboardingStep.REVEAL)
+        viewModel.onBack()
+        assertEquals(OnboardingStep.DEMO, viewModel.step)
+        // A partida terminada continua terminada: dá para seguir sem jogar de novo.
+        assertTrue(viewModel.uiState.value.canContinue)
+        repeat(3) { viewModel.onBack() }
+        assertEquals(OnboardingStep.PROMISE, viewModel.step)
+    }
 
-        viewModel.onBack()
-        viewModel.onBack()
-        assertEquals(OnboardingStep.WELCOME, viewModel.uiState.value.step)
+    @Test
+    fun `the demo can start over after contradictory answers`() {
+        val viewModel = viewModel()
+        viewModel.advanceTo(OnboardingStep.DEMO)
+        repeat(6) { viewModel.onDemoAnswer(BinarySearchChoice.LOWER) }
+        assertFalse(viewModel.uiState.value.canContinue)
+        viewModel.onDemoRestart()
+        assertEquals(50, viewModel.uiState.value.demo.guess)
     }
 
     @Test
@@ -72,45 +112,47 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun `finishing saves every choice to the profile`() = runTest {
+    fun `the plan follows the daily goal and needs the catalog`() {
         val viewModel = viewModel()
-        viewModel.onSkipIntro()
-        viewModel.onNameChange("  Jenni  ")
-        viewModel.onContinue()
-        viewModel.onExperienceSelect(Experience.LEARNING)
-        viewModel.onContinue()
-        viewModel.onGoalSelect(LearningGoal.INTERVIEWS)
-        viewModel.onContinue()
-        viewModel.onQuizAnswer(QuizAnswer.VIRUS)
-        viewModel.onContinue()
-        viewModel.onDailyGoalSelect(DailyGoal.SERIOUS)
-        viewModel.onContinue()
-        assertEquals(OnboardingStep.READY, viewModel.uiState.value.step)
+        viewModel.onDailyGoalSelect(DailyGoal.REGULAR)
+        assertEquals(20, viewModel.uiState.value.plan?.days)
+        assertEquals("11 de janeiro", dayAndMonth(viewModel.uiState.value.plan!!.finishDate))
+        assertNull(viewModel(units = emptyList()).uiState.value.plan)
+    }
+
+    @Test
+    fun `accepting the plan saves every choice`() = runTest {
+        val viewModel = viewModel()
+        viewModel.advanceTo(OnboardingStep.PLAN)
         assertNull(progress.state.value.profile)
 
         viewModel.onContinue()
 
         val profile = progress.state.value.profile!!
         assertEquals("Jenni", profile.displayName)
-        assertEquals("learning", profile.experience)
+        assertEquals("knows_basics", profile.experience)
         assertEquals("interviews", profile.goal)
         assertEquals(15, profile.dailyGoalMinutes)
-        assertTrue(viewModel.uiState.value.isCompleted)
+        assertEquals(LearningObstacle.FORGETS, preferences.obstacle.value)
+        // Um segundo toque não salva de novo.
+        assertFalse(viewModel.uiState.value.canContinue)
     }
 
     @Test
-    fun `choices survive the process being recreated`() {
+    fun `choices and the demo survive the process being recreated`() {
         val handle = SavedStateHandle()
         viewModel(handle).apply {
-            onSkipIntro()
-            onNameChange("Jenni")
-            onContinue()
-            onExperienceSelect(Experience.KNOWS_BASICS)
+            advanceTo(OnboardingStep.DEMO)
+            onDemoAnswer(BinarySearchChoice.HIGHER)
         }
+        assertEquals(75, viewModel(handle).uiState.value.demo.guess)
 
+        viewModel(handle).advanceTo(OnboardingStep.PLAN)
         val restored = viewModel(handle).uiState.value
-        assertEquals(OnboardingStep.EXPERIENCE, restored.step)
-        assertEquals("Jenni", restored.name)
+        assertEquals(OnboardingStep.PLAN, restored.step)
+        assertEquals("Jenni", restored.displayName)
         assertEquals(Experience.KNOWS_BASICS, restored.experience)
+        assertEquals(LearningObstacle.FORGETS, restored.obstacle)
+        assertEquals(DailyGoal.SERIOUS, restored.dailyGoal)
     }
 }
