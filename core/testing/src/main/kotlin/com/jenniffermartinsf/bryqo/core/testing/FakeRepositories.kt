@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.core.testing
 import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
+import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
@@ -16,6 +17,15 @@ import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
+import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
+import com.jenniffermartinsf.bryqo.domain.subscription.Price
+import com.jenniffermartinsf.bryqo.domain.subscription.PurchaseResult
+import com.jenniffermartinsf.bryqo.domain.subscription.RestoreResult
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionPlan
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionPlans
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionRepository
+import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
+import java.math.BigDecimal
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,6 +84,14 @@ class FakePreferencesRepository : PreferencesRepository {
 
     override suspend fun setSyncedAccountId(uid: String?) {
         syncedAccount.value = uid
+    }
+
+    val obstacle = MutableStateFlow<LearningObstacle?>(null)
+
+    override val learningObstacle: Flow<LearningObstacle?> = obstacle
+
+    override suspend fun setLearningObstacle(obstacle: LearningObstacle?) {
+        this.obstacle.value = obstacle
     }
 }
 
@@ -201,5 +219,39 @@ class FakeReminderScheduler : ReminderScheduler {
 
     override fun cancel() {
         scheduled = false
+    }
+}
+
+/** Loja de mentira: responde o que o teste mandar, sem mudar o [state] sozinha. */
+class FakeSubscriptionRepository(initial: SubscriptionStatus = SubscriptionStatus.Inactive()) :
+    SubscriptionRepository {
+    val state = MutableStateFlow(initial)
+    var plans: SubscriptionPlans? = SubscriptionPlans(
+        annual = SubscriptionPlan(PlanPeriod.ANNUAL, Price(BigDecimal("99.90"), "BRL")),
+        monthly = SubscriptionPlan(PlanPeriod.MONTHLY, Price(BigDecimal("19.90"), "BRL")),
+    )
+    var purchaseResult = PurchaseResult.PURCHASED
+    var restoreResult = RestoreResult.NOTHING_TO_RESTORE
+    val calls = mutableListOf<String>()
+
+    override val status: Flow<SubscriptionStatus> = state
+
+    override suspend fun loadPlans(): SubscriptionPlans? {
+        calls += "plans"
+        return plans
+    }
+
+    override suspend fun purchase(period: PlanPeriod): PurchaseResult {
+        calls += "purchase:$period"
+        return purchaseResult
+    }
+
+    override suspend fun restore(): RestoreResult {
+        calls += "restore"
+        return restoreResult
+    }
+
+    override fun openManagement() {
+        calls += "manage"
     }
 }
