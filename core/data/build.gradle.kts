@@ -31,6 +31,7 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
     implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.superwall.android)
 
     testImplementation(projects.core.testing)
 

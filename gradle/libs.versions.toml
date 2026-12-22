@@ -36,6 +36,9 @@ googleServices = "4.6.0"
 credentials = "1.6.0"
 googleId = "1.2.1"
 
+# Assinatura
+superwall = "2.12.0"
+
 # Testes
 junit = "4.13.2"
 turbine = "1.2.1"
@@ -101,6 +104,9 @@ firebase-firestore = { module = "com.google.firebase:firebase-firestore" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleId" }
+
+# Assinatura
+superwall-android = { module = "com.superwall.sdk:superwall-android", version.ref = "superwall" }
 
 # Testes
 junit = { group = "junit", name = "junit", version.ref = "junit" }

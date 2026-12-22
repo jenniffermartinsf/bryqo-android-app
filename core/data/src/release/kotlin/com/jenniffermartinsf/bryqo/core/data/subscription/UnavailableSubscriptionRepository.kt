@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 /**
- * Enquanto a cobrança real não existe, a versão de loja compila, mas não vende nem libera o app: a
+ * Para quem compila a versão de loja sem a chave da Superwall: o app não vende nem libera nada. A
  * loja simulada nunca pode chegar a quem usa de verdade.
  */
 class UnavailableSubscriptionRepository @Inject constructor() : SubscriptionRepository {
