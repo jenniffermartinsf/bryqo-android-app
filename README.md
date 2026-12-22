@@ -62,6 +62,7 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 <table>
 <tr>
 <td align="center"><img src="docs/screenshots/treino.webp" width="200" alt="Pergunta de entrevista respondida no treino do dia" /></td>
+<td align="center"><img src="docs/screenshots/oficina.webp" width="200" alt="Desafio da Oficina: a função montada com blocos, o caso que falhou e a dica do Brix" /></td>
 <td align="center"><img src="docs/screenshots/revisoes.webp" width="200" alt="Três revisões para agora e a agenda por dia" /></td>
 <td align="center"><img src="docs/screenshots/mochila.webp" width="200" alt="Próximas revisões com a força da memória de cada lição" /></td>
 <td align="center"><img src="docs/screenshots/conquistas.webp" width="200" alt="Nível, números e os últimos 35 dias de estudo" /></td>
@@ -69,6 +70,7 @@ Versão Android nativa do [Bryqo](https://github.com/jenniffermartinsf/bryqo-app
 </tr>
 <tr>
 <td align="center"><b>Treino do dia</b></td>
+<td align="center"><b>Oficina do Brix</b></td>
 <td align="center"><b>Revisões</b></td>
 <td align="center"><b>Mochila</b></td>
 <td align="center"><b>Conquistas</b></td>
@@ -217,7 +219,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**276 testes** na JVM, sem emulador, e **8 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**282 testes** na JVM, sem emulador, e **8 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
