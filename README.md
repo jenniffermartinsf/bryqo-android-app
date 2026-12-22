@@ -307,7 +307,7 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 - [x] **Fora do app:** lembrete diário com WorkManager e widget com Glance
 - [ ] **Assinatura:** ~~onboarding novo e paywall com loja simulada~~ (feito), ~~treino do dia~~ (feito, com perguntas das três primeiras unidades), ~~desafios de código~~ (feito, com os 12 primeiros) e cobrança real
 - [ ] **Acabamento:** acessibilidade auditada, Baseline Profile, screenshots e ícone monocromático
-- [ ] **Versão 2:** ranking semanal entre amigos
+- [ ] **Versão 2:** ranking semanal entre amigos e trilhas de cloud computing e de cibersegurança
 
 ---
 
