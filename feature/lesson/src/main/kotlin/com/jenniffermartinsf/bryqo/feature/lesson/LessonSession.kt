@@ -4,9 +4,11 @@ import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
 import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchEngine
 import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchState
 import com.jenniffermartinsf.bryqo.domain.model.Exercise
+import com.jenniffermartinsf.bryqo.domain.model.ExerciseOption
 import com.jenniffermartinsf.bryqo.domain.model.Lesson
 import com.jenniffermartinsf.bryqo.domain.model.LessonStep
 import com.jenniffermartinsf.bryqo.domain.model.VariableTraceStep
+import kotlin.random.Random
 
 /**
  * O andamento de uma lição, sem Android: em que passo a pessoa está, o que escolheu e quantos
@@ -65,6 +67,18 @@ object LessonFlow {
     fun start(lesson: Lesson): LessonSession = prepare(lesson, LessonSession())
 
     fun step(lesson: Lesson, session: LessonSession): LessonStep = lesson.steps[session.stepIndex]
+
+    /**
+     * As opções como aparecem na tela. Na ordenação saem embaralhadas, nunca já na ordem certa; a ordem
+     * depende só do passo, para não mudar enquanto a pessoa responde nem quando a tela gira.
+     */
+    fun displayedOptions(step: LessonStep): List<ExerciseOption> {
+        val exercise = step.exercise ?: return emptyList()
+        if (step !is LessonStep.Ordering || exercise.options.size < 2) return exercise.options
+        val shuffled = exercise.options.shuffled(Random(step.id.hashCode()))
+        val alreadySolved = shuffled.map { it.id } == exercise.correctOptionIds
+        return if (alreadySolved) shuffled.drop(1) + shuffled.first() else shuffled
+    }
 
     fun isLastStep(lesson: Lesson, session: LessonSession): Boolean = session.stepIndex == lesson.steps.lastIndex
 

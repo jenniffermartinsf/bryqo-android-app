@@ -284,7 +284,7 @@ private fun ChoiceCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = if (ordering) Modifier else Modifier.selectableGroup(),
         ) {
-            exercise.options.forEach { option ->
+            LessonFlow.displayedOptions(step).forEach { option ->
                 val look = optionLook(state, exercise, option.id)
                 val order = state.session.selectedOptionIds.indexOf(option.id).takeIf { it >= 0 }
                 val shape = RoundedCornerShape(16.dp)

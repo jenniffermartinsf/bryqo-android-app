@@ -11,6 +11,7 @@ import com.jenniffermartinsf.bryqo.domain.model.VariableTraceExercise
 import com.jenniffermartinsf.bryqo.domain.model.VariableTraceStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,6 +58,18 @@ class LessonFlowTest {
         "",
         BinarySearchExercise("Guie", listOf(3, 7, 11, 18, 25), 18),
     )
+
+    @Test
+    fun `an ordering exercise never opens already solved and keeps its order`() {
+        repeat(200) { index ->
+            val step = ordering.copy(id = "step-$index")
+            val displayed = LessonFlow.displayedOptions(step)
+            assertNotEquals(step.id, step.exercise.correctOptionIds, displayed.map { it.id })
+            assertEquals(step.id, options.toSet(), displayed.toSet())
+            assertEquals(step.id, displayed, LessonFlow.displayedOptions(step))
+        }
+        assertEquals(trueFalse.exercise.options, LessonFlow.displayedOptions(trueFalse))
+    }
 
     @Test
     fun `a reading step continues without an answer`() {
