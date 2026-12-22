@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.jenniffermartinsf.bryqo.core.data.database.model.ChallengeProgressEntity
 import com.jenniffermartinsf.bryqo.core.data.database.model.LessonMasteryEntity
 import com.jenniffermartinsf.bryqo.core.data.database.model.PracticeAnswerEntity
 import com.jenniffermartinsf.bryqo.core.data.database.model.TrainingDayEntity
@@ -21,6 +22,12 @@ abstract class PracticeDao {
 
     @Query("SELECT * FROM training_day")
     abstract fun observeTrainingDays(): Flow<List<TrainingDayEntity>>
+
+    @Query("SELECT * FROM challenge_progress")
+    abstract fun observeChallenges(): Flow<List<ChallengeProgressEntity>>
+
+    @Upsert
+    abstract suspend fun upsertChallenge(entity: ChallengeProgressEntity)
 
     @Insert
     abstract suspend fun insertAnswer(entity: PracticeAnswerEntity)
@@ -50,10 +57,14 @@ abstract class PracticeDao {
     @Query("DELETE FROM training_day")
     abstract suspend fun deleteTrainingDays()
 
+    @Query("DELETE FROM challenge_progress")
+    abstract suspend fun deleteChallenges()
+
     @Transaction
     open suspend fun deleteAll() {
         deleteAnswers()
         deleteMastery()
         deleteTrainingDays()
+        deleteChallenges()
     }
 }

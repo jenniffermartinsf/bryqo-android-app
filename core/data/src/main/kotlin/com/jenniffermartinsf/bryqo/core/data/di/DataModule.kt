@@ -7,6 +7,7 @@ import com.jenniffermartinsf.bryqo.core.data.cloud.FirestoreCloudBackup
 import com.jenniffermartinsf.bryqo.core.data.profile.FileProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.data.reminder.WorkManagerReminderScheduler
 import com.jenniffermartinsf.bryqo.core.data.repository.DataStorePreferencesRepository
+import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstChallengeRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstContentRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.OfflineFirstQuestionRepository
 import com.jenniffermartinsf.bryqo.core.data.repository.RoomPracticeRepository
@@ -15,6 +16,7 @@ import com.jenniffermartinsf.bryqo.core.data.repository.RoomReviewRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
+import com.jenniffermartinsf.bryqo.domain.repository.ChallengeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
@@ -44,6 +46,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindsQuestionRepository(impl: OfflineFirstQuestionRepository): QuestionRepository
+
+    @Binds
+    abstract fun bindsChallengeRepository(impl: OfflineFirstChallengeRepository): ChallengeRepository
 
     @Binds
     abstract fun bindsPracticeRepository(impl: RoomPracticeRepository): PracticeRepository

@@ -100,9 +100,26 @@ class MigrationTest {
     }
 
     @Test
+    fun migration4To5KeepsTheMasteryAndStartsWithoutChallenges() {
+        helper.createDatabase(TEST_DB, 4).apply {
+            execSQL("INSERT INTO lesson_mastery VALUES ('l1', 2)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 5, true, Migrations.MIGRATION_4_5)
+
+        listOf("lesson_mastery" to 1, "challenge_progress" to 0).forEach { (table, rows) ->
+            db.query("SELECT COUNT(*) FROM $table").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(table, rows, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
     fun allMigrationsRunFromTheFirstVersion() {
         helper.createDatabase(TEST_DB, 1).close()
-        helper.runMigrationsAndValidate(TEST_DB, 4, true, *Migrations.ALL).close()
+        helper.runMigrationsAndValidate(TEST_DB, 5, true, *Migrations.ALL).close()
     }
 
     private companion object {

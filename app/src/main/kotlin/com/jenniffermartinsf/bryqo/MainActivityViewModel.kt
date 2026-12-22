@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ChallengeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
@@ -30,6 +31,7 @@ class MainActivityViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val contentRepository: ContentRepository,
     private val questionRepository: QuestionRepository,
+    private val challengeRepository: ChallengeRepository,
     private val refreshDay: RefreshDayUseCase,
     private val syncProgress: SyncProgressUseCase,
 ) : ViewModel() {
@@ -61,6 +63,7 @@ class MainActivityViewModel @Inject constructor(
             syncProgress()
             contentRepository.refresh()
             questionRepository.refresh()
+            challengeRepository.refresh()
         }
     }
 

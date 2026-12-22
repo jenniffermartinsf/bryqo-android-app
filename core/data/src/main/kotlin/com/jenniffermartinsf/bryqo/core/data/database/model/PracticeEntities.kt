@@ -21,6 +21,15 @@ data class PracticeAnswerEntity(
 @Entity(tableName = "lesson_mastery")
 data class LessonMasteryEntity(@PrimaryKey val lessonId: String, val level: Int)
 
+/** O que a pessoa já fez em cada desafio da Oficina. */
+@Entity(tableName = "challenge_progress")
+data class ChallengeProgressEntity(
+    @PrimaryKey val challengeId: String,
+    val failures: Int,
+    val solvedAt: Instant?,
+    val revealedAt: Instant?,
+)
+
 /** Quantos treinos a pessoa concluiu em cada dia. */
 @Entity(tableName = "training_day")
 data class TrainingDayEntity(@PrimaryKey val day: LocalDate, val completed: Int)

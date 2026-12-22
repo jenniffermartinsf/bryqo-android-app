@@ -6,6 +6,7 @@ import androidx.room.TypeConverters
 import com.jenniffermartinsf.bryqo.core.data.database.dao.LessonReviewDao
 import com.jenniffermartinsf.bryqo.core.data.database.dao.PracticeDao
 import com.jenniffermartinsf.bryqo.core.data.database.dao.UserStateDao
+import com.jenniffermartinsf.bryqo.core.data.database.model.ChallengeProgressEntity
 import com.jenniffermartinsf.bryqo.core.data.database.model.LessonMasteryEntity
 import com.jenniffermartinsf.bryqo.core.data.database.model.LessonReviewEntity
 import com.jenniffermartinsf.bryqo.core.data.database.model.PracticeAnswerEntity
@@ -23,8 +24,9 @@ import com.jenniffermartinsf.bryqo.core.data.database.model.UserStateEntity
         PracticeAnswerEntity::class,
         LessonMasteryEntity::class,
         TrainingDayEntity::class,
+        ChallengeProgressEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

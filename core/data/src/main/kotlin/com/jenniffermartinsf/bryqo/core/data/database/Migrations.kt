@@ -70,7 +70,17 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /** Versão 5: desafios da Oficina, numa tabela nova. */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `challenge_progress` (`challengeId` TEXT NOT NULL, " +
+                    "`failures` INTEGER NOT NULL, `solvedAt` INTEGER, `revealedAt` INTEGER, PRIMARY KEY(`challengeId`))",
+            )
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }
 
 /** Os [streakDays] dias terminando em [lastActivityDate]; vazio sem sequência. */
