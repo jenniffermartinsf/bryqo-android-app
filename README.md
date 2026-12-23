@@ -314,3 +314,11 @@ O plano completo, com 27 PRs em 8 fases, está em [`docs/PLANEJAMENTO.md`](docs/
 ## 👩‍💻 Autoria
 
 Desenvolvido por **Jenniffer Martins**.
+
+---
+
+## © Direitos autorais
+
+© 2026 Jenniffer Martins. Todos os direitos reservados.
+
+O código está visível apenas para consulta. Não é permitido copiar, modificar ou distribuir o app, as lições ou a identidade visual sem autorização.
