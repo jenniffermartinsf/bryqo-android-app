@@ -61,6 +61,6 @@
     <string name="feature_paywall_terms">Termos</string>
     <string name="feature_paywall_sign_in">Já tenho conta</string>
     <string name="feature_paywall_account">Minha conta</string>
-    <string name="feature_paywall_privacy_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/privacidade/</string>
-    <string name="feature_paywall_terms_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/termos/</string>
+    <string name="feature_paywall_privacy_url" translatable="false">https://bryqo.com.br/privacidade/</string>
+    <string name="feature_paywall_terms_url" translatable="false">https://bryqo.com.br/termos/</string>
 </resources>

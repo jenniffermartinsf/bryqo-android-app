@@ -79,8 +79,8 @@
     <string name="feature_profile_export_file" translatable="false">bryqo-meus-dados.json</string>
     <string name="feature_profile_privacy">Política de privacidade</string>
     <string name="feature_profile_terms">Termos de uso</string>
-    <string name="feature_profile_privacy_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/privacidade/</string>
-    <string name="feature_profile_terms_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/termos/</string>
+    <string name="feature_profile_privacy_url" translatable="false">https://bryqo.com.br/privacidade/</string>
+    <string name="feature_profile_terms_url" translatable="false">https://bryqo.com.br/termos/</string>
 
     <!-- Excluir conta -->
     <string name="feature_profile_delete">Excluir conta</string>

@@ -51,6 +51,6 @@
     <string name="feature_auth_legal_terms">Termos de uso</string>
     <string name="feature_auth_legal_middle">&#160;e a</string>
     <string name="feature_auth_legal_privacy">Política de privacidade</string>
-    <string name="feature_auth_legal_terms_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/termos/</string>
-    <string name="feature_auth_legal_privacy_url" translatable="false">https://jenniffermartinsf.github.io/bryqo-android-app/privacidade/</string>
+    <string name="feature_auth_legal_terms_url" translatable="false">https://bryqo.com.br/termos/</string>
+    <string name="feature_auth_legal_privacy_url" translatable="false">https://bryqo.com.br/privacidade/</string>
 </resources>

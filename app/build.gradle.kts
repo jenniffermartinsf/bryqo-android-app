@@ -20,8 +20,8 @@ android {
 
     defaultConfig {
         applicationId = "com.jenniffermartinsf.bryqo"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         buildConfigField("String", "SUPERWALL_PUBLIC_KEY", "\"${releaseProperty("superwallPublicKey")}\"")
     }
 
