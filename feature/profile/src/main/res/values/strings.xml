@@ -108,9 +108,9 @@
 
     <!-- Reembolso -->
     <string name="feature_profile_refund">Pedir reembolso</string>
-    <string name="feature_profile_refund_message">Você pode desistir em até 7 dias depois da compra e receber tudo de volta.\n\nNas primeiras 48 horas, peça pelo Google Play. Depois disso, escreva para jennifferdeveloper@gmail.com com o número do pedido, que está no recibo do Google.</string>
+    <string name="feature_profile_refund_message">Você pode desistir em até 7 dias depois da compra e receber tudo de volta.\n\nNas primeiras 48 horas, peça pelo Google Play. Depois disso, escreva para contato@bryqo.com.br com o número do pedido, que está no recibo do Google.</string>
     <string name="feature_profile_refund_store">Google Play</string>
     <string name="feature_profile_refund_email">Enviar e-mail</string>
     <string name="feature_profile_refund_store_url" translatable="false">https://support.google.com/googleplay/answer/15574897?hl=pt-BR</string>
-    <string name="feature_profile_refund_email_url" translatable="false">mailto:jennifferdeveloper@gmail.com?subject=Reembolso%20do%20Bryqo</string>
+    <string name="feature_profile_refund_email_url" translatable="false">mailto:contato@bryqo.com.br?subject=Reembolso%20do%20Bryqo</string>
 </resources>

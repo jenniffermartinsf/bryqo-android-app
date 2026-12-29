@@ -132,7 +132,7 @@ internal fun PersonalData.toJson(): String {
 
 private const val NOTE = "Este arquivo reúne o que o app guarda neste aparelho e na sua conta. Os registros da " +
     "assinatura na Superwall e os dados técnicos de acesso são enviados por e-mail: " +
-    "escreva para jennifferdeveloper@gmail.com."
+    "escreva para contato@bryqo.com.br."
 
 private fun json(vararg fields: Pair<String, Any?>): JsonObject =
     JsonObject(fields.associate { (key, value) -> key to value.toJsonElement() })
