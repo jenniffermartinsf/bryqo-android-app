@@ -14,3 +14,7 @@ build/
 /release.properties
 *.jks
 *.keystore
+
+# Site no Cloudflare
+node_modules/
+.wrangler/

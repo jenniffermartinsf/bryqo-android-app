@@ -30,7 +30,7 @@
 
   <header class="abertura">
     <svg class="ceu" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <g fill="#c9d2e0"><circle cx="560" cy="54" r="1.8"/><circle cx="668" cy="150" r="1.5"/><circle cx="720" cy="60" r="2.2"/><circle cx="1090" cy="70" r="2.2"/><circle cx="1150" cy="190" r="1.7"/><circle cx="1010" cy="34" r="1.5"/><circle cx="330" cy="36" r="1.7"/><circle cx="70" cy="110" r="1.6"/></g>
+      <g class="estrelas" fill="#c9d2e0"><circle cx="560" cy="54" r="1.8"/><circle cx="668" cy="150" r="1.5"/><circle cx="720" cy="60" r="2.2"/><circle cx="1090" cy="70" r="2.2"/><circle cx="1150" cy="190" r="1.7"/><circle cx="1010" cy="34" r="1.5"/><circle cx="330" cy="36" r="1.7"/><circle cx="70" cy="110" r="1.6"/></g>
       <g class="sol"><circle cx="775" cy="210" r="104" fill="#dfa839" opacity=".16"/><circle cx="775" cy="210" r="66" fill="#dfa839"/></g>
       <path d="M0 500C180 430 380 462 600 484S1010 430 1200 466V680H0Z" fill="#19462a"/>
       <path d="M0 566C240 526 420 530 660 552S1030 528 1200 542V680H0Z" fill="#2a6146"/>
@@ -41,16 +41,22 @@
         <p class="aviso">Em breve no Android</p>
         <h1>Treine lógica de programação na palma da mão.</h1>
         <p class="apoio">Poucos minutos por dia, em português, sem precisar de computador.</p>
-        <div class="acoes">
-          <a class="botao" href="mailto:jennifferdeveloper@gmail.com?subject=Quero%20saber%20quando%20o%20Bryqo%20lan%C3%A7ar&amp;body=Oi!%20Me%20avise%20quando%20o%20Bryqo%20sair%20no%20Android.">Me avise no lançamento</a>
-          <a class="secundario" href="#jogo">Jogar com o Brix</a>
-        </div>
+        <form class="lista" action="/api/lista" method="post" data-lista>
+          <label for="email-topo">Seu e-mail</label>
+          <div class="linha">
+            <input id="email-topo" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com">
+            <button class="botao" type="submit">Me avise no lançamento</button>
+          </div>
+          <div class="armadilha" aria-hidden="true"><label>Deixe em branco <input name="site" tabindex="-1" autocomplete="off"></label></div>
+          <p class="nota" data-lista-estado role="status">Só para avisar do lançamento. <a href="privacidade/#lista">Privacidade</a></p>
+        </form>
+        <a class="secundario" href="#jogo">Ou jogue com o Brix agora</a>
       </div>
       <div class="celular"><img src="img/telas/vale.webp" width="720" height="1466" alt="Tela inicial do Bryqo: o Brix constrói uma barragem no vale, com a próxima lição e o treino do dia logo abaixo"></div>
     </div>
     <svg class="rio" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 24C150 8 300 36 450 22S750 8 900 22 1100 34 1200 20V90H0Z" fill="#1f5358"/>
-      <path d="M0 56C150 44 300 68 450 56S750 44 900 56 1100 66 1200 54V90H0Z" fill="#101411"/>
+      <path d="M0 24C150 8 300 36 450 22S750 8 900 22 1100 34 1200 20V130H0Z" fill="#1f5358"/>
+      <path d="M0 56C150 44 300 68 450 56S750 44 900 56 1100 66 1200 54V130H0Z" fill="#101411"/>
     </svg>
   </header>
 
@@ -65,7 +71,8 @@
         <img class="barragem" src="img/vale/barragem_3.webp" alt="">
         <img class="barragem" src="img/vale/barragem_4.webp" alt="">
         <img class="barragem" src="img/vale/barragem_5.webp" alt="">
-        <img class="castor" src="img/vale/brix.webp" alt="">
+        <span class="castor"><img src="img/vale/brix.webp" alt=""><img class="piscada" src="img/vale/brix_piscando.webp" alt=""></span>
+        <i class="vagalume"></i><i class="vagalume"></i><i class="vagalume"></i><i class="vagalume"></i><i class="vagalume"></i>
       </div>
       <div class="partida">
         <h2 id="jogo-titulo">Pense em um número de 1 a 100.</h2>
@@ -129,7 +136,15 @@
     <div class="miolo">
       <h2 id="obra-titulo">O vale ainda está em obras</h2>
       <p class="apoio">O Bryqo está em fase de teste. Quando ele sair no Android, o link para baixar vai estar aqui.</p>
-      <a class="botao" href="mailto:jennifferdeveloper@gmail.com?subject=Quero%20saber%20quando%20o%20Bryqo%20lan%C3%A7ar&amp;body=Oi!%20Me%20avise%20quando%20o%20Bryqo%20sair%20no%20Android.">Me avise no lançamento</a>
+      <form class="lista" action="/api/lista" method="post" data-lista>
+          <label for="email-fim">Seu e-mail</label>
+          <div class="linha">
+            <input id="email-fim" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com">
+            <button class="botao" type="submit">Me avise no lançamento</button>
+          </div>
+          <div class="armadilha" aria-hidden="true"><label>Deixe em branco <input name="site" tabindex="-1" autocomplete="off"></label></div>
+          <p class="nota" data-lista-estado role="status">Só para avisar do lançamento. <a href="privacidade/#lista">Privacidade</a></p>
+        </form>
       <div class="brix" aria-hidden="true"><img src="img/brix_happy.webp" alt="" width="512" height="512"><svg class="troncos" viewBox="0 0 250 104"><g transform="translate(26 0)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g><g transform="translate(4 35)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g><g transform="translate(24 70)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g></svg></div>
     </div>
   </section>
@@ -139,7 +154,7 @@
       <a href="privacidade/">Política de privacidade</a>
       <a href="termos/">Termos de uso</a>
       <a href="excluir-conta/">Excluir conta</a>
-      <a href="mailto:jennifferdeveloper@gmail.com">jennifferdeveloper@gmail.com</a>
+      <a href="mailto:contato@bryqo.com.br">contato@bryqo.com.br</a>
       <span>© 2026 Jenniffer Martins</span>
     </div>
   </footer>

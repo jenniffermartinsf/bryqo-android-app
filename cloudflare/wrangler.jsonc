@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bryqo-site",
+  "account_id": "48d65b4fc627013bfc8c27dcc42fab2c",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // O www mostra o mesmo site; o endereço oficial (canonical) é o sem www.
+  "routes": [
+    { "pattern": "bryqo.com.br", "custom_domain": true },
+    { "pattern": "www.bryqo.com.br", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  // O site é a pasta site/; o código só roda em /api/.
+  "assets": {
+    "directory": "../site",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "LISTA", "database_name": "bryqo-lista", "database_id": "e56917d6-9069-4c3b-a61b-2c58c57f799a", "migrations_dir": "migrations" }
+  ],
+  // Até 5 envios por minuto de cada endereço de internet.
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ]
+}

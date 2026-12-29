@@ -1,0 +1,13 @@
+{
+  "name": "bryqo-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply bryqo-lista --local && wrangler dev --infer-origin-from-routes=false",
+    "test": "node --test",
+    "deploy": "wrangler d1 migrations apply bryqo-lista --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}
