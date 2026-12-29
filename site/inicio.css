@@ -1,0 +1,110 @@
+/* Só da página inicial. Cores, botão, marca e vale vêm de estilo.css. */
+.inicio main { max-width: 1048px; padding: 72px 24px 96px; }
+.inicio section { margin-top: 0; }
+.inicio main > section + section { margin-top: 128px; }
+.inicio h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+.inicio .botao { margin: 0; }
+
+/* Abertura: o celular sai de trás do rio */
+.abertura { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(#0f1a2c, #1b2030 62%); }
+.ceu { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.rio { position: absolute; left: 0; bottom: -1px; width: 100%; height: 90px; }
+.abertura .miolo { max-width: 1048px; height: 680px; margin: 0 auto; padding: 28px 24px 0; display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr; column-gap: 64px; }
+.abertura .marca { grid-column: 1 / -1; justify-self: start; }
+.chamada { padding-top: 64px; }
+.aviso { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 13px; border-radius: 99px; background: #2c2108; color: var(--sol); font-weight: 600; font-size: 16px; }
+.aviso::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--sol); }
+.abertura h1 { margin-top: 20px; font-size: clamp(36px, 5.4vw, 58px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; max-width: 13ch; }
+.abertura .apoio { margin-top: 18px; max-width: 36ch; font-size: 19px; line-height: 1.5; color: #dbe1dd; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 30px; }
+.secundario { color: var(--texto); font-weight: 600; padding: 12px 0; }
+
+.celular { border-radius: 38px; padding: 8px; background: #0a0d0b; border: 1px solid #465048; }
+.celular img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1466; object-fit: cover; object-position: top; border-radius: 30px; }
+/* Corta a barra de status da captura. */
+.celular { overflow: hidden; }
+.celular .pela-base { object-position: bottom; clip-path: inset(0 round 30px); object-view-box: inset(9.6% 0 0 0); }
+.abertura .celular { align-self: start; margin-top: 12px; box-shadow: 0 24px 60px #0008; animation: subir .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes subir { from { transform: translateY(140px); } }
+
+/* O jogo: a busca binária do onboarding, com o diorama do Vale */
+.jogo { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--cartao); border: 1px solid var(--borda); border-radius: 28px; overflow: hidden; }
+.cena { position: relative; overflow: hidden; min-height: 440px; container-type: size; background: #14251d; }
+.cena > * { position: absolute; }
+/* A cena mantém a proporção da arte e cobre o quadro; as peças usam as frações de DioramaArt.kt. */
+.cena { --l: max(100cqw, 100cqh * 1.367); --a: calc(var(--l) / 1.367); --x: calc((100cqw - var(--l)) * .42); --y: calc(100cqh - var(--a)); }
+.cena > * { left: calc(var(--x) + var(--l) * var(--px)); top: calc(var(--y) + var(--a) * var(--py)); width: calc(var(--l) * var(--pl)); height: calc(var(--a) * var(--pa)); max-width: none; }
+.paisagem { --px: -.03; --py: -.03; --pl: 1.06; --pa: 1.06; }
+.moinho { --px: .7; --py: .27; --pl: .33; --pa: .54; }
+.roda { --px: .7; --py: .35; --pl: .33; --pa: .46; background: url("img/vale/roda.webp") 0 0 / 400% 400%; animation: roda-x .8s steps(4) infinite, roda-y 3.2s steps(4) infinite; }
+.barragem { --px: .33; --py: .55; --pl: .62; --pa: .33; opacity: 0; transform: translateY(-14px); transition: opacity .25s, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.barragem.pronta { opacity: 1; transform: none; }
+.castor { --px: -.03; --py: .22; --pl: .41; --pa: .6; }
+@keyframes roda-x { to { background-position-x: 133.333%; } }
+@keyframes roda-y { to { background-position-y: 133.333%; } }
+
+.partida { padding: 36px 32px 34px; display: flex; flex-direction: column; }
+.partida h2 { font-size: clamp(26px, 3vw, 32px); }
+.regra { margin-top: 12px; color: var(--texto-2); }
+.palpite { margin-top: 26px; min-height: 176px; }
+.etiqueta { font: 500 14px/1.4 var(--mono); color: var(--sol); }
+.pergunta { font-size: 46px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; outline: none; }
+.restam { color: var(--texto-2); margin-top: 4px; }
+.regua { position: relative; height: 14px; margin: 18px 0 40px; border-radius: 7px; background: var(--elevado); }
+.faixa { position: absolute; inset: 0; min-width: 8px; border-radius: 7px; background: var(--verde); transition: left .4s cubic-bezier(.2, .8, .2, 1), right .4s cubic-bezier(.2, .8, .2, 1); }
+.regua span { position: absolute; top: 20px; font: 500 13px/1 var(--mono); color: var(--texto-2); }
+.regua span:last-child { right: 0; }
+.respostas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: auto; }
+.partida button { font: 700 16px/1.2 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 52px; padding: 12px 8px; border: 0; border-radius: 18px; cursor: pointer; color: var(--texto); background: #353c36; box-shadow: 0 5px 0 #1f2520; transition: transform .12s, box-shadow .12s; }
+.partida button:hover { background: #3f4740; }
+.partida button:active { transform: translateY(5px); box-shadow: 0 0 0 #1f2520; }
+.partida .certo, .partida .de-novo { background: var(--verde); color: var(--sobre-verde); box-shadow: 0 5px 0 var(--verde-base); }
+.partida .certo:hover, .partida .de-novo:hover, .inicio .botao:hover { background: #a5e0b3; }
+.partida .de-novo { margin-top: auto; }
+.partida [hidden] { display: none; }
+
+/* As telas do app */
+.treino h2, .trilhas h2 { max-width: 18ch; }
+.telas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 48px; }
+.telas article:nth-child(2) { margin-top: -96px; }
+.telas .celular { max-width: 290px; }
+.telas h3 { margin-top: 26px; font-size: 21px; }
+.telas p { margin-top: 8px; color: var(--texto-2); max-width: 32ch; }
+
+.trilhas dl { margin-top: 36px; }
+.trilhas dl > div { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px 48px; padding: 26px 0; border-top: 1px solid var(--borda); }
+.trilhas dt { font-size: 23px; font-weight: 700; line-height: 1.3; }
+.trilhas dd { margin: 0; color: var(--texto-2); font-size: 18px; }
+
+.obra { background: linear-gradient(var(--fundo), #1b2030 60%); }
+.obra .miolo { padding-top: 40px; max-width: 1048px; }
+.obra h2 { max-width: 14ch; }
+.obra .apoio { font-size: 18px; margin: 16px 0 28px; }
+.inicio footer { border-top: 0; }
+.inicio footer div { max-width: 1048px; }
+
+@media (max-width: 1000px) {
+  .telas { gap: 32px; }
+  .telas article:nth-child(2) { margin-top: 0; }
+}
+@media (max-width: 860px) {
+  .inicio main { padding: 56px 20px 72px; }
+  .inicio main > section + section { margin-top: 88px; }
+  .abertura .miolo { height: auto; grid-template-columns: 1fr; padding: 22px 20px 0; }
+  .chamada { padding-top: 36px; }
+  .abertura .celular { width: min(270px, 76vw); height: 430px; margin: 44px auto 0; }
+  .ceu .sol { transform: translate(-75px, 185px); }
+  .jogo { grid-template-columns: 1fr; }
+  .cena { min-height: 0; aspect-ratio: 1.367; }
+  .partida { padding: 26px 20px 28px; }
+  .telas { grid-template-columns: 1fr; gap: 64px; }
+  .telas article { justify-self: center; width: min(290px, 100%); }
+  .telas article:nth-child(2) { margin-top: 0; }
+  .trilhas dl > div { grid-template-columns: 1fr; }
+  .obra .miolo { min-height: 640px; padding-inline: 20px; }
+  .inicio footer div { padding-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .abertura .celular, .roda { animation: none; }
+  .barragem, .faixa, .partida button { transition: none; }
+}
