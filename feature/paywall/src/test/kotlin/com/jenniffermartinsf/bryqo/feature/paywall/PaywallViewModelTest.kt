@@ -7,6 +7,7 @@ import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeSubscriptionRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeUsageAnalytics
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.TestContent
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
@@ -31,6 +32,7 @@ class PaywallViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val store = FakeSubscriptionRepository()
+    private val analytics = FakeUsageAnalytics()
 
     private fun viewModel(
         handle: SavedStateHandle = SavedStateHandle(),
@@ -41,8 +43,15 @@ class PaywallViewModelTest {
         preferencesRepository = FakePreferencesRepository(),
         contentRepository = FakeContentRepository(units),
         authRepository = FakeAuthRepository(),
+        analytics = analytics,
         savedStateHandle = handle,
     )
+
+    @Test
+    fun `opening the paywall counts one view`() = runTest {
+        viewModel().loadPlans()
+        assertEquals(listOf("paywall_view"), analytics.events)
+    }
 
     @Test
     fun `the annual plan comes selected and buying uses the chosen one`() = runTest {

@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.feature.paywall
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jenniffermartinsf.bryqo.domain.analytics.UsageAnalytics
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
@@ -32,6 +33,7 @@ class PaywallViewModel @Inject constructor(
     preferencesRepository: PreferencesRepository,
     contentRepository: ContentRepository,
     authRepository: AuthRepository,
+    analytics: UsageAnalytics,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     /** O que só esta tela sabe; o resto vem dos repositórios. */
@@ -75,6 +77,7 @@ class PaywallViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
+        analytics.paywallViewed()
         loadPlans()
     }
 
