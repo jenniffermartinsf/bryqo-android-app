@@ -39,7 +39,11 @@ class VersionedContent<T : Versioned>(
             RemoteCatalog.NotModified -> ContentRefreshResult.UNCHANGED
             is RemoteCatalog.Failed -> ContentRefreshResult.FAILED
             is RemoteCatalog.Updated -> {
-                val parsed = parseOrNull(result.json) ?: return@withContext ContentRefreshResult.FAILED
+                val parsed = parseOrNull(result.json)
+                if (parsed == null) {
+                    remote.reportUnreadable(file)
+                    return@withContext ContentRefreshResult.FAILED
+                }
                 val existing = current.value
                 if (parsed.isEmpty || (existing != null && parsed.version < existing.version)) {
                     ContentRefreshResult.UNCHANGED
