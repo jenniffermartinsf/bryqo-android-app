@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.domain.repository
 
 import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
+import com.jenniffermartinsf.bryqo.domain.auth.SignInMethod
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import kotlinx.coroutines.flow.Flow
 
@@ -27,6 +28,11 @@ interface PreferencesRepository {
     val learningObstacle: Flow<LearningObstacle?>
 
     suspend fun setLearningObstacle(obstacle: LearningObstacle?)
+
+    /** Como a pessoa entrou da última vez neste aparelho; nulo se nunca entrou. */
+    val lastSignInMethod: Flow<SignInMethod?>
+
+    suspend fun setLastSignInMethod(method: SignInMethod)
 
     /** A última trilha escolhida em Aprender; nula até a primeira troca. */
     val selectedTrackId: Flow<String?>

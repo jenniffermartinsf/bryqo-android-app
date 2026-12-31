@@ -5,6 +5,7 @@ import com.jenniffermartinsf.bryqo.domain.analytics.UsageAnalytics
 import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
+import com.jenniffermartinsf.bryqo.domain.auth.SignInMethod
 import com.jenniffermartinsf.bryqo.domain.challenge.Challenge
 import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
@@ -165,6 +166,14 @@ class FakePreferencesRepository : PreferencesRepository {
         this.obstacle.value = obstacle
     }
 
+    val lastMethod = MutableStateFlow<SignInMethod?>(null)
+
+    override val lastSignInMethod: Flow<SignInMethod?> = lastMethod
+
+    override suspend fun setLastSignInMethod(method: SignInMethod) {
+        lastMethod.value = method
+    }
+
     val selectedTrack = MutableStateFlow<String?>(null)
 
     override val selectedTrackId: Flow<String?> = selectedTrack
@@ -216,6 +225,12 @@ class FakeCloudBackup : CloudBackup {
 
     override suspend fun saveReviews(reviews: List<ReviewState>) {
         savedReviews += reviews
+    }
+
+    var reviewsDeleted = false
+
+    override suspend fun deleteReviews() {
+        reviewsDeleted = true
     }
 
     val savedMastery = mutableListOf<Map<String, MasteryLevel>>()
@@ -393,5 +408,9 @@ class FakeUsageAnalytics : UsageAnalytics {
 
     override fun paywallViewed() {
         events += "paywall_view"
+    }
+
+    override fun onboardingStepViewed(number: Int, name: String) {
+        events += "onboarding_step:$number:$name"
     }
 }

@@ -27,6 +27,9 @@ interface CloudBackup {
     /** O mesmo que [save], para as revisões agendadas. */
     suspend fun saveReviews(reviews: List<ReviewState>)
 
+    /** Apaga as revisões agendadas da nuvem: só as do aparelho voltariam na próxima sincronização. */
+    suspend fun deleteReviews()
+
     /** O mesmo que [save], para a firmeza de cada conceito. */
     suspend fun saveMastery(mastery: Map<String, MasteryLevel>)
 

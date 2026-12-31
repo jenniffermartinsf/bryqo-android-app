@@ -32,6 +32,10 @@ class CompleteOnboardingUseCase @Inject constructor(
         )
         // Antes do perfil: é ele que tira a pessoa do onboarding e abre o paywall.
         preferencesRepository.setLearningObstacle(obstacle)
-        progressRepository.update { it.copy(profile = profile) }
+        progressRepository.update { state ->
+            // Quem refez o plano pelo Perfil continua com a data em que começou.
+            val startedAt = state.profile?.accountCreatedAt ?: profile.accountCreatedAt
+            state.copy(profile = profile.copy(accountCreatedAt = startedAt))
+        }
     }
 }
