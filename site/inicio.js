@@ -98,27 +98,143 @@
   comecar();
 })();
 
-// As seções entram quando aparecem na tela.
+// Oficina: o mesmo desafio "Situação do aluno" do app, com os mesmos testes.
+(() => {
+  const oficina = document.querySelector("[data-oficina]");
+  const casos = document.querySelector("[data-casos]");
+  const fala = document.querySelector("[data-fala]");
+  const humor = document.querySelector("[data-humor]");
+  const python = document.querySelector("[data-python]");
+  const testes = [[8, "aprovado"], [5, "recuperação"], [3, "reprovado"], [7, "aprovado"], [6.5, "recuperação"]];
+
+  const reagir = (cara, frase) => {
+    humor.src = `img/brix_${cara}.webp`;
+    humor.classList.remove("reage");
+    void humor.offsetWidth; // reinicia a animação
+    humor.classList.add("reage");
+    fala.textContent = frase;
+  };
+
+  const limpar = () => {
+    casos.classList.remove("rodou");
+    [...casos.children].forEach((linha, i) => {
+      linha.className = "";
+      linha.textContent = `situação(${testes[i][0]})`;
+    });
+    python.hidden = true;
+  };
+
+  oficina.addEventListener("change", limpar);
+
+  oficina.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const respostas = new FormData(oficina);
+    if (!respostas.has("primeira") || !respostas.has("segunda")) {
+      reagir("thinking", "Ainda tem lacuna vazia. Escolha uma nota em cada uma.");
+      return;
+    }
+    const primeira = Number(respostas.get("primeira"));
+    const segunda = Number(respostas.get("segunda"));
+    const situacao = (nota) => (nota >= primeira ? "aprovado" : nota >= segunda ? "recuperação" : "reprovado");
+
+    limpar();
+    let falha;
+    testes.forEach(([nota, esperado], i) => {
+      const veio = situacao(nota);
+      const passou = veio === esperado;
+      if (!passou) falha ??= { nota, esperado, veio };
+      const resultado = document.createElement("b");
+      resultado.textContent = passou ? `${veio} ✓` : `${veio} ✗`;
+      const linha = casos.children[i];
+      linha.className = passou ? "passou" : "falhou";
+      linha.style.setProperty("--i", i);
+      linha.append(" ", resultado);
+    });
+    casos.classList.add("rodou");
+
+    if (!falha) {
+      reagir("happy", "Todos os testes passaram! A ordem importa: 8 também é maior que 5. Testando 7 primeiro, quem chega ao segundo teste já tem menos de 7.");
+      python.hidden = false;
+      return;
+    }
+    const dica = primeira === segunda
+      ? "Os dois testes usam a mesma nota, então o segundo nunca é verdadeiro. Qual nota falta?"
+      : "As condições são lidas de cima para baixo, e a primeira verdadeira vence. Qual nota precisa ser testada antes?";
+    reagir("sad", `Com nota ${falha.nota}, era para dar ${falha.esperado}, mas deu ${falha.veio}. ${dica}`);
+  });
+})();
+
+// O Brix acompanha o cursor com o olhar e, quando a pessoa vai escrever o e-mail, olha para o campo.
+(() => {
+  const brix = document.querySelector("[data-brix]");
+  if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  let quadro;
+  const olhar = (x, y) => {
+    cancelAnimationFrame(quadro);
+    quadro = requestAnimationFrame(() => {
+      const area = brix.getBoundingClientRect();
+      if (area.bottom < 0) return;
+      const dx = x - (area.left + area.width * 0.48);
+      const dy = y - (area.top + area.height * 0.32);
+      const distancia = Math.hypot(dx, dy) || 1;
+      const forca = Math.min(1, distancia / 260);
+      brix.style.setProperty("--olhar-x", ((dx / distancia) * forca).toFixed(3));
+      brix.style.setProperty("--olhar-y", ((dy / distancia) * forca).toFixed(3));
+    });
+  };
+  const campo = document.getElementById("email-topo");
+  const olharCampo = () => {
+    const area = campo.getBoundingClientRect();
+    olhar(area.left + area.width / 2, area.top + area.height / 2);
+  };
+  addEventListener("pointermove", (evento) => {
+    if (document.activeElement !== campo) olhar(evento.clientX, evento.clientY);
+  }, { passive: true });
+  campo.addEventListener("focus", olharCampo);
+})();
+
+// O título passa pelos assuntos uma vez e para em "lógica".
+(() => {
+  const troca = document.querySelector("[data-troca]");
+  if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  const palavras = ["algoritmos", "recursão", "lógica"];
+  const proxima = () => {
+    const palavra = palavras.shift();
+    if (!palavra) return;
+    const atual = troca.lastElementChild;
+    const nova = document.createElement("b");
+    nova.textContent = palavra;
+    nova.className = "vem";
+    atual.className = "sai";
+    troca.append(nova);
+    setTimeout(() => {
+      atual.remove();
+      setTimeout(proxima, 1000);
+    }, 600);
+  };
+  setTimeout(proxima, 1600);
+})();
+
+// Três passos: o celular mostra a tela do passo que está no meio da janela.
 (() => {
   if (!("IntersectionObserver" in window)) return;
-  const grupos = [".jogo", ".treino h2", ".telas article", ".trilhas h2", ".trilhas dl > div", ".obra h2, .obra .apoio, .obra .lista"];
-  const observador = new IntersectionObserver(
-    (entradas) =>
-      entradas.forEach(({ isIntersecting, target }) => {
-        if (!isIntersecting) return;
-        target.classList.add("visto");
-        observador.unobserve(target);
-      }),
-    { threshold: 0.15 },
-  );
-  grupos.forEach((seletor) =>
-    document.querySelectorAll(seletor).forEach((item, i) => {
-      item.classList.add("entra");
-      item.style.setProperty("--ordem", i);
-      observador.observe(item);
+  const passos = document.querySelector("[data-passos]");
+  const doMeio = new IntersectionObserver(
+    (entradas) => entradas.forEach(({ isIntersecting, target }) => {
+      if (isIntersecting) passos.dataset.passos = target.dataset.passo;
     }),
+    { rootMargin: "-50% 0px" },
   );
-  observador.observe(document.querySelector(".obra .brix"));
+  passos.querySelectorAll("[data-passo]").forEach((passo) => doMeio.observe(passo));
+
+  // Fim da página: os troncos caem quando aparecem.
+  const pilha = document.querySelector(".obra .brix");
+  const aoAparecer = new IntersectionObserver(([{ isIntersecting }]) => {
+    if (!isIntersecting) return;
+    pilha.classList.add("visto");
+    aoAparecer.disconnect();
+  }, { threshold: 0.15 });
+  aoAparecer.observe(pilha);
   document.documentElement.classList.add("anima");
 })();
 

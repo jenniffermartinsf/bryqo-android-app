@@ -16,30 +16,43 @@
   <meta property="og:image" content="https://bryqo.com.br/img/compartilhar.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="O castor Brix no vale do Bryqo, com os selos “Em breve no Google Play” e “Em breve na App Store”">
+  <meta property="og:image:alt" content="O castor Brix à noite no vale, apoiado em um tronco, com os selos “Em breve no Google Play” e “Em breve na App Store”">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/bryqo_logo.webp">
   <link rel="apple-touch-icon" href="img/icone_180.png">
   <link rel="stylesheet" href="estilo.css">
   <link rel="stylesheet" href="inicio.css">
   <script src="inicio.js" defer></script>
-  <noscript><style>.respostas { display: none; }</style></noscript>
+  <noscript><style>.respostas, .oficina > .botao { display: none; }</style></noscript>
 </head>
 <body class="inicio">
   <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 
+  <nav class="topo" aria-label="Principal">
+    <div>
+      <a class="marca" href="./"><img src="img/bryqo_logo.webp" alt="" width="40" height="40">Bryqo</a>
+      <ul>
+        <li><a href="#exercicio">Exercício</a></li>
+        <li><a href="#como">Como funciona</a></li>
+        <li><a href="#trilhas">Trilhas</a></li>
+        <li><a href="#jogo">Jogo</a></li>
+      </ul>
+      <a class="botao" href="#email-topo">Me avise</a>
+    </div>
+    <i class="astro" aria-hidden="true"></i>
+  </nav>
+
   <header class="abertura">
-    <svg class="ceu" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <g class="estrelas" fill="#c9d2e0"><circle cx="560" cy="54" r="1.8"/><circle cx="668" cy="150" r="1.5"/><circle cx="720" cy="60" r="2.2"/><circle cx="1090" cy="70" r="2.2"/><circle cx="1150" cy="190" r="1.7"/><circle cx="1010" cy="34" r="1.5"/><circle cx="330" cy="36" r="1.7"/><circle cx="70" cy="110" r="1.6"/></g>
-      <g class="sol"><circle cx="775" cy="210" r="104" fill="#dfa839" opacity=".16"/><circle cx="775" cy="210" r="66" fill="#dfa839"/></g>
-      <path d="M0 500C180 430 380 462 600 484S1010 430 1200 466V680H0Z" fill="#19462a"/>
-      <path d="M0 566C240 526 420 530 660 552S1030 528 1200 542V680H0Z" fill="#2a6146"/>
+    <svg class="ceu" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="estrelas" fill="#c9d2e0"><circle cx="560" cy="124" r="1.8"/><circle cx="640" cy="230" r="1.5"/><circle cx="720" cy="110" r="2.2"/><circle cx="1090" cy="130" r="2.2"/><circle cx="1150" cy="250" r="1.7"/><circle cx="1010" cy="104" r="1.5"/><circle cx="330" cy="106" r="1.7"/><circle cx="70" cy="180" r="1.6"/><circle cx="480" cy="330" r="1.4"/></g>
+      <g class="lua"><circle cx="832" cy="262" r="208" fill="#f0c667" opacity=".13"/><circle cx="832" cy="262" r="146" fill="#f0c667"/></g>
+      <path d="M0 540C180 470 380 502 600 524S1010 450 1200 490V760H0Z" fill="#19462a"/>
+      <path d="M0 620C240 580 420 584 660 606S1030 570 1200 588V760H0Z" fill="#2a6146"/>
     </svg>
     <div class="miolo">
-      <a class="marca" href="./"><img src="img/bryqo_logo.webp" alt="" width="40" height="40">Bryqo</a>
       <div class="chamada">
-        <h1>Treine lógica de programação na palma da mão.</h1>
-        <p class="apoio">Poucos minutos por dia, em português, sem precisar de computador.</p>
+        <h1><span class="so-leitor">Treine lógica de programação na palma da mão.</span><span aria-hidden="true">Treine <span class="troca" data-troca><b>lógica</b></span> na palma da mão.</span></h1>
+        <p class="apoio">Aprenda programação em poucos minutos por dia, em português, sem precisar de computador.</p>
         <div class="selos">
           <a href="#email-topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087z"/><path fill="#ea4335" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179z"/><path fill="#fbbc04" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/><path fill="#34a853" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54z"/></svg><span>Em breve no <strong>Google Play</strong></span></a>
           <a href="#email-topo"><svg viewBox="2 0 20 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Em breve na <strong>App Store</strong></span></a>
@@ -53,18 +66,171 @@
           <div class="armadilha" aria-hidden="true"><label>Deixe em branco <input name="site" tabindex="-1" autocomplete="off"></label></div>
           <p class="nota" data-lista-estado role="status">Só para avisar do lançamento. <a href="privacidade/#lista">Privacidade</a></p>
         </form>
-        <a class="secundario" href="#jogo">Ou jogue com o Brix agora</a>
       </div>
-      <div class="celular"><img src="img/telas/vale.webp" width="720" height="1466" alt="Tela inicial do Bryqo: o Brix constrói uma barragem no vale, com a próxima lição e o treino do dia logo abaixo"></div>
+      <svg class="brix-grande" viewBox="40 20 420 372" aria-hidden="true" data-brix>
+        <defs>
+          <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b97747"/><stop offset="1" stop-color="#83492f"/></linearGradient>
+          <linearGradient id="corpo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8a4d32"/><stop offset="1" stop-color="#6b3827"/></linearGradient>
+          <linearGradient id="braco" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a5a39"/><stop offset="1" stop-color="#7c432e"/></linearGradient>
+          <linearGradient id="creme" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fdf1de"/><stop offset="1" stop-color="#efd3b0"/></linearGradient>
+          <linearGradient id="raio" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd75e"/><stop offset="1" stop-color="#eda022"/></linearGradient>
+        </defs>
+        <g class="rabo"><path d="M352 330C340 250 372 168 412 172S456 262 424 316 366 376 352 330Z" fill="#5c3325"/><path d="m384 214 40 34m-52 4 48 40m0-88-46 60m52-14-46 62" stroke="#432319" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+        <path d="M120 206C92 250 86 330 96 420H392C402 330 396 250 366 206Z" fill="url(#corpo)"/>
+        <ellipse cx="243" cy="384" rx="92" ry="98" fill="url(#creme)"/>
+        <path class="faisca" d="m256 276-34 44h20l-8 34 36-46h-21l13-32Z" fill="url(#raio)" stroke="#ffe59a" stroke-width="2" stroke-linejoin="round"/>
+        <g class="cabeca">
+          <path d="M118 226C150 292 336 292 368 226L352 262C320 296 166 296 134 262Z" fill="#54291d" opacity=".45"/>
+          <g class="orelhas"><circle cx="141" cy="88" r="29" fill="#a5653d"/><circle cx="143" cy="91" r="17" fill="#5f3324"/><circle cx="345" cy="88" r="29" fill="#a5653d"/><circle cx="343" cy="91" r="17" fill="#5f3324"/></g>
+          <path d="M243 46C322 46 350 88 359 132 364 156 375 170 373 197 368 248 310 274 243 274S118 248 113 197C111 170 122 156 127 132 136 88 164 46 243 46Z" fill="url(#pelo)"/>
+          <g class="rosto">
+            <path d="M161 106Q174 91 191 97M325 106Q312 91 295 97" stroke="#5a2f20" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <path d="M228 210h30v20q0 8-8 8h-14q-8 0-8-8Z" fill="#fffaf0"/><path d="M243 212v25" stroke="#d9c3a4" stroke-width="2"/>
+            <path d="M243 146C214 138 184 158 182 188 181 212 206 219 226 215 236 213 243 206 243 206S250 213 260 215C280 219 305 212 304 188 302 158 272 138 243 146Z" fill="url(#creme)"/>
+            <path d="M184 196C190 216 226 220 243 204 260 220 296 216 302 196M243 178V204" stroke="#5a2f20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <g class="nariz"><path d="M216 150C218 134 268 134 270 150 270 166 254 180 243 180S216 166 216 150Z" fill="#40211a"/><ellipse cx="240" cy="147" rx="13" ry="5" fill="#8d6456"/></g>
+          </g>
+          <g class="olhos"><g class="olho"><circle cx="180" cy="133" r="18" fill="#321a14"/><g class="brilho"><circle cx="186" cy="126" r="6" fill="#fff"/><circle cx="175" cy="140" r="3" fill="#fff" opacity=".6"/></g></g><g class="olho"><circle cx="306" cy="133" r="18" fill="#321a14"/><g class="brilho"><circle cx="312" cy="126" r="6" fill="#fff"/><circle cx="301" cy="140" r="3" fill="#fff" opacity=".6"/></g></g></g>
+        </g>
+        <g><rect x="50" y="326" width="386" height="50" rx="25" fill="#704d33"/><rect x="78" y="335" width="270" height="6" rx="3" fill="#a67b57"/><rect x="120" y="357" width="180" height="5" rx="2.5" fill="#593b27"/><circle cx="411" cy="351" r="18" fill="#a67b57"/><circle cx="411" cy="351" r="9" fill="none" stroke="#704d33" stroke-width="4"/></g>
+        <path d="M108 236C84 276 92 326 122 342 146 354 170 346 168 330 166 314 146 312 140 296 134 276 140 256 134 240ZM378 236C402 276 394 326 364 342 340 354 316 346 318 330 320 314 340 312 346 296 352 276 346 256 352 240Z" fill="url(#braco)"/>
+        <path d="M128 330v13m14-12v14m14-15v10M330 330v10m14-9v14m14-15v13" stroke="#542b1d" stroke-width="4" stroke-linecap="round"/>
+      </svg>
     </div>
     <svg class="rio" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 24C150 8 300 36 450 22S750 8 900 22 1100 34 1200 20V130H0Z" fill="#1f5358"/>
-      <path d="M0 56C150 44 300 68 450 56S750 44 900 56 1100 66 1200 54V130H0Z" fill="#101411"/>
+      <path d="M0 56C150 44 300 68 450 56S750 44 900 56 1100 66 1200 54V130H0Z" fill="#172235"/>
     </svg>
   </header>
 
   <main id="conteudo">
-    <section class="jogo" id="jogo" aria-labelledby="jogo-titulo">
+    <section class="amanhecer" id="exercicio" aria-labelledby="exercicio-titulo">
+      <div class="miolo">
+        <div class="enunciado">
+          <h2 id="exercicio-titulo">Falta pouco para esse código funcionar.</h2>
+          <p>Ele recebe a nota de um aluno e devolve a situação:</p>
+          <ul>
+            <li>7 ou mais: aprovado</li>
+            <li>de 5 até menos de 7: recuperação</li>
+            <li>menos de 5: reprovado</li>
+          </ul>
+        </div>
+        <form class="oficina" data-oficina>
+          <div class="codigo">
+            <div><i>função</i> situação(nota):</div>
+            <div class="r1"><i>se</i> nota &gt;= <fieldset class="lacuna"><legend class="so-leitor">Nota do primeiro teste</legend><label><input type="radio" name="primeira" value="5"><span>5</span></label><label><input type="radio" name="primeira" value="7"><span>7</span></label></fieldset>:</div>
+            <div class="r2"><i>devolva</i> <q>aprovado</q></div>
+            <div class="r1"><i>senão se</i> nota &gt;= <fieldset class="lacuna"><legend class="so-leitor">Nota do segundo teste</legend><label><input type="radio" name="segunda" value="5"><span>5</span></label><label><input type="radio" name="segunda" value="7"><span>7</span></label></fieldset>:</div>
+            <div class="r2"><i>devolva</i> <q>recuperação</q></div>
+            <div class="r1"><i>senão:</i></div>
+            <div class="r2"><i>devolva</i> <q>reprovado</q></div>
+          </div>
+          <ul class="casos" data-casos aria-label="Testes">
+            <li>situação(8)</li><li>situação(5)</li><li>situação(3)</li><li>situação(7)</li><li>situação(6.5)</li>
+          </ul>
+          <button class="botao" type="submit">Executar</button>
+          <noscript><p class="nota">Para executar o código, ative o JavaScript no navegador.</p></noscript>
+        </form>
+        <div class="conselho">
+          <img data-humor src="img/brix_thinking.webp" alt="" width="512" height="512">
+          <div class="fala">
+            <p role="status" data-fala>Escolha uma nota em cada lacuna e toque em Executar.</p>
+            <details data-python hidden><summary>Ver em Python</summary>
+<pre>def situação(nota):
+    if nota &gt;= 7:
+        return "aprovado"
+    elif nota &gt;= 5:
+        return "recuperação"
+    else:
+        return "reprovado"</pre></details>
+          </div>
+        </div>
+      </div>
+      <svg class="morro" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C200 10 420 40 640 66S1020 20 1200 58V161H0Z" fill="#c98a63"/><path d="M0 116C240 70 460 96 700 108S1040 84 1200 100V161H0Z" fill="#e6f1ea"/></svg>
+    </section>
+
+    <section class="manha" id="como" aria-labelledby="como-titulo">
+      <div class="miolo">
+        <h2 id="como-titulo">Ver não é fazer. No Bryqo, você faz.</h2>
+        <div class="passos" data-passos="1">
+          <ol>
+          <li data-passo="1">
+            <h3>Aprenda um conceito por vez</h3>
+            <p>Cada lição conta uma história, explica a ideia e já pede para você usar.</p>
+            <div class="celular"><img loading="lazy" src="img/telas/aprender.webp" width="720" height="1466" alt="Trilha de lições da unidade de recursão"></div>
+          </li>
+          <li data-passo="2">
+            <h3>Monte o código e execute</h3>
+            <p>Se o resultado não bater, o Brix mostra onde falhou e dá uma dica.</p>
+            <div class="celular"><img class="pela-base" loading="lazy" src="img/telas/oficina.webp" width="720" height="1466" alt="Desafio de código em que o Brix mostra o caso que falhou e dá uma dica"></div>
+          </li>
+          <li data-passo="3">
+            <h3>Revise antes de esquecer</h3>
+            <p>O app traz cada conceito de volta pouco antes de ele sumir da memória.</p>
+            <div class="celular"><img loading="lazy" src="img/telas/revisoes.webp" width="720" height="1466" alt="Três revisões para fazer agora, com a força da memória de cada lição"></div>
+          </li>
+          </ol>
+          <div class="celular fixo">
+          <img loading="lazy" src="img/telas/aprender.webp" width="720" height="1466" alt="Trilha de lições da unidade de recursão">
+          <img class="pela-base" loading="lazy" src="img/telas/oficina.webp" width="720" height="1466" alt="Desafio de código em que o Brix mostra o caso que falhou e dá uma dica">
+          <img loading="lazy" src="img/telas/revisoes.webp" width="720" height="1466" alt="Três revisões para fazer agora, com a força da memória de cada lição">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dia" id="trilhas" aria-labelledby="trilhas-titulo">
+      <div class="miolo">
+        <h2 id="trilhas-titulo">Três trilhas, 85&nbsp;lições. Comece sem saber nada.</h2>
+        <div class="bracos">
+        <article class="braco">
+          <header><h3>Base da programação</h3><p>Do zero ao que toda pessoa que programa precisa saber.</p><p class="conta">12 unidades, 41 lições</p></header>
+          <ol>
+            <li><strong>Lógica de Programação</strong> 3 lições</li>
+            <li><strong>Algoritmos</strong> 4 lições</li>
+            <li><strong>Notação Big O</strong> 3 lições</li>
+            <li><strong>Recursão</strong> 3 lições</li>
+            <li><strong>Estrutura de Dados</strong> 4 lições</li>
+            <li><strong>Matemática Discreta</strong> 3 lições</li>
+            <li><strong>Arquitetura de Computadores</strong> 3 lições</li>
+            <li><strong>Sistemas Operacionais</strong> 3 lições</li>
+            <li><strong>Como a Internet Funciona</strong> 5 lições</li>
+            <li><strong>Redes e Internet</strong> 3 lições</li>
+            <li><strong>Bancos de Dados</strong> 3 lições</li>
+            <li><strong>Engenharia de Software</strong> 4 lições</li>
+          </ol>
+        </article>
+        <article class="braco">
+          <header><h3>Pensar como engenheiro</h3><p>Decidir, projetar e manter software.</p><p class="conta">8 unidades, 28 lições</p></header>
+          <ol>
+            <li><strong>Requisitos</strong> 3 lições</li>
+            <li><strong>Decisões de Engenharia</strong> 4 lições</li>
+            <li><strong>System Design</strong> 3 lições</li>
+            <li><strong>Código que Dura</strong> 4 lições</li>
+            <li><strong>Dados que Não se Perdem</strong> 4 lições</li>
+            <li><strong>Verificação e Testes</strong> 3 lições</li>
+            <li><strong>Entrega e Operação</strong> 4 lições</li>
+            <li><strong>Pessoas, Processos e IA</strong> 3 lições</li>
+          </ol>
+        </article>
+        <article class="braco">
+          <header><h3>Fundamentos de IA</h3><p>LLMs, RAG, agentes e como medir tudo isso.</p><p class="conta">5 unidades, 16 lições</p></header>
+          <ol>
+            <li><strong>LLMs e Contexto</strong> 4 lições</li>
+            <li><strong>IA com os Seus Dados</strong> 3 lições</li>
+            <li><strong>Ferramentas e Agentes</strong> 3 lições</li>
+            <li><strong>Evals</strong> 3 lições</li>
+            <li><strong>IA em Produção</strong> 3 lições</li>
+          </ol>
+        </article>
+        </div>
+      </div>
+      <img class="vigia" loading="lazy" src="img/brix_neutral.webp" alt="" width="512" height="512">
+      <svg class="represa" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22C150 8 300 34 450 22S750 8 900 22 1100 34 1200 20V171H0Z" fill="#3b87b8"/><path d="M0 58C150 46 300 70 450 58S750 46 900 58 1100 68 1200 56V171H0Z" fill="#2f749f"/><path d="M0 128C220 96 460 118 700 126S1040 104 1200 116V171H0Z" fill="#f4cf80"/></svg>
+    </section>
+
+    <div class="tarde">
+      <section class="jogo" id="jogo" aria-labelledby="jogo-titulo">
       <div class="cena" aria-hidden="true">
         <img class="paisagem" src="img/vale/paisagem.webp" alt="" width="1080" height="790">
         <img class="moinho" src="img/vale/moinho.webp" alt="">
@@ -97,40 +263,13 @@
         <button type="button" class="de-novo" data-de-novo hidden>Jogar de novo</button>
       </div>
     </section>
-
-    <section class="treino" aria-labelledby="treino-titulo">
-      <h2 id="treino-titulo">Ver não é fazer. No Bryqo, você faz.</h2>
-      <div class="telas">
-        <article>
-          <div class="celular"><img loading="lazy" src="img/telas/aprender.webp" width="720" height="1466" alt="Trilha de lições da unidade de recursão"></div>
-          <h3>Aprenda um conceito por vez</h3>
-          <p>Cada lição conta uma história, explica a ideia e já pede para você usar.</p>
-        </article>
-        <article>
-          <div class="celular"><img class="pela-base" loading="lazy" src="img/telas/oficina.webp" width="540" height="1200" alt="Desafio de código em que o Brix mostra o caso que falhou e dá uma dica"></div>
-          <h3>Monte o código e execute</h3>
-          <p>Se o resultado não bater, o Brix mostra onde falhou e dá uma dica.</p>
-        </article>
-        <article>
-          <div class="celular"><img loading="lazy" src="img/telas/revisoes.webp" width="720" height="1466" alt="Três revisões para fazer agora, com a força da memória de cada lição"></div>
-          <h3>Revise antes de esquecer</h3>
-          <p>O app traz cada conceito de volta pouco antes de ele sumir da memória.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="trilhas" aria-labelledby="trilhas-titulo">
-      <h2 id="trilhas-titulo">Três trilhas, 85 lições. Comece sem saber nada.</h2>
-      <dl>
-        <div><dt>Base da programação</dt><dd>Lógica, algoritmos, Big O, recursão, estruturas de dados, redes e bancos de dados.</dd></div>
-        <div><dt>Pensar como engenheiro</dt><dd>Decidir, projetar e manter software: código que dura, testes, entrega e operação.</dd></div>
-        <div><dt>Fundamentos de IA</dt><dd>LLMs, RAG, agentes e como medir se a resposta é boa.</dd></div>
-      </dl>
-    </section>
+      <svg class="morro" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C200 20 420 60 640 86S1020 30 1200 74V201H0Z" fill="#a8574a"/><path d="M0 142C240 92 460 118 700 134S1040 104 1200 122V201H0Z" fill="#3d2c49"/></svg>
+    </div>
   </main>
 
   <section class="vale obra" aria-labelledby="obra-titulo">
     <svg viewBox="0 0 1200 470" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="estrelas" fill="#c9d2e0"><circle cx="560" cy="124" r="1.8"/><circle cx="668" cy="60" r="1.5"/><circle cx="1090" cy="90" r="2.2"/><circle cx="330" cy="56" r="1.7"/><circle cx="110" cy="120" r="1.6"/></g>
       <path d="M0 330C180 270 380 300 600 318S1010 276 1200 306V470H0Z" fill="#19462a"/>
       <path d="M0 384C240 350 420 352 660 372S1030 350 1200 362V470H0Z" fill="#2a6146"/>
       <path d="M0 424C150 412 300 436 450 424S750 412 900 424 1100 434 1200 422V470H0Z" fill="#1f5358"/>
