@@ -2,19 +2,26 @@ package com.jenniffermartinsf.bryqo.feature.auth
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.auth.AccountRules
 import com.jenniffermartinsf.bryqo.domain.auth.AuthError
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
-import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
+import com.jenniffermartinsf.bryqo.domain.auth.SignInMethod
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -34,66 +41,39 @@ enum class AuthMessage(val isError: Boolean) {
 }
 
 data class AuthFormState(
-    val nameError: FieldError? = null,
     val emailError: FieldError? = null,
     val passwordError: FieldError? = null,
+    /** Tentativas de enviar com algum campo errado: cada uma leva a pessoa de volta ao campo. */
+    val invalidTries: Int = 0,
     val message: AuthMessage? = null,
     val isLoading: Boolean = false,
     val isAuthenticated: Boolean = false,
 )
 
-/**
- * O que login e cadastro têm em comum: os campos (donos do próprio texto, como pede a API de
- * texto do Compose), a validação local e a tradução das respostas da nuvem.
- */
-abstract class AuthFormViewModel(protected val authRepository: AuthRepository) : ViewModel() {
-    val email = TextFieldState()
-    val password = TextFieldState()
-
+/** Uma chamada à nuvem por vez e a tradução da resposta: vale para o Google e para o e-mail. */
+abstract class AuthFormViewModel(
+    protected val authRepository: AuthRepository,
+    private val preferencesRepository: PreferencesRepository,
+) : ViewModel() {
     protected val mutableUiState = MutableStateFlow(AuthFormState())
     val uiState: StateFlow<AuthFormState> = mutableUiState.asStateFlow()
 
-    init {
-        watch(email) { copy(emailError = null) }
+    /** Entra na conta e, se der certo, lembra por onde foi. Toques repetidos não abrem uma segunda chamada. */
+    protected fun authenticate(method: SignInMethod, call: suspend () -> AuthResult) = request(call) { state ->
+        preferencesRepository.setLastSignInMethod(method)
+        state.copy(isAuthenticated = true)
     }
 
-    /** Ao editar um campo, o erro dele e o aviso somem: a pessoa já está corrigindo. */
-    protected fun watch(field: TextFieldState, clear: AuthFormState.() -> AuthFormState) {
-        viewModelScope.launch {
-            snapshotFlow { field.text.toString() }
-                .drop(1)
-                .collect { mutableUiState.update { it.clear().copy(message = null) } }
-        }
-    }
-
-    fun onGoogleClick() = submit { authRepository.signInWithGoogle() }
-
-    protected fun emailError(): FieldError? {
-        val value = email.text.toString()
-        return when {
-            value.isBlank() -> FieldError.REQUIRED
-            !AccountRules.isValidEmail(value) -> FieldError.INVALID_EMAIL
-            else -> null
-        }
-    }
-
-    /** Roda a chamada à nuvem, ignorando toques repetidos enquanto uma já está em andamento. */
-    protected fun submit(onSuccess: AuthMessage? = null, call: suspend () -> AuthResult) {
-        if (mutableUiState.value.isLoading) return
+    protected fun request(call: suspend () -> AuthResult, onSuccess: suspend (AuthFormState) -> AuthFormState) {
+        val current = mutableUiState.value
+        if (current.isLoading || current.isAuthenticated) return
         mutableUiState.update { it.copy(isLoading = true, message = null) }
         viewModelScope.launch {
-            val result = call()
-            mutableUiState.update { state ->
-                when (result) {
-                    AuthResult.Success ->
-                        if (onSuccess != null) {
-                            state.copy(isLoading = false, message = onSuccess)
-                        } else {
-                            state.copy(isLoading = false, isAuthenticated = true)
-                        }
-                    is AuthResult.Failure -> state.copy(isLoading = false, message = result.error.toMessage())
-                }
+            val state = when (val result = call()) {
+                AuthResult.Success -> onSuccess(mutableUiState.value)
+                is AuthResult.Failure -> mutableUiState.value.copy(message = result.error.toMessage())
             }
+            mutableUiState.value = state.copy(isLoading = false)
         }
     }
 }
@@ -110,57 +90,115 @@ internal fun AuthError.toMessage(): AuthMessage? = when (this) {
     AuthError.UNKNOWN -> AuthMessage.UNKNOWN
 }
 
+/** O que este aparelho lembra das contas que já passaram por ele. */
+data class SignInHistory(val lastUsed: SignInMethod? = null, val hasHadAccount: Boolean = false)
+
 @HiltViewModel
-class LoginViewModel @Inject constructor(authRepository: AuthRepository) : AuthFormViewModel(authRepository) {
+class EntryViewModel @Inject constructor(
+    authRepository: AuthRepository,
+    preferencesRepository: PreferencesRepository,
+) : AuthFormViewModel(authRepository, preferencesRepository) {
+    val history: StateFlow<SignInHistory> = combine(
+        preferencesRepository.lastSignInMethod,
+        preferencesRepository.syncedAccountId,
+    ) { lastUsed, syncedAccount ->
+        // Quem entrou antes de o app lembrar o jeito só tem a conta sincronizada.
+        SignInHistory(lastUsed, hasHadAccount = lastUsed != null || syncedAccount != null)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, SignInHistory())
+
+    fun onGoogleClick() = authenticate(SignInMethod.GOOGLE) { authRepository.signInWithGoogle() }
+
+    /** Quem segue para o e-mail deixa o aviso do Google para trás. */
+    fun onMessageShown() = mutableUiState.update { it.copy(message = null) }
+}
+
+/** Os campos são donos do próprio texto, como pede a API de texto do Compose. */
+@HiltViewModel
+class EmailViewModel @Inject constructor(
+    authRepository: AuthRepository,
+    preferencesRepository: PreferencesRepository,
+    private val progressRepository: ProgressRepository,
+    private val savedStateHandle: SavedStateHandle,
+) : AuthFormViewModel(authRepository, preferencesRepository) {
+    val email = TextFieldState()
+    val password = TextFieldState()
+
+    val isCreating: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_IS_CREATING, true)
+
     init {
+        watch(email) { copy(emailError = null) }
         watch(password) { copy(passwordError = null) }
     }
 
+    /** Ao editar um campo, o erro dele e o aviso somem: a pessoa já está corrigindo. */
+    private fun watch(field: TextFieldState, clear: AuthFormState.() -> AuthFormState) {
+        viewModelScope.launch {
+            snapshotFlow { field.text.toString() }
+                .drop(1)
+                .collect { mutableUiState.update { it.clear().copy(message = null) } }
+        }
+    }
+
+    fun onModeSwitch() {
+        savedStateHandle[KEY_IS_CREATING] = !isCreating.value
+        mutableUiState.update { AuthFormState() }
+    }
+
     fun onSubmit() {
-        val emailError = emailError()
-        // No login só importa ter digitado algo: a regra de tamanho é do cadastro.
-        val passwordError = if (password.text.isEmpty()) FieldError.REQUIRED else null
-        mutableUiState.update { it.copy(emailError = emailError, passwordError = passwordError, message = null) }
-        if (emailError != null || passwordError != null) return
-        submit { authRepository.signInWithEmail(email.text.toString().trim(), password.text.toString()) }
+        val typedEmail = email.text.toString().trim()
+        val typedPassword = password.text.toString()
+        val creating = isCreating.value
+        val passwordError = when {
+            typedPassword.isEmpty() -> FieldError.REQUIRED
+            // Ao entrar só importa ter digitado algo: a regra de tamanho é de quem cria a conta.
+            creating && !AccountRules.isValidPassword(typedPassword) -> FieldError.SHORT_PASSWORD
+            else -> null
+        }
+        if (!accept(emailError(), passwordError)) return
+        authenticate(SignInMethod.EMAIL) {
+            if (creating) {
+                // O nome já foi dito no onboarding; não se pergunta de novo.
+                val name = progressRepository.userState.first().profile?.displayName.orEmpty()
+                authRepository.signUpWithEmail(name, typedEmail, typedPassword)
+            } else {
+                authRepository.signInWithEmail(typedEmail, typedPassword)
+            }
+        }
     }
 
     /** "Esqueci a senha" usa o e-mail já digitado; sem ele, o campo pede. */
     fun onForgotPassword() {
-        val emailError = emailError()
-        mutableUiState.update { it.copy(emailError = emailError, passwordError = null, message = null) }
-        if (emailError != null) return
-        submit(onSuccess = AuthMessage.RESET_SENT) { authRepository.sendPasswordReset(email.text.toString().trim()) }
-    }
-}
-
-@HiltViewModel
-class SignUpViewModel @Inject constructor(authRepository: AuthRepository) : AuthFormViewModel(authRepository) {
-    val name = TextFieldState()
-
-    init {
-        watch(name) { copy(nameError = null) }
-        watch(password) { copy(passwordError = null) }
+        if (!accept(emailError(), passwordError = null)) return
+        request({ authRepository.sendPasswordReset(email.text.toString().trim()) }) {
+            it.copy(message = AuthMessage.RESET_SENT)
+        }
     }
 
-    fun onSubmit() {
-        val nameError = if (name.text.isBlank()) FieldError.REQUIRED else null
-        val emailError = emailError()
-        val passwordError = when {
-            password.text.isEmpty() -> FieldError.REQUIRED
-            !AccountRules.isValidPassword(password.text.toString()) -> FieldError.SHORT_PASSWORD
+    private fun emailError(): FieldError? {
+        val value = email.text.toString()
+        return when {
+            value.isBlank() -> FieldError.REQUIRED
+            !AccountRules.isValidEmail(value) -> FieldError.INVALID_EMAIL
             else -> null
         }
+    }
+
+    /** Mostra os erros dos campos e diz se dá para seguir. */
+    private fun accept(emailError: FieldError?, passwordError: FieldError?): Boolean {
+        val isValid = emailError == null && passwordError == null
         mutableUiState.update {
-            it.copy(nameError = nameError, emailError = emailError, passwordError = passwordError, message = null)
-        }
-        if (nameError != null || emailError != null || passwordError != null) return
-        submit {
-            authRepository.signUpWithEmail(
-                name = DisplayName.sanitize(name.text.toString()),
-                email = email.text.toString().trim(),
-                password = password.text.toString(),
+            it.copy(
+                emailError = emailError,
+                passwordError = passwordError,
+                invalidTries = if (isValid) it.invalidTries else it.invalidTries + 1,
+                message = null,
             )
         }
+        return isValid
+    }
+
+    private companion object {
+        /** O mesmo nome do parâmetro de `EmailRoute`: a navegação já entrega o valor aqui. */
+        const val KEY_IS_CREATING = "isCreating"
     }
 }
