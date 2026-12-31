@@ -26,7 +26,11 @@ data class LessonSession(
     val shakeTrigger: Int = 0,
     val trace: TraceSession? = null,
     val search: SearchSession? = null,
-)
+) {
+    /** Os acertos do passo em andamento também contam: é a cada um deles que o Brix comemora. */
+    val totalCorrect: Int
+        get() = correctCount + (trace?.correctCount ?: 0) + (if (search?.state?.isFinished == true) 1 else 0)
+}
 
 /** O resultado de uma ação: a sessão seguinte e os corações perdidos nela. */
 data class SessionUpdate(val session: LessonSession, val heartsLost: Int = 0)
@@ -60,10 +64,11 @@ val LessonStep.exercise: Exercise?
         else -> null
     }
 
-object LessonFlow {
-    /** XP por acerto, como no iOS (usado na tela de conclusão). */
-    const val XP_PER_CORRECT = 10
+/** História, conceito e resumo são só leitura. */
+val LessonStep.isQuestion: Boolean
+    get() = this !is LessonStep.Story && this !is LessonStep.Concept && this !is LessonStep.Summary
 
+object LessonFlow {
     fun start(lesson: Lesson): LessonSession = prepare(lesson, LessonSession())
 
     fun step(lesson: Lesson, session: LessonSession): LessonStep = lesson.steps[session.stepIndex]
@@ -86,8 +91,15 @@ object LessonFlow {
     fun progress(lesson: Lesson, session: LessonSession): Float =
         if (lesson.steps.isEmpty()) 0f else session.stepIndex.toFloat() / lesson.steps.size
 
-    fun canVerify(lesson: Lesson, session: LessonSession): Boolean =
-        step(lesson, session).exercise == null || session.selectedOptionIds.isNotEmpty()
+    /** Quantas opções faltam escolher antes de verificar: uma ou, na ordenação, a sequência inteira. */
+    fun missingOptions(lesson: Lesson, session: LessonSession): Int {
+        val step = step(lesson, session)
+        val exercise = step.exercise ?: return 0
+        val needed = if (step is LessonStep.Ordering) exercise.options.size else 1
+        return (needed - session.selectedOptionIds.size).coerceAtLeast(0)
+    }
+
+    fun canVerify(lesson: Lesson, session: LessonSession): Boolean = missingOptions(lesson, session) == 0
 
     /** Na ordenação, só a ordem exata vale; nos outros, a opção marcada. */
     fun isAnswerCorrect(lesson: Lesson, session: LessonSession): Boolean {
@@ -112,7 +124,7 @@ object LessonFlow {
 
     /** Um erro custa um coração na hora. */
     fun verify(lesson: Lesson, session: LessonSession): SessionUpdate {
-        if (step(lesson, session).exercise == null || session.hasAnswered || session.selectedOptionIds.isEmpty()) {
+        if (step(lesson, session).exercise == null || session.hasAnswered || !canVerify(lesson, session)) {
             return SessionUpdate(session)
         }
         val answered = session.copy(hasAnswered = true)
@@ -145,6 +157,14 @@ object LessonFlow {
         val trace = session.trace ?: return null
         val step = step(lesson, session) as? LessonStep.VariableTrace ?: return null
         return step.trace.steps[trace.stepIndex]
+    }
+
+    fun isTraceCorrect(lesson: Lesson, session: LessonSession): Boolean =
+        session.trace?.selectedAnswer == traceStep(lesson, session)?.correctAnswer
+
+    fun isLastTraceStep(lesson: Lesson, session: LessonSession): Boolean {
+        val step = step(lesson, session) as? LessonStep.VariableTrace ?: return false
+        return session.trace?.stepIndex == step.trace.steps.lastIndex
     }
 
     fun traceSelect(session: LessonSession, answer: String): LessonSession {

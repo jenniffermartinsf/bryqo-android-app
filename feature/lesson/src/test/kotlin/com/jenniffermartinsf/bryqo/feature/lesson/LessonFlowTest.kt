@@ -113,6 +113,9 @@ class LessonFlowTest {
         session = LessonFlow.select(lesson, session, "a")
         session = LessonFlow.select(lesson, session, "b")
         assertEquals(listOf("a"), session.selectedOptionIds)
+        // Só dá para verificar com a sequência inteira.
+        assertEquals(2, LessonFlow.missingOptions(lesson, session))
+        assertFalse(LessonFlow.verify(lesson, session).session.hasAnswered)
         session = LessonFlow.select(lesson, LessonFlow.select(lesson, session, "b"), "c")
         assertTrue(LessonFlow.isAnswerCorrect(lesson, session))
         assertFalse(LessonFlow.isAnswerCorrect(lesson, session.copy(selectedOptionIds = listOf("b", "a", "c"))))

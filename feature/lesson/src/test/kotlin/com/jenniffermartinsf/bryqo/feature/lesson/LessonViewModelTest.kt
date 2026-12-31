@@ -77,7 +77,24 @@ class LessonViewModelTest {
         val done = viewModel.uiState.first { it is LessonUiState.Completed } as LessonUiState.Completed
         assertEquals(20, done.result.xpEarned)
         assertEquals(1, done.correctCount)
+        assertEquals(1, done.streakDays)
+        // A lição pôs uma peça nova na obra dela.
+        assertTrue(done.hasBuilt)
+        assertEquals(0, done.before?.percent)
+        assertEquals(50, done.after?.percent)
         assertEquals(setOf("l1"), progress.state.value.progress.completedLessonIds)
+    }
+
+    @Test
+    fun `only a lesson not done yet says how much it is worth`() = runTest {
+        val viewModel = viewModel()
+        backgroundScope.launchCollect(viewModel)
+        assertEquals(20, viewModel.inProgress().xpToEarn)
+
+        progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1")))
+        val again = viewModel()
+        backgroundScope.launchCollect(again)
+        assertEquals(null, again.inProgress().xpToEarn)
     }
 
     @Test
@@ -92,6 +109,7 @@ class LessonViewModelTest {
 
         val done = viewModel.uiState.first { it is LessonUiState.Completed } as LessonUiState.Completed
         assertEquals(5, done.result.xpEarned)
+        assertEquals(false, done.hasBuilt)
         assertTrue(progress.state.value.progress.completedLessonIds.isEmpty())
     }
 

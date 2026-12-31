@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.feature.lesson
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jenniffermartinsf.bryqo.core.scene.ValleyProject
 import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
 import com.jenniffermartinsf.bryqo.domain.analytics.UsageAnalytics
 import com.jenniffermartinsf.bryqo.domain.gamification.GamificationRules
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -34,8 +36,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class LessonViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    contentRepository: ContentRepository,
-    progressRepository: ProgressRepository,
+    private val contentRepository: ContentRepository,
+    private val progressRepository: ProgressRepository,
     private val completeLesson: CompleteLessonUseCase,
     private val completeReview: CompleteReviewUseCase,
     private val loseHearts: LoseHeartsUseCase,
@@ -48,7 +50,7 @@ class LessonViewModel @Inject constructor(
         isReview = savedStateHandle.get<Boolean>("isReview") ?: false,
     )
     private val session = MutableStateFlow<LessonSession?>(null)
-    private val completion = MutableStateFlow<LessonCompletion?>(null)
+    private val completion = MutableStateFlow<LessonUiState.Completed?>(null)
     private var completing = false
 
     init {
@@ -64,13 +66,18 @@ class LessonViewModel @Inject constructor(
         val lesson = units.findLesson(route.lessonId) ?: return@combine LessonUiState.NotFound
         val active = current ?: LessonFlow.start(lesson)
         when {
-            done != null -> LessonUiState.Completed(lesson, done, active.correctCount, lesson.questionCount())
+            done != null -> done
             else -> LessonUiState.InProgress(
                 lesson = lesson,
                 isReview = route.isReview,
                 session = active,
                 hearts = user.progress.hearts,
                 nextHeartAt = GamificationRules.nextHeartAt(user.progress),
+                xpToEarn = when {
+                    route.isReview -> GamificationRules.REVIEW_XP
+                    lesson.id in user.progress.completedLessonIds -> null
+                    else -> lesson.xpReward
+                },
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LessonUiState.Loading)
@@ -115,13 +122,15 @@ class LessonViewModel @Inject constructor(
         }
         // Nunca abaixo de zero: o caso de uso só tira os corações que existem.
         if (lost > 0) viewModelScope.launch { loseHearts(lost) }
-        session.value?.takeIf { it.isComplete }?.let { finish(state.lesson, it.mistakeCount) }
+        session.value?.takeIf { it.isComplete }?.let { finish(state.lesson, it) }
     }
 
-    private fun finish(lesson: Lesson, mistakeCount: Int) {
+    private fun finish(lesson: Lesson, session: LessonSession) {
         if (completing) return
         completing = true
+        val mistakeCount = session.mistakeCount
         viewModelScope.launch {
+            val before = work(lesson)
             val result = if (route.isReview) {
                 completeReview(lesson.id, mistakeCount)
                 val xp = if (mistakeCount == 0) GamificationRules.REVIEW_XP else 0
@@ -129,11 +138,27 @@ class LessonViewModel @Inject constructor(
             } else {
                 completeLesson(lesson, mistakeCount)
             }
-            completion.value = result
+            completion.value = LessonUiState.Completed(
+                lesson = lesson,
+                isReview = route.isReview,
+                result = result,
+                correctCount = session.correctCount,
+                questionCount = lesson.questionCount(),
+                streakDays = progressRepository.userState.first().progress.streakDays,
+                before = before,
+                after = work(lesson),
+            )
             analytics.lessonCompleted(lesson.id, result.xpEarned, result.perfect)
             result.streakMilestone?.let(analytics::streakMilestone)
         }
     }
+
+    /** A obra do vale de que esta lição é uma peça, como está agora. */
+    private suspend fun work(lesson: Lesson): ValleyProject? = ValleyProject.containing(
+        lessonId = lesson.id,
+        units = contentRepository.units.first(),
+        completed = progressRepository.userState.first().progress.completedLessonIds,
+    )
 }
 
 /** Quantos acertos a lição permite: um por exercício, um por linha rastreada e um pela busca. */
@@ -157,6 +182,8 @@ sealed interface LessonUiState {
         val hearts: Int,
         /** Quando o próximo coração volta; `null` com os corações cheios. */
         val nextHeartAt: Instant?,
+        /** Quanto vale terminar; `null` numa lição refeita, que não dá XP. */
+        val xpToEarn: Int?,
     ) : LessonUiState {
         val step get() = LessonFlow.step(lesson, session)
 
@@ -170,8 +197,16 @@ sealed interface LessonUiState {
 
     data class Completed(
         val lesson: Lesson,
+        val isReview: Boolean,
         val result: LessonCompletion,
         val correctCount: Int,
         val questionCount: Int,
-    ) : LessonUiState
+        val streakDays: Int,
+        /** A obra do vale antes e depois da lição. */
+        val before: ValleyProject?,
+        val after: ValleyProject?,
+    ) : LessonUiState {
+        /** A lição pôs uma peça nova no vale. */
+        val hasBuilt: Boolean get() = before != after
+    }
 }

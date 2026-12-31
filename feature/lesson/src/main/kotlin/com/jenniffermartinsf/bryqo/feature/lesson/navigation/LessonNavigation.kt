@@ -14,8 +14,8 @@ data class LessonRoute(val lessonId: String, val isReview: Boolean = false)
 fun NavController.navigateToLesson(lessonId: String, isReview: Boolean = false, navOptions: NavOptions? = null) =
     navigate(LessonRoute(lessonId, isReview), navOptions)
 
-fun NavGraphBuilder.lessonScreen(onClose: () -> Unit) {
+fun NavGraphBuilder.lessonScreen(onClose: () -> Unit, onShowValley: () -> Unit) {
     composable<LessonRoute> {
-        LessonScreen(onClose = onClose)
+        LessonScreen(onClose = onClose, onShowValley = onShowValley)
     }
 }
