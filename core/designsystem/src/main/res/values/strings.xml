@@ -9,14 +9,17 @@
     <string name="core_designsystem_option_correct">resposta certa</string>
     <string name="core_designsystem_option_wrong">resposta errada</string>
 
+    <string name="core_designsystem_code_current_line">linha atual</string>
+
+    <!-- Botões -->
+    <string name="core_designsystem_loading">Carregando</string>
+    <string name="core_designsystem_cannot_undo">Não dá para desfazer.</string>
+    <string name="core_designsystem_cancel">Cancelar</string>
+
     <!-- Treino do dia -->
-    <string name="core_designsystem_training_label">Treino do dia</string>
-    <string name="core_designsystem_training_ready_title">Hora de firmar a base</string>
+    <string name="core_designsystem_training_title">Treino do dia</string>
     <string name="core_designsystem_training_ready_detail">Uma prática rápida do que você já aprendeu.</string>
-    <string name="core_designsystem_training_start">Treinar agora</string>
     <string name="core_designsystem_training_done_title">Treino de hoje feito</string>
     <string name="core_designsystem_training_done_detail">Sua sequência está garantida. Quer treinar mais?</string>
-    <string name="core_designsystem_training_again">Treinar mais</string>
-    <string name="core_designsystem_training_locked_title">Começa depois da primeira lição</string>
-    <string name="core_designsystem_training_locked_detail">Conclua uma lição e o Brix prepara perguntas sobre ela.</string>
+    <string name="core_designsystem_training_locked_detail">Começa depois da primeira lição.</string>
 </resources>
