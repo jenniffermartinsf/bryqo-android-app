@@ -1,32 +1,21 @@
 package com.jenniffermartinsf.bryqo.feature.backpack
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Backpack
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Verified
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,53 +23,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoDivider
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
-import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoRow
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreen
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreenTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSectionTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.formatted
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isLargeFont
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-internal object BackpackColors {
-    val Eyebrow = Color(0xFF6793B4)
-    val Chip = Color(0xFF262B27)
-    val IconBox = Color(0xFF262B27)
-    val SuccessBox = Color(0xFF2D3C31)
-    val SuccessBorder = Color(0xFF3A503F)
-    val Calendar = Color(0xFF8FCDFF)
-    val StrengthBorder = Color(0xFF3A4C3F)
-    val NotesBox = Color(0xFF3D3822)
-    val Divider = Color(0xFF2A312B)
-}
-
-internal val MonoSmall = TextStyle(
-    fontFamily = FontFamily.Monospace,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 1.sp,
-    fontWeight = FontWeight.Medium,
-)
-
-private val DateFormat = DateTimeFormatter.ofPattern("d 'de' MMM", Locale.forLanguageTag("pt-BR"))
+private val PtBr = Locale.forLanguageTag("pt-BR")
+private val DateFormat = DateTimeFormatter.ofPattern("d 'de' MMM", PtBr)
 
 @Composable
 internal fun BackpackScreen(
@@ -90,9 +64,10 @@ internal fun BackpackScreen(
     viewModel: BackpackViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    uiState?.let { BackpackContent(it, onReviewClick, onLessonReviewClick, onNotesClick) }
+    BryqoScreen { uiState?.let { BackpackContent(it, onReviewClick, onLessonReviewClick, onNotesClick) } }
 }
 
+/** O que a pessoa carrega: como está a memória, as próximas revisões, as notas e os materiais. */
 @Composable
 internal fun BackpackContent(
     uiState: BackpackUiState,
@@ -100,307 +75,260 @@ internal fun BackpackContent(
     onLessonReviewClick: (String) -> Unit,
     onNotesClick: (String) -> Unit,
 ) {
-    Box(
-        contentAlignment = Alignment.TopCenter,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BryqoTheme.colors.background),
+    Column(
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = BryqoLayout.readableWidth)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-        ) {
-            BackpackHeader(uiState.dueCount)
-            Spacer(Modifier.height(24.dp))
-            StatusCard(uiState, onReviewClick)
-            if (uiState.scheduled.isNotEmpty()) {
-                Spacer(Modifier.height(28.dp))
-                UpcomingReviews(uiState.scheduled, onLessonReviewClick)
+        Header(uiState.dueCount)
+        MemoryStatus(uiState, onReviewClick)
+        if (uiState.scheduled.isNotEmpty()) {
+            BryqoDivider()
+            UpcomingReviews(uiState.scheduled, onLessonReviewClick)
+        }
+        if (uiState.notes.isNotEmpty()) {
+            Column {
+                uiState.notes.forEach { unit ->
+                    BryqoDivider()
+                    NotesRow(unit) { onNotesClick(unit.unitId) }
+                }
             }
-            uiState.notes.forEach { unit ->
-                Spacer(Modifier.height(16.dp))
-                NotesCard(unit, onClick = { onNotesClick(unit.unitId) })
+        }
+        if (uiState.materials.isNotEmpty()) {
+            Column {
+                BryqoDivider()
+                BryqoRow(
+                    stringResource(R.string.feature_backpack_materials),
+                    detail = listed(uiState.materials),
+                    modifier = Modifier.semantics(mergeDescendants = true) {},
+                ) { BigNumber(uiState.materials.size.formatted(), isDue = true) }
             }
         }
     }
 }
 
 @Composable
-private fun BackpackHeader(dueCount: Int) {
+private fun Header(dueCount: Int) {
     val colors = BryqoTheme.colors
-    Row(verticalAlignment = Alignment.Bottom) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.feature_backpack_eyebrow).uppercase(),
-                style = MonoSmall,
-                color = BackpackColors.Eyebrow,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.feature_backpack_title),
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-                color = colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
-        val upToDate = dueCount == 0
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(bottom = 6.dp)
-                .background(BackpackColors.Chip, CircleShape)
-                .border(1.dp, colors.border, CircleShape)
-                .padding(start = 8.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
-        ) {
+    val isUpToDate = dueCount == 0
+    val tint = if (isUpToDate) colors.success else colors.sun
+    val status: @Composable () -> Unit = {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(
-                if (upToDate) Icons.Rounded.Verified else Icons.Rounded.Replay,
+                if (isUpToDate) Icons.Rounded.Verified else Icons.Rounded.Replay,
                 contentDescription = null,
-                tint = if (upToDate) colors.primary else colors.sun,
+                tint = tint,
                 modifier = Modifier.size(18.dp),
             )
-            Spacer(Modifier.width(6.dp))
             Text(
-                if (upToDate) {
+                if (isUpToDate) {
                     stringResource(R.string.feature_backpack_up_to_date)
                 } else {
                     pluralStringResource(R.plurals.feature_backpack_due_chip, dueCount, dueCount)
                 },
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.textPrimary,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                color = tint,
             )
+        }
+    }
+    val title = stringResource(R.string.feature_backpack_title)
+    if (isLargeFont) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            BryqoScreenTitle(title)
+            status()
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BryqoScreenTitle(title, Modifier.weight(1f))
+            status()
         }
     }
 }
 
 /** Três situações: revisões vencidas, tudo em dia, ou mochila ainda vazia. */
 @Composable
-private fun StatusCard(uiState: BackpackUiState, onReviewClick: () -> Unit) {
-    val colors = BryqoTheme.colors
-    val shape = RoundedCornerShape(20.dp)
+private fun MemoryStatus(uiState: BackpackUiState, onReviewClick: () -> Unit) {
     val due = uiState.dueCount
-    val empty = uiState.scheduled.isEmpty()
-    val (icon, tint, box) = when {
-        due > 0 -> Triple(Icons.Rounded.Replay, colors.sun, BackpackColors.NotesBox)
-        empty -> Triple(Icons.Rounded.Backpack, colors.textSecondary, BackpackColors.IconBox)
-        else -> Triple(Icons.Rounded.Psychology, colors.primary, BackpackColors.SuccessBox)
+    val next = uiState.scheduled.firstOrNull()
+    val title: String
+    val message: String
+    val mood: BrixMood
+    when {
+        due > 0 -> {
+            title = pluralStringResource(R.plurals.feature_backpack_due_title, due, due)
+            message = stringResource(R.string.feature_backpack_due_description)
+            mood = BrixMood.THINKING
+        }
+        next == null -> {
+            title = stringResource(R.string.feature_backpack_empty_title)
+            message = stringResource(R.string.feature_backpack_empty_description)
+            mood = BrixMood.NEUTRAL
+        }
+        else -> {
+            title = stringResource(R.string.feature_backpack_strong_title)
+            message = stringResource(
+                R.string.feature_backpack_strong_description,
+                relativeDay(next).lowercase(PtBr),
+            )
+            mood = BrixMood.HAPPY
+        }
     }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colors.surface, shape)
-            .border(1.dp, if (due > 0) colors.sun.copy(alpha = 0.4f) else BackpackColors.SuccessBorder, shape)
-            .padding(20.dp),
-    ) {
-        Row {
-            IconBox(icon, tint, box, size = 48.dp)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    when {
-                        due > 0 -> pluralStringResource(R.plurals.feature_backpack_due_title, due, due)
-                        empty -> stringResource(R.string.feature_backpack_empty_title)
-                        else -> stringResource(R.string.feature_backpack_strong_title)
-                    },
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp),
-                    color = colors.textPrimary,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    stringResource(
-                        when {
-                            due > 0 -> R.string.feature_backpack_due_description
-                            empty -> R.string.feature_backpack_empty_description
-                            else -> R.string.feature_backpack_strong_description
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textSecondary,
-                )
+    val texts: @Composable (Modifier) -> Unit = {
+        Column(it.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = BryqoTheme.colors.textPrimary)
+            Text(
+                message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = BryqoTheme.colors.textSecondary,
+            )
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (isHugeFont) {
+            BrixAvatar(mood = mood, size = 84.dp)
+            texts(Modifier)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                BrixAvatar(mood = mood, size = 84.dp)
+                texts(Modifier.weight(1f))
             }
         }
-        if (due > 0) {
-            Spacer(Modifier.height(18.dp))
-            BryqoPrimaryButton(text = stringResource(R.string.feature_backpack_due_action), onClick = onReviewClick)
-        }
+        if (due > 0) BryqoPrimaryButton(stringResource(R.string.feature_backpack_due_action), onReviewClick)
     }
 }
 
 @Composable
 private fun UpcomingReviews(reviews: List<ScheduledReview>, onLessonReviewClick: (String) -> Unit) {
-    val colors = BryqoTheme.colors
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(R.string.feature_backpack_upcoming),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
-            color = colors.textPrimary,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { heading() },
-        )
+    val title = stringResource(R.string.feature_backpack_upcoming)
+    val count: @Composable () -> Unit = {
         Text(
             pluralStringResource(R.plurals.feature_backpack_scheduled_count, reviews.size, reviews.size),
-            style = MonoSmall,
-            color = colors.textSecondary,
+            style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp),
+            color = BryqoTheme.colors.textSecondary,
         )
     }
-    Spacer(Modifier.height(12.dp))
-    val shape = RoundedCornerShape(20.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.dp, colors.border, shape),
-    ) {
+    Column {
+        if (isLargeFont) {
+            BryqoSectionTitle(title)
+            count()
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BryqoSectionTitle(title, Modifier.weight(1f))
+                count()
+            }
+        }
         reviews.forEachIndexed { index, review ->
-            if (index > 0) HorizontalDivider(color = BackpackColors.Divider)
+            if (index > 0) BryqoDivider()
             ReviewRow(review, onClick = { onLessonReviewClick(review.lessonId) })
         }
     }
 }
 
-/** Uma revisão vencida já pode ser feita; as futuras só informam a data. */
+/** Só uma revisão vencida abre: refazer antes da hora estragaria o intervalo do SM-2. */
 @Composable
 private fun ReviewRow(review: ScheduledReview, onClick: () -> Unit) {
     val colors = BryqoTheme.colors
-    val due = review.daysUntil <= 0
-    val whenText = relativeDay(review.daysUntil)
-    val dateText = stringResource(R.string.feature_backpack_review_date, whenText, review.date.format(DateFormat))
-    val description =
-        stringResource(R.string.feature_backpack_review_a11y, review.lessonTitle, dateText, review.strength)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (due) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(16.dp)
-            .clearAndSetSemantics { contentDescription = description },
-    ) {
-        IconBox(
-            Icons.Rounded.CalendarMonth,
-            if (due) colors.sun else BackpackColors.Calendar,
-            BackpackColors.IconBox,
-            40.dp,
-        )
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                review.lessonTitle,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                dateText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (due) colors.sun else colors.textSecondary,
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        StrengthBadge(review.strength)
+    val whenText = relativeDay(review)
+    val detail = if (review.isDue) {
+        whenText
+    } else {
+        stringResource(R.string.feature_backpack_review_date, whenText, review.date.format(DateFormat))
     }
-}
-
-@Composable
-private fun StrengthBadge(strength: Int) {
-    val colors = BryqoTheme.colors
-    val tint = when {
-        strength >= 80 -> colors.primary
-        strength >= 50 -> colors.sun
-        else -> colors.coral
-    }
-    Text(
-        stringResource(R.string.feature_backpack_strength, strength),
-        style = MonoSmall.copy(fontSize = 11.sp, letterSpacing = 0.5.sp),
-        color = tint,
-        modifier = Modifier
-            .background(BackpackColors.Chip, RoundedCornerShape(8.dp))
-            .border(1.dp, BackpackColors.StrengthBorder, RoundedCornerShape(8.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+    val description = stringResource(R.string.feature_backpack_review_a11y, review.lessonTitle, detail, review.strength)
+    BryqoRow(
+        title = review.lessonTitle,
+        detail = detail,
+        onClick = if (review.isDue) onClick else null,
+        leading = {
+            Spacer(Modifier.size(9.dp).background(if (review.isDue) colors.sun else colors.river, CircleShape))
+        },
+        trailing = { BigNumber(stringResource(R.string.feature_backpack_strength, review.strength), review.isDue) },
+        modifier = Modifier.clearAndSetSemantics {
+            contentDescription = description
+            if (review.isDue) {
+                onClick {
+                    onClick()
+                    true
+                }
+            }
+        },
     )
 }
 
 @Composable
-private fun NotesCard(unit: UnitNotes, onClick: () -> Unit) {
+private fun BigNumber(text: String, isDue: Boolean) {
+    Text(
+        text,
+        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+        color = if (isDue) BryqoTheme.colors.sun else BryqoTheme.colors.success,
+    )
+}
+
+@Composable
+private fun NotesRow(unit: UnitNotes, onClick: () -> Unit) {
     val colors = BryqoTheme.colors
-    val shape = RoundedCornerShape(20.dp)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.dp, colors.border, shape)
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-    ) {
-        IconBox(Icons.AutoMirrored.Rounded.MenuBook, colors.sun, BackpackColors.NotesBox, 40.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.feature_backpack_notes_title, unit.unitTitle),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
-                color = colors.textPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+    BryqoRow(
+        title = stringResource(R.string.feature_backpack_notes_title, unit.unitTitle),
+        detail = pluralStringResource(R.plurals.feature_backpack_notes_count, unit.notes.size, unit.notes.size),
+        onClick = onClick,
+        leading = {
+            Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = colors.sun)
+        },
+        trailing = {
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = colors.textSecondary,
             )
-            Text(
-                pluralStringResource(R.plurals.feature_backpack_notes_count, unit.notes.size, unit.notes.size),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
-            )
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textPrimary)
-    }
+        },
+    )
 }
 
 @Composable
-internal fun IconBox(icon: ImageVector, tint: Color, background: Color, size: Dp) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(size)
-            .background(background, RoundedCornerShape(size * 0.3f)),
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.5f))
-    }
+private fun relativeDay(review: ScheduledReview): String = when {
+    review.isDue -> stringResource(R.string.feature_backpack_available)
+    review.daysUntil <= 0 -> stringResource(R.string.feature_backpack_today)
+    review.daysUntil == 1 -> stringResource(R.string.feature_backpack_tomorrow)
+    else -> pluralStringResource(R.plurals.feature_backpack_in_days, review.daysUntil, review.daysUntil)
 }
 
+/** "Madeira, Pedra e Corda". */
 @Composable
-private fun relativeDay(daysUntil: Int): String = when {
-    daysUntil < 0 -> stringResource(R.string.feature_backpack_overdue)
-    daysUntil == 0 -> stringResource(R.string.feature_backpack_today)
-    daysUntil == 1 -> stringResource(R.string.feature_backpack_tomorrow)
-    else -> pluralStringResource(R.plurals.feature_backpack_in_days, daysUntil, daysUntil)
+private fun listed(names: List<String>): String = if (names.size < 2) {
+    names.joinToString()
+} else {
+    stringResource(R.string.feature_backpack_list_and, names.dropLast(1).joinToString(), names.last())
 }
 
 @Preview(widthDp = 390, heightDp = 860)
+@Preview(widthDp = 360, heightDp = 1500, fontScale = 2f)
 @Composable
 private fun BackpackPreview() {
     val tomorrow = LocalDate.of(2026, 11, 3)
     BryqoTheme {
-        BackpackContent(
-            BackpackUiState(
-                dueCount = 0,
-                scheduled = listOf(
-                    ScheduledReview("l1", "Instruções Precisas", tomorrow, 1, 100),
-                    ScheduledReview("l2", "Decisões e Condições", tomorrow, 1, 100),
-                ),
-                notes = listOf(
-                    UnitNotes(
-                        "u1",
-                        "Lógica",
-                        listOf(Note("Instruções Precisas", "Precisão é tudo", "…"), Note("Decisões", "Se, senão", "…")),
+        BryqoScreen {
+            BackpackContent(
+                BackpackUiState(
+                    dueCount = 1,
+                    scheduled = listOf(
+                        ScheduledReview("l1", "Instruções Precisas", tomorrow, 0, 100, isDue = true),
+                        ScheduledReview("l2", "Decisões e Condições", tomorrow, 1, 100, isDue = false),
                     ),
+                    notes = listOf(
+                        UnitNotes(
+                            "u1",
+                            "Lógica de Programação",
+                            listOf(
+                                Note("Instruções Precisas", "Precisão é tudo", "…"),
+                                Note("Decisões", "Se, senão", "…"),
+                            ),
+                        ),
+                    ),
+                    materials = listOf("Pedra", "Madeira"),
                 ),
-            ),
-            onReviewClick = {},
-            onLessonReviewClick = {},
-            onNotesClick = {},
-        )
+                onReviewClick = {},
+                onLessonReviewClick = {},
+                onNotesClick = {},
+            )
+        }
     }
 }
