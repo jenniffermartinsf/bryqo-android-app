@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.jenniffermartinsf.bryqo.feature.valley"
 }
+
+dependencies {
+    implementation(projects.core.scene)
+}
