@@ -3,9 +3,8 @@ package com.jenniffermartinsf.bryqo.feature.review
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.RippleDrawable
-import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +13,7 @@ import android.widget.TextView
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.ViewCompat
+import androidx.core.view.isInvisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -64,67 +64,56 @@ private object AgendaDiff : DiffUtil.ItemCallback<AgendaItem>() {
     override fun areContentsTheSame(oldItem: AgendaItem, newItem: AgendaItem): Boolean = oldItem == newItem
 }
 
-private class HeaderHolder(context: Context, private val palette: BryqoColors) :
-    RecyclerView.ViewHolder(LinearLayout(context)) {
-    private val title = text(context, 18f, palette.textPrimary, bold = true)
-    private val count = text(context, 13f, palette.textSecondary).apply { typeface = Typeface.MONOSPACE }
-
+private class HeaderHolder(context: Context, palette: BryqoColors) :
+    RecyclerView.ViewHolder(text(context, 20f, palette.textPrimary, bold = true)) {
     init {
-        (itemView as LinearLayout).apply {
-            layoutParams = rowParams(top = dp(24), bottom = dp(12))
-            gravity = Gravity.CENTER_VERTICAL
-            addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(count)
-        }
+        itemView.layoutParams = rowParams(top = itemView.dp(28), bottom = itemView.dp(4))
         ViewCompat.setAccessibilityHeading(itemView, true)
     }
 
-    fun bind(item: AgendaItem.Header) {
-        title.setText(item.section.title)
-        title.setTextColor((if (item.section == AgendaSection.NOW) palette.sun else palette.textPrimary).toArgb())
-        count.text = String.format(PtBr, "%d", item.count)
-        itemView.contentDescription =
-            itemView.context.getString(R.string.feature_review_header_a11y, title.text, item.count)
-    }
+    fun bind(item: AgendaItem.Header) = (itemView as TextView).setText(item.section.title)
 }
 
 /** Só uma revisão vencida abre: refazer antes da hora estragaria o intervalo do SM-2. */
 private class ReviewHolder(context: Context, private val palette: BryqoColors, onLessonClick: (String) -> Unit) :
     RecyclerView.ViewHolder(LinearLayout(context)) {
-    private val mark = View(context)
-    private val title = text(context, 17f, palette.textPrimary, bold = true).apply {
-        maxLines = 2
-        ellipsize = TextUtils.TruncateAt.END
-    }
-    private val detail = text(context, 14f, palette.textSecondary)
-    private val strength = text(context, 12f, palette.primary).apply { typeface = Typeface.MONOSPACE }
+    private val divider = View(context).apply { setBackgroundColor(palette.border.toArgb()) }
+    private val title = text(context, 17f, palette.textPrimary, bold = true)
+    private val detail = text(context, 15f, palette.textSecondary)
+    private val strength = text(context, 22f, palette.success, bold = true).apply { fontFeatureSettings = "tnum" }
     private var item: AgendaItem.Review? = null
 
     init {
-        val shape = GradientDrawable().apply {
-            cornerRadius = itemView.dp(16).toFloat()
-            setColor(palette.surface.toArgb())
-            setStroke(itemView.dp(1), palette.border.toArgb())
-        }
+        val isHugeFont = context.resources.configuration.fontScale >= HUGE_FONT
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(title)
             addView(detail, matchWidth().apply { topMargin = dp(2) })
         }
+        // Com a letra muito grande, a porcentagem desce para baixo do texto.
+        val row = LinearLayout(context).apply {
+            orientation = if (isHugeFont) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            gravity = if (isHugeFont) Gravity.START else Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+            setPadding(0, dp(14), 0, dp(14))
+            addView(texts, if (isHugeFont) matchWidth() else LinearLayout.LayoutParams(0, WRAP, 1f))
+            addView(
+                strength,
+                LinearLayout.LayoutParams(WRAP, WRAP).apply {
+                    if (isHugeFont) topMargin = dp(8) else marginStart = dp(12)
+                },
+            )
+        }
         (itemView as LinearLayout).apply {
-            layoutParams = rowParams(bottom = dp(8))
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(64)
-            setPadding(dp(14), dp(12), dp(14), dp(12))
+            orientation = LinearLayout.VERTICAL
+            layoutParams = rowParams()
             background = RippleDrawable(
                 ColorStateList.valueOf(palette.textPrimary.copy(alpha = 0.12f).toArgb()),
-                shape,
                 null,
+                ColorDrawable(Color.White.toArgb()),
             )
-            // Um tronquinho em pé: cheio na cor do sol quando é a hora de revisar.
-            addView(mark, LinearLayout.LayoutParams(dp(5), dp(36)).apply { marginEnd = dp(14) })
-            addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(strength, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = dp(12) })
+            addView(divider, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+            addView(row, matchWidth())
             setOnClickListener { item?.let { onLessonClick(it.lessonId) } }
         }
     }
@@ -133,21 +122,12 @@ private class ReviewHolder(context: Context, private val palette: BryqoColors, o
         item = review
         val context = itemView.context
         val due = review.section == AgendaSection.NOW
+        // A linha fina separa uma revisão da outra: a primeira do grupo já tem o título em cima.
+        divider.isInvisible = review.isFirst
         title.text = review.lessonTitle
         detail.text = context.getString(R.string.feature_review_row_detail, review.unitTitle, review.whenText(context))
-        detail.setTextColor((if (due) palette.sun else palette.textSecondary).toArgb())
         strength.text = context.getString(R.string.feature_review_strength, review.strength)
-        strength.setTextColor(
-            when {
-                review.strength >= 80 -> palette.primary
-                review.strength >= 50 -> palette.sun
-                else -> palette.coral
-            }.toArgb(),
-        )
-        mark.background = GradientDrawable().apply {
-            cornerRadius = itemView.dp(3).toFloat()
-            setColor((if (due) palette.sun else palette.wood).toArgb())
-        }
+        strength.setTextColor((if (due) palette.sun else palette.success).toArgb())
         itemView.isClickable = due
         itemView.isFocusable = due
         itemView.contentDescription =
@@ -155,6 +135,7 @@ private class ReviewHolder(context: Context, private val palette: BryqoColors, o
     }
 }
 
+private const val HUGE_FONT = 1.6f
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 private val PtBr = Locale.forLanguageTag("pt-BR")
 private val Hour = DateTimeFormatter.ofPattern("HH:mm", PtBr)
