@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
+import com.jenniffermartinsf.bryqo.domain.analytics.UsageAnalytics
 import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
 import com.jenniffermartinsf.bryqo.domain.learning.StudyPlan
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
@@ -13,6 +14,7 @@ import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteOnboardingUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -21,6 +23,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
@@ -32,13 +35,22 @@ import kotlinx.coroutines.launch
 class OnboardingViewModel @Inject constructor(
     private val completeOnboarding: CompleteOnboardingUseCase,
     contentRepository: ContentRepository,
+    progressRepository: ProgressRepository,
+    private val analytics: UsageAnalytics,
     private val clock: Clock,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(restore())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
 
+    private val viewedSteps = mutableSetOf<OnboardingStep>()
+
     init {
+        viewModelScope.launch {
+            // Quem está revendo o onboarding já disse o nome: ele vem preenchido.
+            val known = progressRepository.userState.first().profile?.displayName ?: return@launch
+            update { if (it.name.isEmpty()) it.copy(name = known) else it }
+        }
         viewModelScope.launch {
             contentRepository.units.collect { units ->
                 update { state -> state.copy(units = units.filter { it.track.id == Track.Base.id }) }
@@ -58,6 +70,14 @@ class OnboardingViewModel @Inject constructor(
     fun onObstacleSelect(obstacle: LearningObstacle) = update { it.copy(obstacle = obstacle) }
 
     fun onDemoAnswer(answer: BinarySearchChoice) = update { it.copy(demo = it.demo.answer(answer)) }
+
+    /** Pula só o jogo. As perguntas ficam: é delas que o plano é feito. */
+    fun onDemoSkip() = update { it.copy(step = OnboardingStep.EXPERIENCE) }
+
+    /** Cada passo conta uma vez: voltar ou girar a tela não é outra visita. */
+    fun onStepViewed(step: OnboardingStep) {
+        if (viewedSteps.add(step)) analytics.onboardingStepViewed(step.number, step.name.lowercase())
+    }
 
     fun onDemoRestart() = update { it.copy(demo = NumberGuess()) }
 
@@ -89,6 +109,7 @@ class OnboardingViewModel @Inject constructor(
                 obstacle = obstacle,
                 dailyGoal = state.dailyGoal,
             )
+            update { it.copy(isFinished = true) }
         }
     }
 
@@ -163,6 +184,8 @@ data class OnboardingUiState(
     val units: List<LearningUnit> = emptyList(),
     val today: LocalDate = LocalDate.now(),
     val isSaving: Boolean = false,
+    /** O plano já está salvo. */
+    val isFinished: Boolean = false,
 ) {
     /** O nome como vai ser salvo; é o que o plano mostra. */
     val displayName: String get() = DisplayName.sanitize(name)

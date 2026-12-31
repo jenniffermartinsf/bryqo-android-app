@@ -4,31 +4,34 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoButtonState
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextButton
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
@@ -37,11 +40,27 @@ import com.jenniffermartinsf.bryqo.domain.model.Experience
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 
+/**
+ * Os dez passos que terminam no plano da pessoa. Com [onSignInClick] nulo, é alguém revendo o onboarding
+ * pelo Perfil: o plano antigo vale até o novo ficar pronto, e [onFinished] avisa quando isso acontece.
+ */
 @Composable
-internal fun OnboardingScreen(onSignInClick: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
+internal fun OnboardingScreen(
+    onSignInClick: (() -> Unit)?,
+    onFinished: () -> Unit = {},
+    viewModel: OnboardingViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    // O voltar do sistema volta um passo; no primeiro, sai do app como de costume.
+    val isFirstTime = onSignInClick != null
+    // O voltar do sistema volta um passo; no primeiro, sai da tela como de costume.
     BackHandler(enabled = uiState.step != OnboardingStep.PROMISE, onBack = viewModel::onBack)
+    LaunchedEffect(uiState.step) {
+        if (isFirstTime) viewModel.onStepViewed(uiState.step)
+    }
+    val currentOnFinished by rememberUpdatedState(onFinished)
+    LaunchedEffect(uiState.isFinished) {
+        if (uiState.isFinished) currentOnFinished()
+    }
     OnboardingContent(
         uiState = uiState,
         actions = OnboardingActions(
@@ -51,6 +70,7 @@ internal fun OnboardingScreen(onSignInClick: () -> Unit, viewModel: OnboardingVi
             onObstacleSelect = viewModel::onObstacleSelect,
             onDemoAnswer = viewModel::onDemoAnswer,
             onDemoRestart = viewModel::onDemoRestart,
+            onDemoSkip = viewModel::onDemoSkip,
             onDailyGoalSelect = viewModel::onDailyGoalSelect,
             onBack = viewModel::onBack,
             onContinue = viewModel::onContinue,
@@ -66,56 +86,72 @@ internal data class OnboardingActions(
     val onObstacleSelect: (LearningObstacle) -> Unit = {},
     val onDemoAnswer: (BinarySearchChoice) -> Unit = {},
     val onDemoRestart: () -> Unit = {},
+    val onDemoSkip: () -> Unit = {},
     val onDailyGoalSelect: (DailyGoal) -> Unit = {},
     val onBack: () -> Unit = {},
     val onContinue: () -> Unit = {},
-    val onSignInClick: () -> Unit = {},
+    val onSignInClick: (() -> Unit)? = {},
 )
 
 @Composable
 internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingActions) {
+    val isPromise = uiState.step == OnboardingStep.PROMISE
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .background(BryqoTheme.colors.background),
+            .background(BryqoTheme.colors.background)
+            // A cena da promessa passa por baixo da barra de status; os outros passos, não.
+            .then(if (isPromise) Modifier else Modifier.statusBarsPadding()),
     ) {
-        // No tablet, a coluna fica com largura de leitura no centro.
-        val isPromise = uiState.step == OnboardingStep.PROMISE
-        Column(Modifier.widthIn(max = BryqoLayout.readableWidth).weight(1f)) {
-            if (isPromise) {
-                // A primeira tela tem uma promessa e um botão: nada mais disputa a atenção.
-                Spacer(Modifier.height(16.dp))
-            } else {
-                StepTopBar(step = uiState.step, onBack = actions.onBack)
-            }
-            AnimatedContent(
-                targetState = uiState.step,
-                transitionSpec = { stepTransition() },
-                label = "onboardingStep",
-                modifier = Modifier.weight(1f),
-            ) { step ->
+        // No tablet, tudo menos a cena fica com largura de leitura no centro.
+        val readable = Modifier.widthIn(max = BryqoLayout.readableWidth).fillMaxWidth()
+        if (!isPromise) {
+            Box(readable) { StepTopBar(step = uiState.step, onBack = actions.onBack) }
+        }
+        AnimatedContent(
+            targetState = uiState.step,
+            transitionSpec = { stepTransition() },
+            contentAlignment = Alignment.TopCenter,
+            label = "onboardingStep",
+            modifier = Modifier.weight(1f),
+        ) { step ->
+            val pane = stringResource(
+                R.string.feature_onboarding_progress_description,
+                step.number,
+                OnboardingStep.count,
+            )
+            Box(
+                (if (step == OnboardingStep.PROMISE) Modifier.fillMaxSize() else readable)
+                    .semantics { paneTitle = pane },
+            ) {
                 StepContent(step, uiState, actions)
             }
-            val buttonModifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = if (isPromise) 4.dp else 24.dp)
+        }
+        val signIn = actions.onSignInClick.takeIf { isPromise }
+        Column(
+            readable
+                .padding(horizontal = BryqoTheme.spacing.xl)
+                .padding(
+                    top = BryqoTheme.spacing.sm,
+                    bottom = if (signIn != null) BryqoTheme.spacing.sm else BryqoTheme.spacing.xl,
+                ),
+        ) {
             if (uiState.step == OnboardingStep.DEMO && !uiState.demo.isFound) {
                 // Durante a brincadeira, as respostas ocupam o lugar do botão: uma decisão por vez.
-                DemoControls(uiState.demo, actions.onDemoAnswer, actions.onDemoRestart, buttonModifier)
+                DemoControls(uiState.demo, actions.onDemoAnswer, actions.onDemoRestart)
             } else {
                 BryqoPrimaryButton(
                     text = stringResource(uiState.step.buttonLabel),
                     onClick = actions.onContinue,
-                    enabled = uiState.canContinue,
-                    trailingIcon = Icons.AutoMirrored.Rounded.ArrowForward,
-                    modifier = buttonModifier,
+                    state = buttonState(uiState),
                 )
             }
-            if (isPromise) {
-                SignInLink(
-                    onClick = actions.onSignInClick,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
+            if (signIn != null) {
+                BryqoTextButton(
+                    stringResource(R.string.feature_onboarding_sign_in),
+                    onClick = signIn,
+                    modifier = Modifier.padding(top = BryqoTheme.spacing.sm),
                 )
             }
         }
@@ -125,7 +161,7 @@ internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingAc
 @Composable
 private fun StepContent(step: OnboardingStep, uiState: OnboardingUiState, actions: OnboardingActions) {
     when (step) {
-        OnboardingStep.PROMISE -> PromiseStep()
+        OnboardingStep.PROMISE -> PromiseStep(onSkip = actions.onDemoSkip)
         OnboardingStep.DEMO -> DemoStep(uiState.demo)
         OnboardingStep.REVEAL -> RevealStep(uiState.demo)
         OnboardingStep.EXPERIENCE -> ExperienceStep(uiState.experience, actions.onExperienceSelect)
@@ -146,12 +182,27 @@ private val OnboardingStep.buttonLabel: Int
         else -> R.string.feature_onboarding_continue
     }
 
-/** Avançar desliza da direita; voltar, da esquerda. */
+/** Enquanto falta uma resposta, o botão diz qual. */
+@Composable
+private fun buttonState(uiState: OnboardingUiState): BryqoButtonState = when {
+    uiState.isSaving -> BryqoButtonState.Loading
+    uiState.canContinue -> BryqoButtonState.Normal
+    else -> BryqoButtonState.Disabled(
+        stringResource(
+            if (uiState.step == OnboardingStep.NAME) {
+                R.string.feature_onboarding_missing_name
+            } else {
+                R.string.feature_onboarding_missing_choice
+            },
+        ),
+    )
+}
+
+/** O passo novo entra do lado de onde vem; o antigo some depressa, para os textos não se misturarem. */
 private fun AnimatedContentTransitionScope<OnboardingStep>.stepTransition(): ContentTransform {
-    val forward = targetState.ordinal > initialState.ordinal
-    val direction = if (forward) 1 else -1
-    return (slideInHorizontally { width -> direction * width / 4 } + fadeIn()) togetherWith
-        (slideOutHorizontally { width -> -direction * width / 4 } + fadeOut())
+    val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+    return (slideInHorizontally(tween(280)) { width -> direction * width / 4 } + fadeIn(tween(280))) togetherWith
+        fadeOut(tween(100))
 }
 
 @Preview(widthDp = 390, heightDp = 884)
