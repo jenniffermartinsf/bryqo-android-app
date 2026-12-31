@@ -47,12 +47,18 @@ class PracticeViewModel @Inject constructor(
         firmed.clear()
         _uiState.value = PracticeUiState.Loading
         viewModelScope.launch {
-            val (questions, challenge) =
+            val training =
                 reviewLessonId?.let { Training(startPractice.review(it), challenge = null) } ?: startPractice.training()
-            _uiState.value = if (questions.isEmpty()) {
+            _uiState.value = if (training.questions.isEmpty()) {
                 PracticeUiState.NoQuestions(reviewLessonId)
             } else {
-                PracticeUiState.InProgress(PracticeSession(questions), titles(), challengeId = challenge?.id)
+                PracticeUiState.InProgress(
+                    session = PracticeSession(training.questions),
+                    lessonTitles = titles(),
+                    challengeId = training.challenge?.id,
+                    isReview = reviewLessonId != null,
+                    xpPerCorrect = training.xpPerCorrect,
+                )
             }
         }
     }
@@ -104,6 +110,7 @@ class PracticeViewModel @Inject constructor(
                     xpEarned = if (session.mistakeCount == 0) GamificationRules.REVIEW_XP else 0,
                     firmed = firmed.toList(),
                     reviewedLessonId = lessonId,
+                    reviewedLessonTitle = titles()[lessonId],
                 )
             } else {
                 val result = completeTraining(session.correctCount)
@@ -145,6 +152,9 @@ sealed interface PracticeUiState {
         val lessonTitles: Map<String, String>,
         /** O desafio que vem depois das perguntas do treino, se houver. */
         val challengeId: String? = null,
+        val isReview: Boolean = false,
+        /** Quanto vale cada acerto; zero quando não há XP a ganhar. */
+        val xpPerCorrect: Int = 0,
     ) : PracticeUiState {
         val stepCount: Int get() = session.questions.size + if (challengeId == null) 0 else 1
     }
@@ -163,5 +173,6 @@ sealed interface PracticeUiState {
         val challengeSolved: Boolean = false,
         /** Só na revisão: a lição que dá para reler. */
         val reviewedLessonId: String? = null,
+        val reviewedLessonTitle: String? = null,
     ) : PracticeUiState
 }

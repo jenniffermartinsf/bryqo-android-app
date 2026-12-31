@@ -21,6 +21,7 @@ import com.jenniffermartinsf.bryqo.domain.usecase.CompleteTrainingUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.ObserveWorkshopUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.StartPracticeUseCase
 import java.time.Duration
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -165,5 +166,14 @@ class PracticeViewModelTest {
 
         val done = viewModel.uiState.value as PracticeUiState.Completed
         assertEquals(listOf(FirmedConcept("Lição l1", MasteryLevel.UNDERSTAND)), done.firmed)
+    }
+
+    @Test
+    fun `an answer shows its xp only in the trainings of the day that give it`() {
+        val state = { viewModel().uiState.value as PracticeUiState.InProgress }
+        assertEquals(3, state().xpPerCorrect)
+        practice.trainingsState.value = mapOf(LocalDate.now(clock) to 4)
+        assertEquals(0, state().xpPerCorrect)
+        assertEquals(0, (viewModel("l1").uiState.value as PracticeUiState.InProgress).xpPerCorrect)
     }
 }

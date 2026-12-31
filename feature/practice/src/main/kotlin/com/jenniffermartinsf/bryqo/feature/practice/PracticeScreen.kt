@@ -6,34 +6,26 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,14 +33,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,9 +45,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoAnswerFeedback
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoButtonState
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoCloseButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoCodeBlock
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoOption
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoOptionState
@@ -66,7 +56,12 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPlaceholder
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoProgressBar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreen
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSecondaryButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTopicTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTrueFalseOption
+import com.jenniffermartinsf.bryqo.core.designsystem.component.RiverScene
+import com.jenniffermartinsf.bryqo.core.designsystem.component.RiverStopStatus
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
+import com.jenniffermartinsf.bryqo.core.designsystem.component.shake
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.model.Exercise
@@ -75,8 +70,6 @@ import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
 import com.jenniffermartinsf.bryqo.feature.practice.challenge.ChallengeOutcome
 import com.jenniffermartinsf.bryqo.feature.practice.challenge.ChallengeScreen
-
-private val MonoLabel = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, letterSpacing = 1.sp)
 
 @Composable
 internal fun PracticeScreen(
@@ -127,16 +120,15 @@ internal fun PracticeContent(uiState: PracticeUiState, actions: PracticeActions)
             Loading()
         } else {
             BryqoScreen {
-                Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    BryqoPlaceholder(
-                        title = stringResource(R.string.feature_practice_empty_title),
-                        description = stringResource(R.string.feature_practice_empty_detail),
-                    ) { BryqoPrimaryButton(stringResource(R.string.feature_practice_close), actions.onClose) }
-                }
+                BryqoPlaceholder(
+                    title = stringResource(R.string.feature_practice_empty_title),
+                    description = stringResource(R.string.feature_practice_empty_detail),
+                    modifier = Modifier.align(Alignment.Center),
+                ) { BryqoPrimaryButton(stringResource(R.string.feature_practice_close), actions.onClose) }
             }
         }
         is PracticeUiState.InProgress -> InProgress(uiState, actions)
-        is PracticeUiState.Completed -> Completed(uiState, actions)
+        is PracticeUiState.Completed -> PracticeCompletion(uiState, actions)
     }
 }
 
@@ -149,59 +141,138 @@ private fun Loading() {
 @Composable
 private fun InProgress(state: PracticeUiState.InProgress, actions: PracticeActions) {
     val session = state.session
-    val isLastStep = session.isLast && state.challengeId == null
     val haptics = LocalHapticFeedback.current
+    // O erro vibra junto com o tremor da pergunta.
     LaunchedEffect(session.index, session.hasAnswered) {
-        if (session.hasAnswered) {
-            haptics.performHapticFeedback(
-                if (session.isCorrect) HapticFeedbackType.Confirm else HapticFeedbackType.Reject,
-            )
-        }
+        if (session.hasAnswered && session.isCorrect) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
     }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
+    BoxWithConstraints(
+        Modifier
             .fillMaxSize()
             .background(BryqoTheme.colors.background)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
+            .statusBarsPadding(),
     ) {
-        Column(
-            Modifier
-                .widthIn(max = BryqoLayout.readableWidth)
-                .fillMaxWidth()
-                .weight(1f),
-        ) {
-            TopBar(session, state.stepCount, actions.onClose)
+        val riverHeight = (maxHeight * 0.23f).coerceIn(152.dp, 200.dp)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
+            TopBar(state, actions.onClose)
+            // A letra muito grande precisa do espaço do rio.
+            if (!isHugeFont) StepsRiver(state, Modifier.fillMaxWidth().height(riverHeight))
             AnimatedContent(
                 targetState = session.index,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 label = "question",
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.widthIn(max = BryqoLayout.readableWidth).fillMaxWidth().weight(1f),
             ) { index ->
                 // Durante a troca, a pergunta que sai não vira a próxima.
                 if (index == session.index) QuestionBody(state, actions.onSelect) else Box(Modifier.fillMaxSize())
             }
+            BottomArea(state, actions)
         }
-        AnimatedContent(
-            targetState = session.hasAnswered,
-            transitionSpec = { slideInVertically { it / 2 } + fadeIn() togetherWith fadeOut() },
-            label = "bottom",
-        ) { answered ->
-            if (answered) {
-                BryqoAnswerFeedback(
-                    correct = session.isCorrect,
-                    explanation = session.question.exercise.explanation,
-                    buttonText = stringResource(
-                        if (isLastStep) R.string.feature_practice_finish else R.string.feature_practice_continue,
-                    ),
-                    onContinue = actions.onAdvance,
-                )
-            } else {
+    }
+}
+
+@Composable
+private fun TopBar(state: PracticeUiState.InProgress, onClose: () -> Unit) {
+    val colors = BryqoTheme.colors
+    val step = state.session.index + 1
+    val description = stringResource(R.string.feature_practice_progress_a11y, step, state.stepCount)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .widthIn(max = BryqoLayout.readableWidth)
+            .fillMaxWidth()
+            .padding(start = 8.dp, end = 20.dp, top = 4.dp, bottom = 4.dp),
+    ) {
+        BryqoCloseButton(
+            stringResource(
+                if (state.isReview) R.string.feature_practice_review_exit else R.string.feature_practice_exit,
+            ),
+            onClose,
+        )
+        if (isHugeFont) {
+            BryqoProgressBar(
+                progress = state.session.index.toFloat() / state.stepCount,
+                height = 10.dp,
+                modifier = Modifier.weight(1f).clearAndSetSemantics {},
+            )
+        } else {
+            Text(
+                stringResource(
+                    if (state.isReview) R.string.feature_practice_review_title else R.string.feature_practice_title,
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+        }
+        Text(
+            stringResource(R.string.feature_practice_counter, step, state.stepCount),
+            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+            color = colors.textSecondary,
+            textAlign = TextAlign.End,
+            modifier = Modifier
+                .widthIn(min = 40.dp)
+                .clearAndSetSemantics { contentDescription = description },
+        )
+    }
+}
+
+/** Uma parada por pergunta e, no fim, a do desafio. O contador lá em cima já diz isso a quem não vê. */
+@Composable
+private fun StepsRiver(state: PracticeUiState.InProgress, modifier: Modifier) {
+    val session = state.session
+    RiverScene(
+        statuses = List(state.stepCount) {
+            when {
+                it < session.index -> RiverStopStatus.COMPLETED
+                it == session.index -> RiverStopStatus.AVAILABLE
+                else -> RiverStopStatus.LOCKED
+            }
+        },
+        selectedIndex = session.index,
+        mood = when {
+            !session.hasAnswered -> BrixMood.THINKING
+            session.isCorrect -> BrixMood.HAPPY
+            else -> BrixMood.SAD
+        },
+        cheers = session.correctCount,
+        modifier = modifier.clearAndSetSemantics {},
+    )
+}
+
+/** O botão de baixo ou, depois de verificar, o painel com a explicação. */
+@Composable
+private fun BottomArea(state: PracticeUiState.InProgress, actions: PracticeActions) {
+    val session = state.session
+    val isLastStep = session.isLast && state.challengeId == null
+    AnimatedContent(
+        targetState = session.hasAnswered,
+        transitionSpec = { slideInVertically { it / 2 } + fadeIn() togetherWith fadeOut() },
+        contentAlignment = Alignment.BottomCenter,
+        label = "bottom",
+    ) { answered ->
+        when {
+            // A troca ainda desenha o painel que está saindo.
+            answered != session.hasAnswered -> Box(Modifier.fillMaxWidth())
+            answered -> BryqoAnswerFeedback(
+                correct = session.isCorrect,
+                explanation = session.question.exercise.explanation,
+                buttonText = stringResource(
+                    if (isLastStep) R.string.feature_practice_finish else R.string.feature_practice_continue,
+                ),
+                onContinue = actions.onAdvance,
+            )
+            else -> Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
                 BryqoPrimaryButton(
                     text = stringResource(R.string.feature_practice_verify),
                     onClick = actions.onVerify,
-                    enabled = session.selectedOptionId != null,
+                    state = if (session.selectedOptionId == null) {
+                        BryqoButtonState.Disabled(stringResource(R.string.feature_practice_missing_choice))
+                    } else {
+                        BryqoButtonState.Normal
+                    },
                     modifier = Modifier
                         .widthIn(max = BryqoLayout.readableWidth)
                         .padding(horizontal = 20.dp, vertical = 16.dp),
@@ -212,81 +283,24 @@ private fun InProgress(state: PracticeUiState.InProgress, actions: PracticeActio
 }
 
 @Composable
-private fun TopBar(session: PracticeSession, stepCount: Int, onClose: () -> Unit) {
-    val colors = BryqoTheme.colors
-    val description =
-        stringResource(R.string.feature_practice_progress_a11y, session.index + 1, stepCount)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(start = 12.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-    ) {
-        IconButton(onClick = onClose) {
-            Box(Modifier.size(40.dp).background(colors.elevatedSurface, CircleShape), Alignment.Center) {
-                Icon(
-                    Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.feature_practice_exit),
-                    tint = colors.textPrimary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
-        Spacer(Modifier.width(8.dp))
-        BryqoProgressBar(
-            progress = (session.index + if (session.hasAnswered) 1 else 0).toFloat() / stepCount,
-            height = 10.dp,
-            modifier = Modifier
-                .weight(1f)
-                .clearAndSetSemantics { contentDescription = description },
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-            stringResource(R.string.feature_practice_counter, session.index + 1, stepCount),
-            style = MonoLabel,
-            color = colors.textSecondary,
-            modifier = Modifier.clearAndSetSemantics {},
-        )
-    }
-}
-
-@Composable
 private fun QuestionBody(state: PracticeUiState.InProgress, onSelect: (String) -> Unit) {
-    val colors = BryqoTheme.colors
     val session = state.session
     val question = session.question
     val exercise = question.exercise
-    val shape = RoundedCornerShape(20.dp)
     Column(
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .shake(session.hasAnswered && !session.isCorrect)
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Text(
-            stringResource(
-                R.string.feature_practice_question_label,
-                state.lessonTitles[question.lessonId].orEmpty(),
-                stringResource(question.level.label),
-            ).uppercase(),
-            style = MonoLabel,
-            color = colors.river,
-        )
-        Spacer(Modifier.height(14.dp))
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.surface, shape)
-                .border(1.dp, colors.border, shape)
-                .padding(20.dp),
-        ) {
-            Text(
-                exercise.prompt,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 26.sp),
-                color = colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
-            )
-            exercise.codeSnippet?.let { BryqoCodeBlock(it.code, it.language.wireValue) }
+        Kicker(state)
+        BryqoTopicTitle(exercise.prompt, size = 26.sp)
+        exercise.codeSnippet?.let { BryqoCodeBlock(it.code, it.language.wireValue) }
+        if (question.kind == PracticeQuestion.Kind.TRUE_FALSE) {
+            TrueFalse(session, onSelect)
+        } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.selectableGroup()) {
                 exercise.options.forEach { option ->
                     BryqoOption(
@@ -301,159 +315,72 @@ private fun QuestionBody(state: PracticeUiState.InProgress, onSelect: (String) -
     }
 }
 
-/** Depois de responder, a certa sempre aparece; a errada, só se foi a escolhida. */
-internal fun PracticeSession.optionState(optionId: String): BryqoOptionState = when {
-    !hasAnswered -> if (optionId == selectedOptionId) BryqoOptionState.SELECTED else BryqoOptionState.IDLE
-    optionId in question.exercise.correctOptionIds -> BryqoOptionState.CORRECT
-    optionId == selectedOptionId -> BryqoOptionState.WRONG
-    else -> BryqoOptionState.IDLE
-}
-
-private val MasteryLevel.label: Int
-    get() = when (this) {
-        MasteryLevel.UNDERSTAND -> R.string.feature_practice_level_understand
-        MasteryLevel.APPLY -> R.string.feature_practice_level_apply
-        MasteryLevel.INTERVIEW -> R.string.feature_practice_level_interview
-    }
-
+/** De que lição e nível é a pergunta e, enquanto o treino dá XP, quanto ela vale. */
 @Composable
-private fun Completed(state: PracticeUiState.Completed, actions: PracticeActions) {
-    val colors = BryqoTheme.colors
-    val isReview = state.reviewedLessonId != null
-    BryqoScreen {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 24.dp),
-            ) {
-                BrixAvatar(
-                    size = 140.dp,
-                    mood = if (state.correctCount * 2 >= state.questionCount) BrixMood.HAPPY else BrixMood.THINKING,
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    stringResource(
-                        if (isReview) R.string.feature_practice_review_done else R.string.feature_practice_done,
-                    ),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = colors.textPrimary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    pluralStringResource(
-                        R.plurals.feature_practice_score,
-                        state.correctCount,
-                        state.correctCount,
-                        state.questionCount,
-                    ),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.textSecondary,
-                    textAlign = TextAlign.Center,
-                )
-                if (state.challengeSolved) {
-                    Text(
-                        stringResource(R.string.feature_practice_training_challenge_solved),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colors.primary,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                Spacer(Modifier.height(24.dp))
-                Rewards(state)
-                state.firmed.forEach { concept ->
-                    Spacer(Modifier.height(12.dp))
-                    FirmedRow(concept)
-                }
-            }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            ) {
-                BryqoPrimaryButton(stringResource(R.string.feature_practice_close), actions.onClose)
-                val lessonId = state.reviewedLessonId
-                if (lessonId != null) {
-                    BryqoSecondaryButton(
-                        stringResource(R.string.feature_practice_read_lesson),
-                        onClick = { actions.onReadLesson(lessonId) },
-                    )
-                } else {
-                    TextButton(onClick = actions.onTrainMore, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.feature_practice_train_more), color = colors.river)
-                    }
-                }
-            }
+private fun Kicker(state: PracticeUiState.InProgress) {
+    val question = state.session.question
+    val style = MaterialTheme.typography.bodyMedium
+    FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(
+                R.string.feature_practice_kicker,
+                state.lessonTitles[question.lessonId].orEmpty(),
+                stringResource(question.level.label),
+            ),
+            style = style,
+            color = BryqoTheme.colors.river,
+        )
+        if (state.xpPerCorrect > 0) {
+            Text(
+                stringResource(R.string.feature_practice_xp, state.xpPerCorrect),
+                style = style.copy(fontWeight = FontWeight.Bold),
+                color = BryqoTheme.colors.sun,
+            )
         }
     }
 }
 
 @Composable
-private fun Rewards(state: PracticeUiState.Completed) {
-    val colors = BryqoTheme.colors
-    if (state.xpEarned > 0) {
-        Text(
-            stringResource(R.string.feature_practice_xp, state.xpEarned),
-            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black),
-            color = colors.sun,
-        )
-    } else if (state.isPastDailyReward) {
-        Text(
-            stringResource(R.string.feature_practice_no_more_xp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textSecondary,
-            textAlign = TextAlign.Center,
+private fun TrueFalse(session: PracticeSession, onSelect: (String) -> Unit) {
+    val options = session.question.exercise.options
+    val option: @Composable (Int, Modifier) -> Unit = { index, modifier ->
+        val option = options[index]
+        BryqoTrueFalseOption(
+            text = option.text,
+            isTrue = option.id == "true",
+            state = session.optionState(option.id),
+            enabled = !session.hasAnswered,
+            onClick = { onSelect(option.id) },
+            modifier = modifier,
         )
     }
-    state.streakDays?.let { days ->
-        Spacer(Modifier.height(4.dp))
-        Text(
-            pluralStringResource(R.plurals.feature_practice_streak, days, days),
-            style = MaterialTheme.typography.bodyLarge,
-            color = colors.coral,
-            textAlign = TextAlign.Center,
-        )
+    if (isHugeFont) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.selectableGroup()) {
+            options.indices.forEach { option(it, Modifier.fillMaxWidth()) }
+        }
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
+        ) {
+            options.indices.forEach { option(it, Modifier.weight(1f).fillMaxHeight()) }
+        }
     }
 }
 
-@Composable
-private fun FirmedRow(concept: FirmedConcept) {
-    val colors = BryqoTheme.colors
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(colors.selectedSurface, shape)
-            .border(1.dp, colors.primary.copy(alpha = 0.5f), shape)
-            .padding(16.dp),
-    ) {
-        Text(
-            stringResource(R.string.feature_practice_firmed_label).uppercase(),
-            style = MonoLabel,
-            color = colors.primary,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            stringResource(
-                R.string.feature_practice_firmed,
-                concept.lessonTitle,
-                stringResource(concept.level.label),
-            ),
-            style = MaterialTheme.typography.titleMedium,
-            color = colors.textPrimary,
-        )
+/** Depois de responder, a certa sempre aparece; a errada, só se foi a escolhida. */
+internal fun PracticeSession.optionState(optionId: String): BryqoOptionState = BryqoOptionState.of(
+    isSelected = optionId == selectedOptionId,
+    isCorrect = optionId in question.exercise.correctOptionIds,
+    hasAnswered = hasAnswered,
+)
+
+internal val MasteryLevel.label: Int
+    get() = when (this) {
+        MasteryLevel.UNDERSTAND -> R.string.feature_practice_level_understand
+        MasteryLevel.APPLY -> R.string.feature_practice_level_apply
+        MasteryLevel.INTERVIEW -> R.string.feature_practice_level_interview
     }
-}
 
 @Preview(widthDp = 390, heightDp = 860)
 @Composable
@@ -475,23 +402,8 @@ private fun QuestionPreview() {
             PracticeUiState.InProgress(
                 PracticeSession(listOf(question, question), selectedOptionId = "2", hasAnswered = true),
                 mapOf("l" to "Busca Linear"),
-            ),
-            PracticeActions(),
-        )
-    }
-}
-
-@Preview(widthDp = 390, heightDp = 860)
-@Composable
-private fun CompletedPreview() {
-    BryqoTheme {
-        PracticeContent(
-            PracticeUiState.Completed(
-                correctCount = 4,
-                questionCount = 5,
-                xpEarned = 12,
-                firmed = listOf(FirmedConcept("Busca Linear", MasteryLevel.UNDERSTAND)),
-                streakDays = 6,
+                challengeId = "c",
+                xpPerCorrect = 3,
             ),
             PracticeActions(),
         )
