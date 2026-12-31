@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
-    <string name="feature_learn_title">Aprender</string>
-
     <!-- Trilhas -->
     <string name="feature_learn_track_switch">Trocar de trilha</string>
     <string name="feature_learn_tracks_title">Por onde você quer ir?</string>
@@ -39,29 +37,42 @@
     <string name="feature_learn_workshop_title">Oficina do Brix</string>
     <string name="feature_learn_workshop_locked">Desafios de código. O primeiro abre com as lições.</string>
     <plurals name="feature_learn_workshop_progress">
-        <item quantity="one">%1$d de %2$d desafio de código resolvido.</item>
-        <item quantity="many">%1$d de %2$d desafios de código resolvidos.</item>
-        <item quantity="other">%1$d de %2$d desafios de código resolvidos.</item>
+        <item quantity="one">%1$d de %2$d desafio resolvido</item>
+        <item quantity="many">%1$d de %2$d desafios resolvidos</item>
+        <item quantity="other">%1$d de %2$d desafios resolvidos</item>
+    </plurals>
+
+    <!-- XP -->
+    <plurals name="feature_learn_xp_a11y">
+        <item quantity="one">%1$d ponto de experiência</item>
+        <item quantity="many">%1$d pontos de experiência</item>
+        <item quantity="other">%1$d pontos de experiência</item>
     </plurals>
 
     <!-- Unidades -->
-    <string name="feature_learn_unit_label">Unidade %1$02d</string>
-    <string name="feature_learn_unit_active">Ativa</string>
-    <string name="feature_learn_unit_completed">Concluída</string>
-    <plurals name="feature_learn_unit_lessons">
-        <item quantity="one">%1$d / %2$d lição</item>
-        <item quantity="many">%1$d / %2$d lições</item>
-        <item quantity="other">%1$d / %2$d lições</item>
+    <string name="feature_learn_unit_line">Unidade %1$d, %2$s</string>
+    <string name="feature_learn_unit_active">Em andamento</string>
+    <string name="feature_learn_unit_completed">Unidade concluída</string>
+    <string name="feature_learn_unit_locked">Conclua a unidade anterior para desbloquear</string>
+    <string name="feature_learn_unit_locked_after">Conclua %1$s para desbloquear</string>
+    <string name="feature_learn_unit_lessons">%1$d / %2$d</string>
+    <plurals name="feature_learn_unit_lessons_a11y">
+        <item quantity="one">%1$d de %2$d lição concluída</item>
+        <item quantity="many">%1$d de %2$d lições concluídas</item>
+        <item quantity="other">%1$d de %2$d lições concluídas</item>
     </plurals>
-    <string name="feature_learn_unit_locked_description">Conclua a unidade anterior para desbloquear</string>
-    <string name="feature_learn_unit_locked_a11y">%1$s, bloqueada. Conclua a unidade anterior para desbloquear.</string>
-    <string name="feature_learn_unit_expand">Mostrar lições</string>
-    <string name="feature_learn_unit_collapse">Esconder lições</string>
 
     <!-- Lições -->
+    <string name="feature_learn_lesson_line">Lição %1$d, %2$d min</string>
     <string name="feature_learn_lesson_xp">+%1$d XP</string>
-    <string name="feature_learn_lesson_start">Começar agora</string>
-    <string name="feature_learn_lesson_completed_a11y">%1$s, concluída, %2$d XP ganhos</string>
-    <string name="feature_learn_lesson_available_a11y">%1$s, disponível</string>
-    <string name="feature_learn_lesson_locked_a11y">%1$s, bloqueada</string>
+    <string name="feature_learn_lesson_completed">Concluída</string>
+    <string name="feature_learn_lesson_start">Começar lição</string>
+    <string name="feature_learn_lesson_redo">Refazer lição</string>
+    <string name="feature_learn_lesson_blocked">Conclua a lição anterior</string>
+    <string name="feature_learn_lesson_unlocked">%1$s desbloqueada</string>
+    <!-- Repetição e Loops, lição 3, disponível -->
+    <string name="feature_learn_lesson_a11y">%1$s, lição %2$d, %3$s</string>
+    <string name="feature_learn_lesson_status_completed">concluída</string>
+    <string name="feature_learn_lesson_status_available">disponível</string>
+    <string name="feature_learn_lesson_status_locked">bloqueada</string>
 </resources>

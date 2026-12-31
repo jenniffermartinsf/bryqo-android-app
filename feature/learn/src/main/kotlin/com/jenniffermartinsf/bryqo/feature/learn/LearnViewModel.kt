@@ -41,7 +41,7 @@ class LearnViewModel @Inject constructor(
         val tracks = units.toTracks(completed, user.opensAllUnits)
         val current = LessonUnlock.currentTrackId(units, selectedId, completed, user.opensAllUnits)
             .let { id -> tracks.firstOrNull { it.id == id } }
-        Trail(tracks, current, units.toUi(current?.id, completed, user.opensAllUnits))
+        Trail(tracks, current, units.toUi(current?.id, completed, user.opensAllUnits), user.progress.xp)
     }
 
     val uiState: StateFlow<LearnUiState> = combine(
@@ -52,6 +52,7 @@ class LearnViewModel @Inject constructor(
     ) { trail, dueCount, training, workshop ->
         LearnUiState.Ready(
             units = trail.units,
+            xp = trail.xp,
             tracks = trail.tracks,
             currentTrack = trail.current,
             dueReviewCount = dueCount,
@@ -61,7 +62,7 @@ class LearnViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearnUiState.Loading)
 }
 
-private data class Trail(val tracks: List<TrackUi>, val current: TrackUi?, val units: List<UnitUi>)
+private data class Trail(val tracks: List<TrackUi>, val current: TrackUi?, val units: List<UnitUi>, val xp: Int)
 
 sealed interface LearnUiState {
     data object Loading : LearnUiState
@@ -69,6 +70,7 @@ sealed interface LearnUiState {
     data class Ready(
         /** Só as unidades da trilha atual. */
         val units: List<UnitUi>,
+        val xp: Int,
         val dueReviewCount: Int,
         val training: TrainingStatus,
         /** Sem desafios no conteúdo, a Oficina não aparece. */
@@ -78,7 +80,27 @@ sealed interface LearnUiState {
     ) : LearnUiState {
         /** Com uma trilha só, não há o que escolher. */
         val canSwitchTrack: Boolean get() = tracks.size > 1
+
+        private val stops: List<TrailStop>
+            get() = units.flatMap { unit -> unit.lessons.indices.map { TrailStop(unit, it) } }
+
+        /** Onde o Brix espera: na lição para começar agora ou, com a trilha pronta, na última. */
+        val currentStop: TrailStop?
+            get() = stops.firstOrNull { it.lesson.status == LessonStatus.AVAILABLE }
+                ?: stops.lastOrNull { it.lesson.status == LessonStatus.COMPLETED }
+                ?: stops.firstOrNull()
+
+        fun stopOf(lessonId: String): TrailStop? = stops.firstOrNull { it.lesson.id == lessonId }
+
+        /** A lição que abriu esta: a anterior, mesmo que seja de outra unidade. */
+        fun stopBefore(lessonId: String): TrailStop? =
+            stops.getOrNull(stops.indexOfFirst { it.lesson.id == lessonId } - 1)
     }
+}
+
+/** O lugar de uma lição no rio. */
+data class TrailStop(val unit: UnitUi, val index: Int) {
+    val lesson: LessonUi get() = unit.lessons[index]
 }
 
 data class WorkshopUi(val solved: Int, val total: Int, val isLocked: Boolean)
@@ -96,19 +118,23 @@ data class UnitUi(
     /** Posição na trilha, a partir de 1. */
     val number: Int,
     val title: String,
-    val subtitle: String,
     val status: UnitStatus,
     val lessons: List<LessonUi>,
 ) {
     val completedLessons: Int get() = lessons.count { it.status == LessonStatus.COMPLETED }
 
-    val progress: Float get() = if (lessons.isEmpty()) 0f else completedLessons.toFloat() / lessons.size
-
     /** A lição para começar agora: a primeira liberada e ainda não feita. */
     val currentLessonId: String? get() = lessons.firstOrNull { it.status == LessonStatus.AVAILABLE }?.id
 }
 
-data class LessonUi(val id: String, val title: String, val xpReward: Int, val status: LessonStatus)
+data class LessonUi(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val xpReward: Int,
+    val estimatedMinutes: Int,
+    val status: LessonStatus,
+)
 
 /** As unidades de uma trilha, numeradas dentro dela. O desbloqueio olha o catálogo inteiro. */
 internal fun List<LearningUnit>.toUi(
@@ -126,10 +152,16 @@ internal fun List<LearningUnit>.toUi(
         id = unit.id,
         number = position + 1,
         title = unit.title,
-        subtitle = unit.subtitle,
         status = status,
         lessons = unit.lessons.map {
-            LessonUi(it.id, it.title, it.xpReward, LessonUnlock.status(it, unit, completed, unlocked))
+            LessonUi(
+                id = it.id,
+                title = it.title,
+                subtitle = it.subtitle,
+                xpReward = it.xpReward,
+                estimatedMinutes = it.estimatedMinutes,
+                status = LessonUnlock.status(it, unit, completed, unlocked),
+            )
         },
     )
 }
