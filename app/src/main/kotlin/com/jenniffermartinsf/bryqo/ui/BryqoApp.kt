@@ -1,9 +1,13 @@
 package com.jenniffermartinsf.bryqo.ui
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -21,12 +25,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import com.jenniffermartinsf.bryqo.MainUiState
 import com.jenniffermartinsf.bryqo.R
 import com.jenniffermartinsf.bryqo.StartDestination
+import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
+import com.jenniffermartinsf.bryqo.core.designsystem.component.LimitedFontScale
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.AgeRoute
@@ -35,6 +43,7 @@ import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.navigation.BryqoNavHost
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
 import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
+import kotlinx.coroutines.delay
 
 /**
  * Casca do app: barra de abas adaptável (inferior no celular, lateral no tablet) em volta do
@@ -60,10 +69,10 @@ fun BryqoApp(
     val isSignedIn = state.isSignedIn
     val hasCompletedOnboarding = state.hasCompletedOnboarding
 
-    // Sair da conta, de qualquer aba, leva ao login e apaga a pilha: voltar não reabre o app.
+    // Sair da conta, de qualquer aba, leva à entrada e apaga a pilha: voltar não reabre o app.
     var wasSignedIn by remember { mutableStateOf(isSignedIn) }
     LaunchedEffect(isSignedIn) {
-        if (wasSignedIn && !isSignedIn) appState.navigateTo(StartDestination.SIGN_IN)
+        if (wasSignedIn && !isSignedIn) appState.navigateTo(StartDestination.ACCOUNT)
         wasSignedIn = isSignedIn
     }
 
@@ -87,6 +96,8 @@ fun BryqoApp(
         val ageIsOver = onAge && state.isAdult
         val onboardingIsOver = onOnboarding && hasCompletedOnboarding
         val paywallIsOver = onPaywall && state.isSubscribed
+        // Tempo de ver que a compra, ou a restauração, deu certo.
+        if (paywallIsOver) delay(PURCHASE_SUCCESS_MILLIS)
         if (ageIsOver || onboardingIsOver || paywallIsOver) appState.navigateTo(startDestination)
     }
 
@@ -136,27 +147,47 @@ fun BryqoApp(
                     selected = selected,
                     onClick = { appState.navigateToTopLevel(destination) },
                     icon = {
-                        Icon(
-                            if (selected) destination.selectedIcon else destination.unselectedIcon,
-                            contentDescription = null,
-                        )
+                        val icon = if (selected) destination.selectedIcon else destination.unselectedIcon
+                        if (icon != null) {
+                            Icon(icon, contentDescription = null)
+                        } else {
+                            Image(
+                                painterResource(DesignR.drawable.brix_head),
+                                contentDescription = null,
+                                modifier = Modifier.size(33.dp, 28.dp),
+                            )
+                        }
                     },
                     label = {
-                        Text(
-                            stringResource(destination.label),
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        )
+                        // Cinco abas dividem a largura: com a letra maior, "Conquistas" quebraria no meio.
+                        LimitedFontScale(MAX_TAB_FONT_SCALE) {
+                            Text(
+                                stringResource(destination.label),
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
                     },
                     colors = navItemColors,
                 )
             }
         },
     ) {
-        Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+        // O topo fica por conta de cada tela: algumas têm uma cena que passa por baixo da barra de status.
+        Box(
+            Modifier.windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+            ),
+        ) {
             BryqoNavHost(appState = appState, startDestination = initialDestination, isSubscribed = state.isSubscribed)
         }
     }
 }
+
+private const val MAX_TAB_FONT_SCALE = 1f
+
+private const val PURCHASE_SUCCESS_MILLIS = 1_200L
 
 /** Cores da barra de abas, tiradas dos protótipos. */
 private object NavBarColors {

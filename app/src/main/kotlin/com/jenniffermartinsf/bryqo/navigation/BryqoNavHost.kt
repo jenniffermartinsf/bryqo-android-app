@@ -3,15 +3,12 @@ package com.jenniffermartinsf.bryqo.navigation
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.navOptions
 import com.jenniffermartinsf.bryqo.StartDestination
 import com.jenniffermartinsf.bryqo.feature.achievements.navigation.achievementsScreen
-import com.jenniffermartinsf.bryqo.feature.auth.navigation.LoginRoute
-import com.jenniffermartinsf.bryqo.feature.auth.navigation.SignUpRoute
-import com.jenniffermartinsf.bryqo.feature.auth.navigation.loginScreen
-import com.jenniffermartinsf.bryqo.feature.auth.navigation.signUpScreen
+import com.jenniffermartinsf.bryqo.feature.auth.navigation.EntryRoute
+import com.jenniffermartinsf.bryqo.feature.auth.navigation.entryScreens
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.backpackScreen
 import com.jenniffermartinsf.bryqo.feature.backpack.navigation.navigateToBackpackNotes
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.TrackMapRoute
@@ -20,10 +17,11 @@ import com.jenniffermartinsf.bryqo.feature.learn.navigation.navigateToTrackMap
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.lessonScreen
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.navigateToLesson
+import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingReviewRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.ageScreen
+import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.onboardingReviewScreen
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.onboardingScreen
-import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.paywallScreen
 import com.jenniffermartinsf.bryqo.feature.practice.navigation.ConceptReviewRoute
 import com.jenniffermartinsf.bryqo.feature.practice.navigation.navigateToChallenge
@@ -53,7 +51,7 @@ fun BryqoNavHost(
 ) {
     val navController = appState.navController
     val activity = LocalActivity.current
-    // Na base da pilha (login depois do onboarding, ou depois de sair da conta) não há para onde
+    // Na base da pilha (a conta aberta logo depois da entrada, por exemplo) não há para onde
     // voltar: fechar o app é melhor que uma tela vazia.
     val back: () -> Unit = {
         if (navController.previousBackStackEntry ==
@@ -64,15 +62,11 @@ fun BryqoNavHost(
             navController.popBackStack()
         }
     }
-    // Login aberto pelo "Já tenho conta" volta para a tela de onde veio, que segue sozinha se a conta
-    // já trouxer o que faltava. Nos outros casos a conta pronta abre o app.
+    // Entrada aberta pelo "Já tenho conta" volta para o onboarding, que segue sozinho se a conta já
+    // trouxer o plano. Nos outros casos a conta pronta segue para a assinatura ou para o app.
     val onAuthenticated: () -> Unit = {
-        val previous = navController.previousBackStackEntry?.destination
-        when {
-            previous?.hasRoute<OnboardingRoute>() == true || previous?.hasRoute<PaywallRoute>() == true ->
-                navController.popBackStack()
-            isSubscribed -> appState.navigateTo(StartDestination.APP)
-            else -> appState.navigateTo(StartDestination.PAYWALL)
+        if (!navController.popBackStack<OnboardingRoute>(inclusive = false)) {
+            appState.navigateTo(if (isSubscribed) StartDestination.APP else StartDestination.PAYWALL)
         }
     }
     NavHost(
@@ -81,27 +75,11 @@ fun BryqoNavHost(
         modifier = modifier,
     ) {
         ageScreen()
-        onboardingScreen(onSignInClick = { navController.navigate(LoginRoute) })
-        paywallScreen(
-            onSignInClick = { navController.navigate(LoginRoute) },
-            onAccountClick = { navController.navigateToAccount() },
-        )
+        onboardingScreen(onSignInClick = { navController.navigate(EntryRoute) })
+        onboardingReviewScreen(onFinished = { navController.popBackStack() })
+        entryScreens(navController, onAuthenticated)
+        paywallScreen(onAccountClick = { navController.navigateToAccount() })
         accountScreen(onBack = back)
-        // Login e cadastro trocam de lugar entre si, sem empilhar um sobre o outro.
-        loginScreen(
-            onBack = back,
-            onSignUpClick = {
-                navController.navigate(SignUpRoute, navOptions { popUpTo(LoginRoute) { inclusive = true } })
-            },
-            onAuthenticated = onAuthenticated,
-        )
-        signUpScreen(
-            onBack = back,
-            onSignInClick = {
-                navController.navigate(LoginRoute, navOptions { popUpTo(SignUpRoute) { inclusive = true } })
-            },
-            onAuthenticated = onAuthenticated,
-        )
         valleyScreen(
             onLessonClick = { navController.navigateToLesson(it) },
             onTrainingClick = { navController.navigateToTraining() },
@@ -114,7 +92,13 @@ fun BryqoNavHost(
             onTracksClick = { navController.navigateToTrackMap() },
             onTracksClose = { navController.popBackStack(TrackMapRoute, inclusive = true) },
         ) {
-            lessonScreen(onClose = { navController.popBackStack() })
+            lessonScreen(
+                onClose = { navController.popBackStack() },
+                onShowValley = {
+                    navController.popBackStack()
+                    appState.navigateToTopLevel(TopLevelDestination.VALLEY)
+                },
+            )
             practiceScreens(
                 onClose = { navController.popBackStack() },
                 onLessonReview = { navController.navigate(LessonRoute(it, isReview = true), replacingConceptReview) },
@@ -133,6 +117,6 @@ fun BryqoNavHost(
             onBack = { navController.popBackStack() },
         )
         achievementsScreen()
-        profileScreen()
+        profileScreen(onReviewOnboarding = { navController.navigate(OnboardingReviewRoute) })
     }
 }

@@ -9,8 +9,7 @@ class StartDestinationTest {
         onboarding: Boolean = true,
         subscribed: Boolean = true,
         signedIn: Boolean = true,
-        hadAccount: Boolean = true,
-    ) = MainUiState.Ready(adult, onboarding, subscribed, signedIn, hadAccount).startDestination
+    ) = MainUiState.Ready(adult, onboarding, subscribed, signedIn).startDestination
 
     @Test
     fun `nothing opens before the age is known, not even for whoever has everything else`() {
@@ -26,19 +25,18 @@ class StartDestinationTest {
     }
 
     @Test
-    fun `without a subscription the app opens on the paywall, even with an account`() {
-        assertEquals(StartDestination.PAYWALL, start(subscribed = false, signedIn = false, hadAccount = false))
+    fun `the account comes before the price`() {
+        assertEquals(StartDestination.ACCOUNT, start(subscribed = false, signedIn = false))
+    }
+
+    @Test
+    fun `whoever paid without an account, or signed out, goes on to the entry`() {
+        assertEquals(StartDestination.ACCOUNT, start(signedIn = false))
+    }
+
+    @Test
+    fun `with an account and no subscription the app opens on the paywall`() {
         assertEquals(StartDestination.PAYWALL, start(subscribed = false))
-    }
-
-    @Test
-    fun `whoever paid and has no account yet goes on to create one`() {
-        assertEquals(StartDestination.SIGN_UP, start(signedIn = false, hadAccount = false))
-    }
-
-    @Test
-    fun `whoever signed out opens on the sign in`() {
-        assertEquals(StartDestination.SIGN_IN, start(signedIn = false))
     }
 
     @Test
