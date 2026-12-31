@@ -5,26 +5,23 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
+import androidx.compose.material.icons.rounded.Backpack
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
@@ -40,133 +37,142 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoDivider
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoMetric
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoMetricStrip
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoProgressBar
-import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoRow
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreen
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreenTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSectionTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.formatted
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isLargeFont
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import java.time.LocalDate
 
-private object AchievementColors {
-    val LevelBadge = Color(0xFF2D3B3F)
-    val LevelBadgeBorder = Color(0xFF34454B)
-    val Track = Color(0xFF313631)
-    val DayOff = Color(0xFF313631)
-    val LockedCard = Color(0xFF191E1A)
-    val UnlockedBorder = Color(0xFF4F7157)
-}
+private const val WEEK = 7
 
-private val MonoSmall = TextStyle(
+/** O nome de um marco ainda não ganho: mais apagado, mas legível. */
+private val PendingTitle = Color(0xFFB4BBB4)
+
+private val MonoBold = TextStyle(
     fontFamily = FontFamily.Monospace,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 1.sp,
-    fontWeight = FontWeight.Medium,
+    fontSize = 13.sp,
+    lineHeight = 18.sp,
+    fontWeight = FontWeight.Bold,
 )
-
-private val CardShape = RoundedCornerShape(20.dp)
 
 @Composable
 internal fun AchievementsScreen(viewModel: AchievementsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    uiState?.let { AchievementsContent(it) }
+    BryqoScreen { uiState?.let { AchievementsContent(it) } }
 }
 
 @Composable
 internal fun AchievementsContent(uiState: AchievementsUiState) {
-    Box(
-        contentAlignment = Alignment.TopCenter,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BryqoTheme.colors.background),
+    val colors = BryqoTheme.colors
+    Column(
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .widthIn(max = BryqoLayout.readableWidth)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-        ) {
-            Text(
-                stringResource(R.string.feature_achievements_title),
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-                color = BryqoTheme.colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
-            )
-            LevelCard(uiState)
-            StatsRow(uiState)
-            ActivityCard(uiState.activity)
-            Milestones(uiState.achievements)
+        BryqoScreenTitle(stringResource(R.string.feature_achievements_title))
+        LevelHeader(uiState)
+        BryqoDivider()
+        BryqoMetricStrip(
+            listOf(
+                BryqoMetric(
+                    uiState.streakDays.formatted(),
+                    pluralStringResource(R.plurals.feature_achievements_streak, uiState.streakDays),
+                    colors.coral,
+                ),
+                BryqoMetric(uiState.xp.formatted(), stringResource(R.string.feature_achievements_total_xp), colors.sun),
+                BryqoMetric(
+                    uiState.completedLessons.formatted(),
+                    pluralStringResource(R.plurals.feature_achievements_lessons, uiState.completedLessons),
+                    colors.success,
+                ),
+            ),
+        )
+        BryqoDivider()
+        StudyDays(uiState.activity)
+        BryqoDivider()
+        Column {
+            BryqoSectionTitle(stringResource(R.string.feature_achievements_milestones))
+            uiState.achievements.forEachIndexed { index, item ->
+                if (index > 0) BryqoDivider()
+                MilestoneRow(item)
+            }
         }
     }
 }
 
 @Composable
-private fun LevelCard(uiState: AchievementsUiState) {
+private fun LevelHeader(uiState: AchievementsUiState) {
     val colors = BryqoTheme.colors
     val level = uiState.level
-    val maxed = level.xpForNextLevel <= level.xpForLevel
-    Card {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.feature_achievements_level, level.number),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = colors.textPrimary,
+    val isLast = level.xpForNextLevel <= level.xpForLevel
+    val texts: @Composable (Modifier) -> Unit = {
+        Column(it, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(R.string.feature_achievements_level, level.number, level.name),
+                style = MaterialTheme.typography.headlineSmall,
+                color = colors.textPrimary,
+            )
+            Text(
+                stringResource(levelCaption(level.number)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        }
+    }
+    val xp: @Composable () -> Unit = {
+        Text(
+            if (isLast) {
+                stringResource(R.string.feature_achievements_level_max, uiState.xp.formatted())
+            } else {
+                stringResource(
+                    R.string.feature_achievements_level_xp,
+                    uiState.xp.formatted(),
+                    level.xpForNextLevel.formatted(),
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    if (maxed) {
-                        stringResource(R.string.feature_achievements_level_max, uiState.xp)
-                    } else {
-                        stringResource(R.string.feature_achievements_level_xp, uiState.xp, level.xpForNextLevel)
-                    },
-                    style = MonoSmall,
-                    color = colors.textSecondary,
-                )
-            }
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(AchievementColors.LevelBadge, RoundedCornerShape(14.dp))
-                    .border(1.dp, AchievementColors.LevelBadgeBorder, RoundedCornerShape(14.dp)),
-            ) {
-                Icon(
-                    Icons.Rounded.WorkspacePremium,
-                    contentDescription = null,
-                    tint = colors.river,
-                    modifier = Modifier.size(26.dp),
-                )
+            },
+            style = MonoBold,
+            color = colors.success,
+        )
+    }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+    ) {
+        if (isLargeFont) {
+            texts(Modifier)
+            xp()
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                texts(Modifier.weight(1f))
+                xp()
             }
         }
-        Spacer(Modifier.height(16.dp))
         BryqoProgressBar(
-            if (maxed) 1f else level.progress.toFloat(),
-            color = colors.primary,
-            trackColor = AchievementColors.Track,
-        )
-        Spacer(Modifier.height(14.dp))
-        Text(
-            stringResource(levelDescription(level.number)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textSecondary,
+            if (isLast) 1f else level.progress.toFloat(),
+            Modifier.clearAndSetSemantics {},
+            color = colors.success,
+            height = 6.dp,
         )
     }
 }
 
-private fun levelDescription(level: Int): Int = when (level) {
+private fun levelCaption(level: Int): Int = when (level) {
     1 -> R.string.feature_achievements_level_1
     2 -> R.string.feature_achievements_level_2
     3 -> R.string.feature_achievements_level_3
@@ -174,86 +180,41 @@ private fun levelDescription(level: Int): Int = when (level) {
     else -> R.string.feature_achievements_level_5
 }
 
+/** As últimas cinco semanas, do dia mais antigo até hoje, que tem um contorno. */
 @Composable
-private fun StatsRow(uiState: AchievementsUiState) {
-    val colors = BryqoTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-        StatCard(
-            Icons.Rounded.LocalFireDepartment,
-            colors.coral,
-            uiState.streakDays,
-            stringResource(R.string.feature_achievements_streak),
-        )
-        StatCard(Icons.Rounded.Bolt, colors.sun, uiState.xp, stringResource(R.string.feature_achievements_total_xp))
-        StatCard(
-            Icons.Rounded.Verified,
-            colors.primary,
-            uiState.completedLessons,
-            stringResource(R.string.feature_achievements_lessons),
-        )
-    }
-}
-
-@Composable
-private fun RowScope.StatCard(icon: ImageVector, tint: Color, value: Int, label: String) {
-    val colors = BryqoTheme.colors
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .background(colors.surface, CardShape)
-            .border(1.dp, colors.border, CardShape)
-            .padding(vertical = 14.dp, horizontal = 8.dp)
-            .clearAndSetSemantics { contentDescription = "$label: $value" },
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(6.dp))
-        Text(
-            value.toString(),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 22.sp),
-            color = colors.textPrimary,
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.textSecondary,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-/** Grade de 5 semanas: cada quadrado é um dia, do mais antigo (topo) até hoje (último). */
-@Composable
-private fun ActivityCard(days: List<ActivityDay>) {
+private fun StudyDays(days: List<ActivityDay>) {
     val colors = BryqoTheme.colors
     val activeCount = days.count { it.active }
-    val description =
-        pluralStringResource(R.plurals.feature_achievements_activity_a11y, activeCount, activeCount, days.size)
-    Card {
+    val title = stringResource(R.string.feature_achievements_last_days, days.size)
+    val count: @Composable () -> Unit = {
         Text(
-            stringResource(R.string.feature_achievements_last_days, days.size),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.textPrimary,
-            modifier = Modifier.semantics { heading() },
+            pluralStringResource(R.plurals.feature_achievements_active_days, activeCount, activeCount),
+            style = MonoBold,
+            color = colors.success,
         )
-        Spacer(Modifier.height(16.dp))
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-        ) {
-            days.chunked(7).forEach { week ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (isLargeFont) {
+            BryqoSectionTitle(title)
+            count()
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BryqoSectionTitle(title, Modifier.weight(1f))
+                count()
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.clearAndSetSemantics {}) {
+            days.chunked(WEEK).forEach { week ->
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     week.forEach { day ->
-                        val shape = RoundedCornerShape(8.dp)
                         Box(
                             Modifier
                                 .weight(1f)
-                                .aspectRatio(1.55f)
-                                .background(if (day.active) colors.primary else AchievementColors.DayOff, shape)
+                                .height(26.dp)
+                                .background(if (day.active) colors.primary else colors.surface, CircleShape)
                                 .then(
-                                    if (day.isToday && !day.active) {
-                                        Modifier.border(1.5.dp, colors.primary.copy(alpha = 0.6f), shape)
+                                    if (day.isToday) {
+                                        Modifier.border(1.5.dp, colors.primary.copy(alpha = 0.7f), CircleShape)
                                     } else {
                                         Modifier
                                     },
@@ -267,105 +228,73 @@ private fun ActivityCard(days: List<ActivityDay>) {
 }
 
 @Composable
-private fun Milestones(achievements: List<AchievementUi>) {
-    Text(
-        stringResource(R.string.feature_achievements_milestones),
-        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-        color = BryqoTheme.colors.textPrimary,
-        modifier = Modifier
-            .padding(top = 8.dp)
-            .semantics { heading() },
-    )
-    achievements.chunked(2).forEach { pair ->
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-            pair.forEach { MilestoneCard(it, Modifier.weight(1f)) }
-            if (pair.size == 1) Spacer(Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun MilestoneCard(item: AchievementUi, modifier: Modifier = Modifier) {
+private fun MilestoneRow(item: AchievementUi) {
     val colors = BryqoTheme.colors
-    val title = item.achievement.title
-    val description = if (item.earned) {
-        stringResource(R.string.feature_achievements_unlocked_a11y, title, item.achievement.description)
+    val status = if (item.earned) {
+        stringResource(R.string.feature_achievements_unlocked)
     } else {
-        stringResource(
-            R.string.feature_achievements_in_progress_a11y,
-            title,
-            item.current,
-            item.target,
-            item.achievement.description,
-        )
+        stringResource(R.string.feature_achievements_in_progress, item.current, item.target)
     }
-    Column(
-        modifier = modifier
-            .fillMaxHeight()
-            .background(if (item.earned) colors.surface else AchievementColors.LockedCard, CardShape)
-            .border(1.dp, if (item.earned) AchievementColors.UnlockedBorder else colors.border, CardShape)
-            .padding(16.dp)
-            .clearAndSetSemantics { contentDescription = description },
-    ) {
-        Icon(
-            if (item.earned) Icons.Rounded.EmojiEvents else Icons.Rounded.Lock,
-            contentDescription = null,
-            tint = if (item.earned) colors.primary else colors.textSecondary,
-            modifier = Modifier.size(24.dp),
-        )
-        Spacer(Modifier.height(10.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
-            color = if (item.earned) colors.textPrimary else colors.textSecondary,
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            item.achievement.description,
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            if (item.earned) {
-                stringResource(R.string.feature_achievements_unlocked)
-            } else {
-                stringResource(R.string.feature_achievements_in_progress, item.current, item.target)
-            },
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            color = if (item.earned) colors.primary else colors.textSecondary,
-        )
+    val spokenStatus = if (item.earned) {
+        status
+    } else {
+        stringResource(R.string.feature_achievements_in_progress_a11y, item.current, item.target)
     }
+    BryqoRow(
+        title = item.achievement.title,
+        detail = item.achievement.description,
+        tint = if (item.earned) colors.textPrimary else PendingTitle,
+        leading = {
+            Icon(
+                if (item.earned) milestoneIcon(item.achievement.id) else Icons.Rounded.Lock,
+                contentDescription = null,
+                tint = if (item.earned) colors.success else colors.stone,
+                modifier = Modifier.size(24.dp),
+            )
+        },
+        trailing = {
+            Text(
+                status,
+                style = MonoBold.copy(fontWeight = FontWeight.SemiBold),
+                color = if (item.earned) colors.success else colors.textSecondary,
+                modifier = Modifier.semantics { contentDescription = spokenStatus },
+            )
+        },
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+    )
 }
 
-@Composable
-private fun Card(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(BryqoTheme.colors.surface, CardShape)
-            .border(1.dp, BryqoTheme.colors.border, CardShape)
-            .padding(20.dp),
-    ) { content() }
+private fun milestoneIcon(id: String): ImageVector = when (id) {
+    "first_lesson" -> Icons.Rounded.Verified
+    "streak_3" -> Icons.Rounded.Bolt
+    "streak_7" -> Icons.Rounded.LocalFireDepartment
+    "lessons_5" -> Icons.Rounded.Construction
+    "lessons_10" -> Icons.AutoMirrored.Rounded.DirectionsRun
+    "xp_100" -> Icons.Rounded.Star
+    "xp_500" -> Icons.Rounded.Stars
+    "materials_5" -> Icons.Rounded.Backpack
+    else -> Icons.Rounded.WorkspacePremium
 }
 
-@Preview(widthDp = 390, heightDp = 1100)
+@Preview(widthDp = 390, heightDp = 1300)
+@Preview(widthDp = 360, heightDp = 2600, fontScale = 2f)
 @Composable
 private fun AchievementsPreview() {
     val today = LocalDate.of(2026, 11, 2)
     BryqoTheme {
-        AchievementsContent(
-            achievementsUiState(
-                UserProgress(
-                    completedLessonIds = setOf("a", "b"),
-                    xp = 30,
-                    streakDays = 1,
-                    lastActivityDate = today,
-                    earnedAchievementIds = setOf("first_lesson"),
+        BryqoScreen {
+            AchievementsContent(
+                achievementsUiState(
+                    UserProgress(
+                        completedLessonIds = setOf("a", "b"),
+                        xp = 30,
+                        streakDays = 1,
+                        activityDates = setOf(today, today.minusDays(3)),
+                        earnedAchievementIds = setOf("first_lesson"),
+                    ),
+                    today,
                 ),
-                today,
-            ),
-        )
+            )
+        }
     }
 }
