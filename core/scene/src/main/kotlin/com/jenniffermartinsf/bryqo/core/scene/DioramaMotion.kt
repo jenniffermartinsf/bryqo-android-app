@@ -1,4 +1,4 @@
-package com.jenniffermartinsf.bryqo.feature.valley
+package com.jenniffermartinsf.bryqo.core.scene
 
 import androidx.compose.ui.geometry.Offset
 import kotlin.math.PI

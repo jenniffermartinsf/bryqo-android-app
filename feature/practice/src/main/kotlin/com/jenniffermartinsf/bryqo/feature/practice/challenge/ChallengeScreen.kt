@@ -2,65 +2,67 @@ package com.jenniffermartinsf.bryqo.feature.practice.challenge
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoButtonState
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoCloseButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoCodeBlock
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoCodeStyle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoDivider
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPlaceholder
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreen
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSecondaryButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSectionTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTopicTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.LivingBrix
+import com.jenniffermartinsf.bryqo.core.designsystem.component.PSEUDOCODE
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.challenge.Challenge
 import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeLevel
@@ -72,8 +74,6 @@ import com.jenniffermartinsf.bryqo.domain.challenge.PlacedBlock
 import com.jenniffermartinsf.bryqo.domain.challenge.RunResult
 import com.jenniffermartinsf.bryqo.domain.challenge.TestCase
 import com.jenniffermartinsf.bryqo.feature.practice.R
-
-private val MonoLabel = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, letterSpacing = 1.sp)
 
 /**
  * [onFinished] recebe o resultado quando a pessoa sai da tela final. No treino, [onSkip] deixa o
@@ -120,19 +120,18 @@ internal fun ChallengeContent(uiState: ChallengeUiState, actions: ChallengeActio
     BryqoScreen {
         when (uiState) {
             ChallengeUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            ChallengeUiState.Unavailable -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                BryqoPlaceholder(
-                    title = stringResource(R.string.feature_practice_challenge_unavailable_title),
-                    description = stringResource(R.string.feature_practice_challenge_unavailable_detail),
-                ) {
-                    BryqoPrimaryButton(
-                        stringResource(R.string.feature_practice_close),
-                        actions.onSkip ?: actions.onClose,
-                    )
-                }
+            ChallengeUiState.Unavailable -> BryqoPlaceholder(
+                title = stringResource(R.string.feature_practice_challenge_unavailable_title),
+                description = stringResource(R.string.feature_practice_challenge_unavailable_detail),
+                modifier = Modifier.align(Alignment.Center),
+            ) {
+                BryqoPrimaryButton(
+                    stringResource(R.string.feature_practice_close),
+                    actions.onSkip ?: actions.onClose,
+                )
             }
             is ChallengeUiState.Building -> Building(uiState, actions)
-            is ChallengeUiState.Done -> Done(uiState) { actions.onFinished(uiState) }
+            is ChallengeUiState.Done -> ChallengeDone(uiState) { actions.onFinished(uiState) }
         }
     }
 }
@@ -144,44 +143,44 @@ private fun Building(state: ChallengeUiState.Building, actions: ChallengeActions
         if (state.result != null) haptics.performHapticFeedback(HapticFeedbackType.Reject)
     }
     val workspace = state.workspace
-    BoxWithConstraints(Modifier.statusBarsPadding().navigationBarsPadding()) {
+    BoxWithConstraints {
         val panelHeight = maxHeight * 0.4f
         Column(Modifier.fillMaxSize()) {
             TopBar(actions)
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
             ) {
                 Statement(workspace.challenge)
                 CodeEditor(workspace, state.result?.problemLine, enabled = !state.isRunning, onEdit = actions.onEdit)
-                val left = state.tray.filterNot { workspace.isPlaced(it.id) }
-                if (left.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.feature_practice_blocks_label).uppercase(),
-                        style = MonoLabel,
-                        color = BryqoTheme.colors.textSecondary,
-                        modifier = Modifier.semantics { heading() },
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BryqoSectionTitle(stringResource(R.string.feature_practice_blocks_label))
                     BlockTray(
-                        left,
+                        state.tray,
+                        workspace,
                         enabled = !state.isRunning,
                         onAdd = { id -> actions.onEdit { it.add(id) } },
                     )
                 }
-                Spacer(Modifier.height(8.dp))
             }
-            val hasPanel = state.result != null || state.isHintVisible
-            AnimatedVisibility(hasPanel) { ResultPanel(state, actions, Modifier.heightIn(max = panelHeight)) }
-            BryqoPrimaryButton(
-                text = stringResource(R.string.feature_practice_run),
-                onClick = actions.onRun,
-                enabled = !state.isRunning,
+            BryqoDivider()
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-            )
+            ) {
+                AnimatedVisibility(state.result != null || state.isHintVisible) {
+                    ResultPanel(state, actions, Modifier.heightIn(max = panelHeight))
+                }
+                BryqoPrimaryButton(
+                    text = stringResource(R.string.feature_practice_run),
+                    onClick = actions.onRun,
+                    state = if (state.isRunning) BryqoButtonState.Loading else BryqoButtonState.Normal,
+                )
+            }
         }
     }
 }
@@ -195,27 +194,13 @@ private val RunResult.problemLine: Int?
 
 @Composable
 private fun TopBar(actions: ChallengeActions) {
-    val colors = BryqoTheme.colors
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 20.dp, top = 4.dp, bottom = 4.dp),
     ) {
-        IconButton(onClick = actions.onClose) {
-            Box(Modifier.size(40.dp).background(colors.elevatedSurface, CircleShape), Alignment.Center) {
-                Icon(
-                    Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.feature_practice_challenge_exit),
-                    tint = colors.textPrimary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
+        BryqoCloseButton(stringResource(R.string.feature_practice_challenge_exit), actions.onClose)
         Spacer(Modifier.weight(1f))
-        actions.onSkip?.let { skip ->
-            TextButton(onClick = skip) {
-                Text(stringResource(R.string.feature_practice_challenge_skip), color = colors.textSecondary)
-            }
-        }
+        actions.onSkip?.let { BryqoTextButton(stringResource(R.string.feature_practice_challenge_skip), it) }
     }
 }
 
@@ -223,34 +208,31 @@ private fun TopBar(actions: ChallengeActions) {
 private fun Statement(challenge: Challenge) {
     val colors = BryqoTheme.colors
     val example = challenge.cases.first()
-    Column {
+    val call = challenge.function.callWith(example.arguments)
+    val expected = example.expected.format()
+    val exampleDescription = stringResource(R.string.feature_practice_example_a11y, call, expected)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(
-                R.string.feature_practice_question_label,
-                stringResource(challenge.topic.label),
+                R.string.feature_practice_kicker,
                 stringResource(challenge.level.label),
-            ).uppercase(),
-            style = MonoLabel,
-            color = colors.river,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            challenge.title,
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = colors.textPrimary,
-            modifier = Modifier.semantics { heading() },
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(challenge.statement, style = MaterialTheme.typography.bodyLarge, color = colors.textPrimary)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            stringResource(
-                R.string.feature_practice_example,
-                challenge.function.callWith(example.arguments),
-                example.expected.format(),
+                stringResource(challenge.topic.label),
             ),
-            style = CodeStyle.copy(fontSize = 14.sp),
+            style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
+        )
+        BryqoTopicTitle(challenge.title, size = 26.sp)
+        challenge.statement.split("\n\n").forEach {
+            Text(it, style = MaterialTheme.typography.bodyLarge, color = colors.textPrimary)
+        }
+        Text(
+            buildAnnotatedString {
+                append(stringResource(R.string.feature_practice_example))
+                withStyle(SpanStyle(fontFamily = FontFamily.Monospace)) { append(" $call → $expected") }
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+            modifier = Modifier.semantics { contentDescription = exampleDescription },
         )
     }
 }
@@ -259,37 +241,42 @@ private fun Statement(challenge: Challenge) {
 @Composable
 private fun ResultPanel(state: ChallengeUiState.Building, actions: ChallengeActions, modifier: Modifier = Modifier) {
     val colors = BryqoTheme.colors
-    val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .background(colors.surface, shape)
-            .border(1.dp, colors.border, shape)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         ) { state.result?.let { ResultText(it, state.workspace.challenge.function) } }
         if (state.isHintVisible) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BrixAvatar(size = 44.dp, mood = BrixMood.THINKING)
-                Spacer(Modifier.size(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(
+                    Icons.Rounded.Lightbulb,
+                    contentDescription = null,
+                    tint = colors.sun,
+                    modifier = Modifier.size(20.dp),
+                )
                 Text(
                     state.workspace.challenge.hint,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textPrimary,
+                    color = colors.sun,
                 )
             }
         }
-        if (state.canSeeHint && !state.isHintVisible) {
-            BryqoSecondaryButton(stringResource(R.string.feature_practice_hint), actions.onHint)
-        }
-        if (state.canSeeSolution) {
-            TextButton(onClick = actions.onReveal, enabled = !state.isRunning, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.feature_practice_see_solution), color = colors.river)
+        val offersHint = state.canSeeHint && !state.isHintVisible
+        if (offersHint || state.canSeeSolution) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (offersHint) {
+                    BryqoTextButton(stringResource(R.string.feature_practice_hint), actions.onHint, tint = colors.sun)
+                }
+                if (state.canSeeSolution) {
+                    BryqoTextButton(
+                        stringResource(R.string.feature_practice_see_solution),
+                        actions.onReveal,
+                        enabled = !state.isRunning,
+                    )
+                }
             }
         }
     }
@@ -297,21 +284,20 @@ private fun ResultPanel(state: ChallengeUiState.Building, actions: ChallengeActi
 
 @Composable
 private fun ResultText(result: RunResult, function: FunctionSignature) {
-    val colors = BryqoTheme.colors
     when (result) {
         is RunResult.Passed -> Unit
-        is RunResult.NotReady -> PanelTitle(stringResource(R.string.feature_practice_not_ready), warning = true)
+        is RunResult.NotReady -> PanelTitle(stringResource(R.string.feature_practice_not_ready), BryqoTheme.colors.sun)
         is RunResult.Wrong -> PanelTitle(stringResource(R.string.feature_practice_wrong))
         is RunResult.Crashed -> PanelTitle(stringResource(R.string.feature_practice_crashed, result.line + 1))
     }
     val problem = (result as? RunResult.NotReady)?.problem ?: (result as? RunResult.Crashed)?.problem
-    problem?.let { Text(it.message(), style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary) }
-    val case = (result as? RunResult.Wrong)?.case ?: (result as? RunResult.Crashed)?.case
-    case?.let {
-        CaseRow(R.string.feature_practice_case_input, function.callWith(it.arguments))
-        CaseRow(R.string.feature_practice_case_expected, it.expected.format())
+    problem?.let {
+        Text(it.message(), style = MaterialTheme.typography.bodyMedium, color = BryqoTheme.colors.textPrimary)
     }
+    val case = (result as? RunResult.Wrong)?.case ?: (result as? RunResult.Crashed)?.case
+    case?.let { CaseRow(R.string.feature_practice_case_input, function.callWith(it.arguments)) }
     if (result is RunResult.Wrong) {
+        CaseRow(R.string.feature_practice_case_expected, result.case.expected.format())
         CaseRow(
             R.string.feature_practice_case_actual,
             if (result.actual == CodeValue.Nothing) {
@@ -324,45 +310,48 @@ private fun ResultText(result: RunResult, function: FunctionSignature) {
 }
 
 @Composable
-private fun PanelTitle(text: String, warning: Boolean = false) {
-    val colors = BryqoTheme.colors
-    Text(
-        text,
-        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-        color = if (warning) colors.warning else colors.error,
-    )
+private fun PanelTitle(text: String, tint: Color = BryqoTheme.colors.error) {
+    Text(text, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = tint)
 }
 
 @Composable
 private fun CaseRow(label: Int, value: String) {
-    val colors = BryqoTheme.colors
     Text(
         stringResource(label, value),
-        style = CodeStyle.copy(fontSize = 14.sp),
-        color = colors.textPrimary,
+        style = BryqoCodeStyle.copy(fontSize = 14.sp, lineHeight = 20.sp),
+        color = BryqoTheme.colors.textPrimary,
     )
 }
 
-/** Desafio resolvido, ou a solução que a pessoa pediu para ver. */
+/** O código que funciona, por que funciona e o mesmo em Python. */
 @Composable
-private fun Done(state: ChallengeUiState.Done, onContinue: () -> Unit) {
+private fun ChallengeDone(state: ChallengeUiState.Done, onContinue: () -> Unit) {
     val colors = BryqoTheme.colors
     val haptics = LocalHapticFeedback.current
-    val solved = state.outcome == ChallengeOutcome.SOLVED
-    LaunchedEffect(Unit) { if (solved) haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
+    val wasRevealed = state.outcome == ChallengeOutcome.REVEALED
+    var cheers by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        if (wasRevealed) return@LaunchedEffect
+        cheers++
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
     var showsPython by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 24.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 16.dp),
         ) {
-            BrixAvatar(size = 112.dp, mood = if (solved) BrixMood.HAPPY else BrixMood.NEUTRAL)
-            Spacer(Modifier.height(12.dp))
-            Text(
+            LivingBrix(
+                mood = if (wasRevealed) BrixMood.THINKING else BrixMood.HAPPY,
+                size = 132.dp,
+                cheers = cheers,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+            BryqoTopicTitle(
                 stringResource(
                     when (state.outcome) {
                         ChallengeOutcome.SOLVED -> R.string.feature_practice_challenge_solved
@@ -370,53 +359,44 @@ private fun Done(state: ChallengeUiState.Done, onContinue: () -> Unit) {
                         ChallengeOutcome.COPIED -> R.string.feature_practice_challenge_copied
                     },
                 ),
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                color = colors.textPrimary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
             )
             if (state.xpEarned > 0) {
                 Text(
                     stringResource(R.string.feature_practice_xp, state.xpEarned),
-                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black),
+                    style = MaterialTheme.typography.headlineSmall,
                     color = colors.sun,
                 )
             }
-            if (!solved) {
-                Spacer(Modifier.height(6.dp))
+            if (state.outcome != ChallengeOutcome.SOLVED) {
                 Text(
                     stringResource(R.string.feature_practice_challenge_tomorrow),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.textSecondary,
-                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.sun,
                 )
             }
-            Spacer(Modifier.height(20.dp))
-            BryqoCodeBlock(state.challenge.codeOf(state.code), stringResource(R.string.feature_practice_pseudocode))
-            Spacer(Modifier.height(16.dp))
-            Text(
-                state.challenge.explanation,
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.textPrimary,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(16.dp))
+            Text(state.challenge.explanation, style = MaterialTheme.typography.bodyLarge, color = colors.textPrimary)
             if (showsPython) {
-                BryqoCodeBlock(state.challenge.python, stringResource(R.string.feature_practice_python))
+                BryqoCodeBlock(state.challenge.python, PYTHON)
             } else {
-                BryqoSecondaryButton(
-                    stringResource(R.string.feature_practice_see_python),
-                    onClick = { showsPython = true },
-                )
+                BryqoCodeBlock(state.challenge.codeOf(state.code), PSEUDOCODE)
             }
+            BryqoTextButton(
+                stringResource(
+                    if (showsPython) R.string.feature_practice_see_portuguese else R.string.feature_practice_see_python,
+                ),
+                onClick = { showsPython = !showsPython },
+                tint = colors.primary,
+            )
         }
         BryqoPrimaryButton(
-            stringResource(R.string.feature_practice_continue),
+            stringResource(R.string.feature_practice_finish),
             onContinue,
-            Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
         )
     }
 }
+
+private const val PYTHON = "Python"
 
 private fun Challenge.codeOf(placed: List<PlacedBlock>): String =
     (listOf(function.header) + program(placed).map { "    ".repeat(it.indent + 1) + it.text }).joinToString("\n")

@@ -46,6 +46,11 @@
 
     <!-- Compra -->
     <string name="feature_paywall_subscribe">Assinar</string>
+    <string name="feature_paywall_busy">Falando com o Google Play…</string>
+    <string name="feature_paywall_subscribed">Assinatura ativa!</string>
+    <string name="feature_paywall_restored">Compra restaurada. Abrindo o seu vale.</string>
+    <string name="feature_paywall_missing_payment">Aguardando o pagamento</string>
+    <string name="feature_paywall_missing_plans">Planos indisponíveis agora</string>
     <string name="feature_paywall_subscribe_annual">Assinar por %1$s/ano</string>
     <string name="feature_paywall_subscribe_monthly">Assinar por %1$s/mês</string>
     <string name="feature_paywall_legal_annual">O Bryqo funciona por assinatura. Renova por %1$s a cada ano até você cancelar. Cancele quando quiser no Google Play.</string>
@@ -59,7 +64,6 @@
     <string name="feature_paywall_restore">Restaurar compra</string>
     <string name="feature_paywall_privacy">Privacidade</string>
     <string name="feature_paywall_terms">Termos</string>
-    <string name="feature_paywall_sign_in">Já tenho conta</string>
     <string name="feature_paywall_account">Minha conta</string>
     <string name="feature_paywall_privacy_url" translatable="false">https://bryqo.com.br/privacidade/</string>
     <string name="feature_paywall_terms_url" translatable="false">https://bryqo.com.br/termos/</string>

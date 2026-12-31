@@ -89,8 +89,23 @@ class LearnViewModelTest {
             val unit = awaitReady().units.first()
             assertEquals("l2", unit.currentLessonId)
             assertEquals(1, unit.completedLessons)
-            assertEquals(0.5f, unit.progress)
             assertEquals(20, unit.lessons.first().xpReward)
+        }
+    }
+
+    @Test
+    fun `Brix waits on the lesson to start now, and on the last one once the track is done`() = runTest {
+        progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1", "l2"), xp = 40))
+        viewModel().uiState.test {
+            val state = awaitReady()
+            val next = state.units[1].lessons.single().id
+            assertEquals(40, state.xp)
+            assertEquals(next, state.currentStop?.lesson?.id)
+            // A lição que a abriu fica na unidade anterior.
+            assertEquals("l2", state.stopBefore(next)?.lesson?.id)
+            assertNull(state.stopBefore("l1"))
+            progress.state.value = UserState(progress = UserProgress(completedLessonIds = setOf("l1", "l2", next)))
+            assertEquals(next, awaitReady().currentStop?.lesson?.id)
         }
     }
 

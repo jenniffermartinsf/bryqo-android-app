@@ -3,31 +3,30 @@ package com.jenniffermartinsf.bryqo.feature.onboarding
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,158 +39,132 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTopicTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.LimitedFontScale
+import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.core.scene.ValleyPanorama
+import com.jenniffermartinsf.bryqo.core.scene.panoramaHeight
 import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
 
-private object HeroColors {
-    val Hill = Color(0xFF1B442B)
-    val River = Color(0xFF2A6264)
-    val Sun = Color(0xFFD4A139)
-    val PillBackground = Color(0xFF111512)
-}
+/** A barragem quase pronta: é o que a pessoa está para construir. */
+private const val PROMISE_LESSONS_DONE = 4
+private const val PROMISE_LESSONS = 5
 
+/** O Brix no vale, de uma borda à outra da tela, e uma promessa só. */
 @Composable
-internal fun PromiseStep() {
-    StepBody(horizontalAlignment = Alignment.CenterHorizontally) {
-        PromiseHero()
-        Spacer(Modifier.height(28.dp))
-        StepTitle(stringResource(R.string.feature_onboarding_promise_title), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            stringResource(R.string.feature_onboarding_promise_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = OnboardingColors.Body,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-/** O cartão do vale: o Brix diante das colinas e, embaixo, um código que roda de verdade. */
-@Composable
-private fun PromiseHero() {
-    val shape = RoundedCornerShape(18.dp)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(BryqoTheme.colors.surface)
-            .border(1.dp, BryqoTheme.colors.border, shape),
-    ) {
-        Canvas(Modifier.matchParentSize()) { drawHeroLandscape() }
+internal fun PromiseStep(onSkip: () -> Unit) {
+    val spacing = BryqoTheme.spacing
+    val sceneDescription = stringResource(R.string.feature_onboarding_promise_scene)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val sceneHeight = panoramaHeight(maxWidth, maxHeight, perWidth = 1.2f, share = 0.7f)
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 14.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         ) {
-            GreetingPill()
-            Spacer(Modifier.height(12.dp))
-            BrixBadge(mood = BrixMood.HAPPY, ringColor = OnboardingColors.Ring, size = 124.dp)
-            Spacer(Modifier.height(14.dp))
-            RunningCode()
+            Box {
+                ValleyPanorama(
+                    PROMISE_LESSONS_DONE,
+                    PROMISE_LESSONS,
+                    Modifier
+                        .fillMaxWidth()
+                        .height(sceneHeight)
+                        .clearAndSetSemantics { contentDescription = sceneDescription },
+                )
+                // O texto começa sobre o fim da cena, onde ela já está escura.
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(spacing.md),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = sceneHeight - spacing.xxl)
+                        .widthIn(max = BryqoLayout.readableWidth)
+                        .fillMaxWidth()
+                        .padding(horizontal = spacing.xl)
+                        .padding(bottom = spacing.lg),
+                ) {
+                    Text(
+                        stringResource(R.string.feature_onboarding_promise_greeting),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = BryqoTheme.colors.textPrimary,
+                    )
+                    // "programador" precisa caber na linha com qualquer letra.
+                    BryqoTopicTitle(stringResource(R.string.feature_onboarding_promise_title), size = 34.sp)
+                    Text(
+                        stringResource(R.string.feature_onboarding_promise_description),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = OnboardingBody,
+                    )
+                }
+            }
         }
+        PromiseTopBar(onSkip, Modifier.align(Alignment.TopCenter))
     }
 }
 
+/** Os três primeiros passos (a promessa, o jogo e como ele funciona) são o que "Pular" pula. */
 @Composable
-private fun GreetingPill() {
+private fun PromiseTopBar(onSkip: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = BryqoTheme.colors
+    val partDescription = stringResource(R.string.feature_onboarding_promise_part)
+    val skipHint = stringResource(R.string.feature_onboarding_skip_hint)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .background(HeroColors.PillBackground, CircleShape)
-            .border(1.dp, OnboardingColors.Ring, CircleShape)
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-    ) {
-        Box(Modifier.size(7.dp).background(BryqoTheme.colors.primary, CircleShape))
-        Spacer(Modifier.width(6.dp))
-        Text(
-            stringResource(R.string.feature_onboarding_promise_greeting),
-            style = HeroMono,
-            color = BryqoTheme.colors.primary,
-        )
-    }
-}
-
-private val HeroMono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp)
-
-/** O Brix num círculo esverdeado, com um anel em volta. Usado na promessa. */
-@Composable
-internal fun BrixBadge(mood: BrixMood, ringColor: Color, modifier: Modifier = Modifier, size: Dp = 156.dp) {
-    Box(
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
-            .size(size)
-            .background(BryqoTheme.colors.selectedSurface, CircleShape)
-            .border(2.dp, ringColor, CircleShape),
+            .statusBarsPadding()
+            .widthIn(max = BryqoLayout.readableWidth)
+            .fillMaxWidth()
+            .padding(start = BryqoTheme.spacing.xl, end = BryqoTheme.spacing.sm, top = BryqoTheme.spacing.xs),
     ) {
-        BrixAvatar(mood = mood, size = size * 0.82f)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.clearAndSetSemantics { contentDescription = partDescription },
+        ) {
+            repeat(3) { index ->
+                Box(
+                    Modifier
+                        .size(width = if (index == 0) 26.dp else 9.dp, height = 7.dp)
+                        .background(if (index == 0) colors.primary else colors.stone, CircleShape),
+                )
+            }
+        }
+        LimitedFontScale(max = 1.5f) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .clickable(role = Role.Button, onClickLabel = skipHint, onClick = onSkip)
+                    .heightIn(min = BryqoLayout.minTouchTarget)
+                    .padding(horizontal = BryqoTheme.spacing.md),
+            ) {
+                Text(
+                    stringResource(R.string.feature_onboarding_skip),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                    color = colors.textPrimary,
+                )
+            }
+        }
     }
-}
-
-private const val HERO_WIDTH = 350f
-private const val HERO_HEIGHT = 276f
-
-/** Colinas, rio e sol numa grade de 350×276, esticada para o tamanho do cartão. */
-private fun DrawScope.drawHeroLandscape() {
-    val sx = size.width / HERO_WIDTH
-    val sy = size.height / HERO_HEIGHT
-    fun path(block: Path.() -> Unit) = Path().apply(block)
-    fun Path.m(x: Float, y: Float) = moveTo(x * sx, y * sy)
-    fun Path.c(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float) =
-        cubicTo(x1 * sx, y1 * sy, x2 * sx, y2 * sy, x * sx, y * sy)
-    fun Path.l(x: Float, y: Float) = lineTo(x * sx, y * sy)
-
-    drawCircle(HeroColors.Sun, radius = 18f * sx, center = Offset(296f * sx, 104f * sy))
-    drawPath(
-        path {
-            m(0f, 134f)
-            c(90f, 112f, 150f, 146f, 230f, 130f)
-            c(290f, 118f, 330f, 124f, 350f, 132f)
-            l(350f, 276f)
-            l(0f, 276f)
-            close()
-        },
-        HeroColors.Hill,
-    )
-    drawPath(
-        path {
-            m(0f, 200f)
-            c(100f, 192f, 210f, 212f, 350f, 198f)
-            l(350f, 276f)
-            l(0f, 276f)
-            close()
-        },
-        HeroColors.River,
-    )
 }
 
 @Composable
 internal fun NameStep(name: String, onNameChange: (String) -> Unit, onDone: () -> Unit) {
     val colors = BryqoTheme.colors
     var focused by remember { mutableStateOf(false) }
-    val fieldShape = RoundedCornerShape(14.dp)
     val label = stringResource(R.string.feature_onboarding_name_label)
     // O campo guarda o próprio texto (e sobrevive à rotação); o ViewModel recebe cada mudança.
     val fieldState = rememberTextFieldState(initialText = name)
@@ -199,39 +172,21 @@ internal fun NameStep(name: String, onNameChange: (String) -> Unit, onDone: () -
     LaunchedEffect(fieldState) {
         snapshotFlow { fieldState.text.toString() }.collect { currentOnNameChange(it) }
     }
+    val style = TextStyle(
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        fontWeight = FontWeight.Bold,
+        color = colors.textPrimary,
+    )
     StepBody {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(48.dp)
-                .background(colors.selectedSurface, RoundedCornerShape(14.dp))
-                .border(1.dp, OnboardingColors.SelectedBorder, RoundedCornerShape(14.dp)),
-        ) {
-            Icon(
-                Icons.Rounded.Person,
-                contentDescription = null,
-                tint = colors.primary,
-                modifier = Modifier.size(26.dp),
-            )
-        }
-        Spacer(Modifier.height(16.dp))
         StepTitle(stringResource(R.string.feature_onboarding_name_title))
-        Spacer(Modifier.height(10.dp))
         StepDescription(stringResource(R.string.feature_onboarding_name_description))
-        Spacer(Modifier.height(24.dp))
-        StepTag(label)
-        Spacer(Modifier.height(10.dp))
         BasicTextField(
             state = fieldState,
             lineLimits = TextFieldLineLimits.SingleLine,
             // O campo não aceita mais do que as regras da nuvem guardam.
             inputTransformation = InputTransformation.maxLengthTrim(DisplayName.MAX_LENGTH),
-            textStyle = TextStyle(
-                fontSize = 17.sp,
-                lineHeight = 22.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.textPrimary,
-            ),
+            textStyle = style,
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
@@ -239,56 +194,37 @@ internal fun NameStep(name: String, onNameChange: (String) -> Unit, onDone: () -
             ),
             onKeyboardAction = { onDone() },
             modifier = Modifier
+                .padding(top = BryqoTheme.spacing.xxl)
                 .fillMaxWidth()
                 .onFocusChanged { focused = it.isFocused }
                 .semantics { contentDescription = label },
             decorator = { inner ->
-                Box(
-                    contentAlignment = Alignment.CenterStart,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(colors.surface, fieldShape)
-                        .border(
-                            width = if (focused) 1.5.dp else 1.dp,
-                            color = if (focused) NameFieldFocused else colors.border,
-                            shape = fieldShape,
-                        )
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                ) { inner() }
+                Column(verticalArrangement = Arrangement.spacedBy(BryqoTheme.spacing.sm)) {
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = BryqoLayout.minTouchTarget),
+                    ) {
+                        if (fieldState.text.isEmpty()) Text(label, style = style, color = colors.textSecondary)
+                        inner()
+                    }
+                    WritingLine(isActive = focused || name.isNotBlank())
+                }
             },
         )
-        Spacer(Modifier.height(12.dp))
-        AnimatedVisibility(
-            visible = name.isNotBlank(),
-            enter = fadeIn() + slideInVertically { -it / 3 },
-            exit = fadeOut(),
-        ) {
-            BrixGreeting(stringResource(R.string.feature_onboarding_name_greeting, name.trim()))
+        AnimatedVisibility(visible = name.isNotBlank(), enter = fadeIn(), exit = fadeOut()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(BryqoTheme.spacing.md),
+                modifier = Modifier.padding(top = BryqoTheme.spacing.md),
+            ) {
+                BrixAvatar(mood = BrixMood.HAPPY, size = 36.dp)
+                Text(
+                    stringResource(R.string.feature_onboarding_name_greeting, name.trim()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = OnboardingBody,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
-    }
-}
-
-private val NameFieldFocused = Color(0xFF6DA079)
-
-/** Linha com o Brix pequeno e uma frase dele, como um balão discreto. */
-@Composable
-private fun BrixGreeting(text: String) {
-    val shape = RoundedCornerShape(14.dp)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(OnboardingColors.Inset, shape)
-            .border(1.dp, OnboardingColors.InsetBorder, shape)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        Image(
-            painter = painterResource(DesignR.drawable.bryqo_logo),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(24.dp).clip(CircleShape),
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = OptionDescription, color = OnboardingColors.Body)
     }
 }

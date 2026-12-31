@@ -18,8 +18,8 @@ fun NavController.navigateToProfile(navOptions: NavOptions? = null) = navigate(P
 
 fun NavController.navigateToAccount() = navigate(AccountRoute)
 
-fun NavGraphBuilder.profileScreen() {
-    composable<ProfileRoute> { ProfileScreen() }
+fun NavGraphBuilder.profileScreen(onReviewOnboarding: () -> Unit) {
+    composable<ProfileRoute> { ProfileScreen(onReviewOnboarding = onReviewOnboarding) }
 }
 
 fun NavGraphBuilder.accountScreen(onBack: () -> Unit) {

@@ -9,6 +9,6 @@ import kotlinx.serialization.Serializable
 data object PaywallRoute
 
 /** Quem percebe a assinatura ativa e segue adiante é o app: a tela só vende. */
-fun NavGraphBuilder.paywallScreen(onSignInClick: () -> Unit, onAccountClick: () -> Unit) {
-    composable<PaywallRoute> { PaywallScreen(onSignInClick = onSignInClick, onAccountClick = onAccountClick) }
+fun NavGraphBuilder.paywallScreen(onAccountClick: () -> Unit) {
+    composable<PaywallRoute> { PaywallScreen(onAccountClick = onAccountClick) }
 }

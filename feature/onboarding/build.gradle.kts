@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.jenniffermartinsf.bryqo.feature.onboarding"
 }
+
+dependencies {
+    implementation(projects.core.scene)
+}

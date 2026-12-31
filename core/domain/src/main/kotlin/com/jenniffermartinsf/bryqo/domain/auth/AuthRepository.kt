@@ -46,6 +46,8 @@ interface AuthRepository {
  */
 data class Account(val uid: String, val email: String, val isEmailVerified: Boolean, val hasPassword: Boolean = true)
 
+enum class SignInMethod { GOOGLE, EMAIL }
+
 sealed interface AuthResult {
     data object Success : AuthResult
 

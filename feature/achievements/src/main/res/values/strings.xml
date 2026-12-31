@@ -3,32 +3,40 @@
     <string name="feature_achievements_title">Conquistas</string>
 
     <!-- Nível -->
-    <string name="feature_achievements_level">Nível %1$d</string>
-    <string name="feature_achievements_level_xp">%1$d / %2$d XP</string>
-    <string name="feature_achievements_level_max">%1$d XP · nível máximo</string>
-    <string name="feature_achievements_level_1">Aprendiz — você está construindo sua base.</string>
-    <string name="feature_achievements_level_2">Estudante — os fundamentos já estão de pé.</string>
-    <string name="feature_achievements_level_3">Desenvolvedor — você já pensa como quem programa.</string>
-    <string name="feature_achievements_level_4">Arquiteto — você enxerga o sistema inteiro.</string>
-    <string name="feature_achievements_level_5">Engenheiro — base sólida para qualquer desafio.</string>
+    <string name="feature_achievements_level">Nível %1$d, %2$s</string>
+    <string name="feature_achievements_level_xp">%1$s / %2$s XP</string>
+    <string name="feature_achievements_level_max">%1$s XP</string>
+    <string name="feature_achievements_level_1">Você está construindo sua base.</string>
+    <string name="feature_achievements_level_2">Os fundamentos já estão de pé.</string>
+    <string name="feature_achievements_level_3">Você já pensa como quem programa.</string>
+    <string name="feature_achievements_level_4">Você enxerga o sistema inteiro.</string>
+    <string name="feature_achievements_level_5">Base sólida para qualquer desafio.</string>
 
     <!-- Números -->
-    <string name="feature_achievements_streak">Sequência</string>
+    <!-- O número aparece à parte, em destaque: aqui vai só o rótulo. -->
+    <plurals name="feature_achievements_streak" tools:ignore="ImpliedQuantity">
+        <item quantity="one">dia seguido</item>
+        <item quantity="many">dias seguidos</item>
+        <item quantity="other">dias seguidos</item>
+    </plurals>
     <string name="feature_achievements_total_xp">XP total</string>
-    <string name="feature_achievements_lessons">Lições</string>
+    <plurals name="feature_achievements_lessons" tools:ignore="ImpliedQuantity">
+        <item quantity="one">lição</item>
+        <item quantity="many">lições</item>
+        <item quantity="other">lições</item>
+    </plurals>
 
     <!-- Atividade -->
     <string name="feature_achievements_last_days">Últimos %1$d dias</string>
-    <plurals name="feature_achievements_activity_a11y">
-        <item quantity="one">%1$d dia de estudo nos últimos %2$d dias</item>
-        <item quantity="many">%1$d dias de estudo nos últimos %2$d dias</item>
-        <item quantity="other">%1$d dias de estudo nos últimos %2$d dias</item>
+    <plurals name="feature_achievements_active_days">
+        <item quantity="one">%1$d dia ativo</item>
+        <item quantity="many">%1$d dias ativos</item>
+        <item quantity="other">%1$d dias ativos</item>
     </plurals>
 
     <!-- Marcos -->
     <string name="feature_achievements_milestones">Marcos</string>
     <string name="feature_achievements_unlocked">Desbloqueado</string>
-    <string name="feature_achievements_in_progress">Em progresso · %1$d/%2$d</string>
-    <string name="feature_achievements_unlocked_a11y">%1$s, desbloqueado. %2$s</string>
-    <string name="feature_achievements_in_progress_a11y">%1$s, em progresso, %2$d de %3$d. %4$s</string>
+    <string name="feature_achievements_in_progress">%1$d / %2$d</string>
+    <string name="feature_achievements_in_progress_a11y">%1$d de %2$d</string>
 </resources>

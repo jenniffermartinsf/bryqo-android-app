@@ -1,4 +1,4 @@
-package com.jenniffermartinsf.bryqo.feature.valley
+package com.jenniffermartinsf.bryqo.core.scene
 
 import kotlin.math.abs
 import org.junit.Assert.assertEquals

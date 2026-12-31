@@ -3,6 +3,7 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
@@ -83,6 +84,11 @@ class FirestoreCloudBackup @Inject constructor(
     override suspend fun saveReviews(reviews: List<ReviewState>) {
         val uid = auth.currentUser?.uid ?: return
         if (uid == reconciledUid && reviews.isNotEmpty()) write(uid, UserDocument.encodeReviews(reviews))
+    }
+
+    override suspend fun deleteReviews() {
+        val uid = auth.currentUser?.uid ?: return
+        if (uid == reconciledUid) write(uid, mapOf("reviews" to FieldValue.delete()))
     }
 
     /** Numa gravação só dela: se as regras publicadas ainda não aceitarem o campo, o resto do backup segue. */

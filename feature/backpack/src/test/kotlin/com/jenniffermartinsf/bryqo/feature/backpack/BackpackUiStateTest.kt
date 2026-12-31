@@ -65,6 +65,14 @@ class BackpackUiStateTest {
         val state = backpackUiState(units, setOf("l1"), listOf(review("l1", "2026-11-02T08:00:00")), clock)
         assertEquals(1, state.dueCount)
         assertEquals(0, state.scheduled.single().daysUntil)
+        assertTrue(state.scheduled.single().isDue)
+    }
+
+    @Test
+    fun `a review for later today is not due yet`() {
+        val state = backpackUiState(units, setOf("l1"), listOf(review("l1", "2026-11-02T20:00:00")), clock)
+        assertEquals(0, state.dueCount)
+        assertEquals(false, state.scheduled.single().isDue)
     }
 
     @Test

@@ -14,4 +14,7 @@ interface UsageAnalytics {
     fun streakMilestone(days: Int)
 
     fun paywallViewed()
+
+    /** Um passo do onboarding apareceu pela primeira vez: mostra onde as pessoas desistem. */
+    fun onboardingStepViewed(number: Int, name: String)
 }

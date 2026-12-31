@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.feature.valley
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jenniffermartinsf.bryqo.core.scene.ValleyProject
 import com.jenniffermartinsf.bryqo.domain.learning.LessonUnlock
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
@@ -79,21 +80,6 @@ data class ValleyUiState(
     val dailyGoalProgress: Float get() = (dailyXp.toFloat() / dailyGoal.xp).coerceIn(0f, 1f)
 }
 
-/**
- * Cada unidade da trilha é uma obra no vale. As lições são as peças: as concluídas aparecem
- * prontas e a próxima, em construção.
- */
-data class ValleyProject(
-    val unitId: String,
-    val unitTitle: String,
-    val completedLessons: Int,
-    val totalLessons: Int,
-    /** A próxima lição da obra; nula quando a trilha inteira está concluída. */
-    val nextLesson: NextLesson?,
-) {
-    val progress: Float get() = if (totalLessons > 0) completedLessons.toFloat() / totalLessons else 0f
-}
-
 /** Quanto da base de uma unidade está firme: os níveis firmados sobre todos os que ela tem. */
 data class Foundation(
     val unitId: String,
@@ -105,8 +91,6 @@ data class Foundation(
 ) {
     val progress: Float get() = firmLevels.toFloat() / totalLevels
 }
-
-data class NextLesson(val id: String, val title: String)
 
 /**
  * A obra atual é a primeira unidade ainda não terminada da trilha escolhida em Aprender: como as
@@ -123,21 +107,11 @@ internal fun valleyUiState(
     val trackId = LessonUnlock.currentTrackId(units, selectedTrackId, completed, user.opensAllUnits)
     val pending = units.filter { unit -> unit.lessons.any { it.id !in completed } }
     val unit = pending.firstOrNull { it.track.id == trackId } ?: pending.firstOrNull() ?: units.lastOrNull()
-    val project = unit?.let {
-        val next = it.lessons.firstOrNull { lesson -> lesson.id !in completed }
-        ValleyProject(
-            unitId = it.id,
-            unitTitle = it.title,
-            completedLessons = it.lessons.count { lesson -> lesson.id in completed },
-            totalLessons = it.lessons.size,
-            nextLesson = next?.let { lesson -> NextLesson(lesson.id, lesson.title) },
-        )
-    }
     return ValleyUiState(
         displayName = user.profile?.displayName.orEmpty(),
         streakDays = user.progress.streakDays,
         xp = user.progress.xp,
-        project = project,
+        project = unit?.let { ValleyProject.of(it, completed) },
         dailyGoal = DailyGoal.fromMinutes(user.profile?.dailyGoalMinutes),
         dailyXp = user.progress.dailyXpEarned,
     )

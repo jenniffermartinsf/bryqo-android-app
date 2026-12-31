@@ -1,35 +1,31 @@
 package com.jenniffermartinsf.bryqo.feature.learn
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,51 +34,51 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoProgressBar
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTrainingCard
-import com.jenniffermartinsf.bryqo.core.designsystem.component.TrainingCardState
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoButtonState
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoDivider
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoRow
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTopicTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTrainingRow
+import com.jenniffermartinsf.bryqo.core.designsystem.component.RiverScene
+import com.jenniffermartinsf.bryqo.core.designsystem.component.RiverStopStatus
+import com.jenniffermartinsf.bryqo.core.designsystem.component.TrainingRowState
+import com.jenniffermartinsf.bryqo.core.designsystem.component.formatted
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.learning.LessonStatus
 import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-private object LearnColors {
-    val ActiveBorder = Color(0xFF735D2A)
-    val Track = Color(0xFF313631)
-    val LockedCard = Color(0xFF1A1E1B)
-    val LockedIconBox = Color(0xFF222623)
-    val LockedTitle = Color(0xFFB4BBB4)
-}
-
-internal val MonoSmall = TextStyle(
-    fontFamily = FontFamily.Monospace,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 1.sp,
-    fontWeight = FontWeight.Medium,
-)
+/** O rio aparece como estava antes da lição; só depois a nova parada se acende. */
+private const val REVEAL_DELAY_MILLIS = 600L
 
 @Composable
 internal fun LearnScreen(
@@ -110,50 +106,20 @@ internal fun LearnContent(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier
             .fillMaxSize()
-            .background(BryqoTheme.colors.background),
+            .background(BryqoTheme.colors.background)
+            .statusBarsPadding(),
     ) {
         when (uiState) {
             LearnUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            is LearnUiState.Ready -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (uiState.currentTrack != null && uiState.canSwitchTrack) {
-                    TrackHeader(uiState.currentTrack, uiState.tracks, onTracksClick)
-                }
-                // Cada trilha abre na própria unidade ativa, sem herdar a rolagem da anterior.
-                key(uiState.currentTrack?.id) {
-                    LearnTrail(uiState, onLessonClick, onReviewClick, onTrainingClick, onWorkshopClick)
-                }
+            // Cada trilha abre na própria lição, sem herdar a escolha nem a rolagem da anterior.
+            is LearnUiState.Ready -> key(uiState.currentTrack?.id) {
+                LearnTrail(uiState, onLessonClick, onReviewClick, onTrainingClick, onWorkshopClick, onTracksClick)
             }
         }
     }
 }
 
-/** A trilha atual, sempre à vista; tocar abre o rio com todas elas. */
-@Composable
-private fun TrackHeader(track: TrackUi, tracks: List<TrackUi>, onClick: () -> Unit) {
-    val colors = BryqoTheme.colors
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .widthIn(max = BryqoLayout.readableWidth)
-            .fillMaxWidth()
-            .clickable(
-                onClickLabel = stringResource(R.string.feature_learn_track_switch),
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-    ) {
-        MiniRiver(tracks.size, tracks.indexOf(track))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(track.title, style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
-            Text(trackProgress(track), style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-        }
-        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = colors.textSecondary)
-    }
-    HorizontalDivider(color = colors.border)
-}
-
+/** As lições da unidade no rio e, embaixo, a escolhida com o botão dela. */
 @Composable
 private fun LearnTrail(
     state: LearnUiState.Ready,
@@ -161,302 +127,411 @@ private fun LearnTrail(
     onReviewClick: () -> Unit,
     onTrainingClick: () -> Unit,
     onWorkshopClick: () -> Unit,
+    onTracksClick: () -> Unit,
 ) {
-    val listState = rememberLazyListState()
-    // Unidades concluídas ficam recolhidas; o aluno abre as que quiser rever.
-    var expanded by rememberSaveable { mutableStateOf(listOf<String>()) }
-    var scrolledToActive by rememberSaveable { mutableStateOf(false) }
-    val showReviews = state.dueReviewCount > 0
-    val trainingCard = state.training.card
-    val activeIndex = state.units.indexOfFirst { it.status == UnitStatus.ACTIVE }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    // A lição tocada; sem ela, o rio acompanha o progresso.
+    var chosenId by rememberSaveable { mutableStateOf<String?>(null) }
+    val unrevealed = rememberUnrevealedLesson(state, onReveal = { chosenId = null })
+    val stop = chosenId?.let(state::stopOf)
+        ?: unrevealed?.let(state::stopBefore)
+        ?: state.currentStop
 
-    // O que fazer hoje fica junto da unidade ativa: a trilha abre nela, e o topo sairia da tela.
-    val cardsIndex = activeIndex.coerceAtLeast(0)
-
-    LaunchedEffect(activeIndex) {
-        if (!scrolledToActive && activeIndex > 0) listState.scrollToItem(cardsIndex)
-        scrolledToActive = true
-    }
-
-    LazyColumn(
-        state = listState,
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier
-            .widthIn(max = BryqoLayout.readableWidth)
-            .fillMaxWidth(),
-    ) {
-        state.units.forEachIndexed { index, unit ->
-            if (index == cardsIndex) {
-                if (trainingCard != null) {
-                    item(key = "training") { BryqoTrainingCard(trainingCard, onTrainingClick) }
-                }
-                if (showReviews) {
-                    item(key = "reviews") { ReviewCard(state.dueReviewCount, onReviewClick) }
-                }
-                state.workshop?.let { workshop ->
-                    item(key = "workshop") { WorkshopCard(workshop, onWorkshopClick) }
+    // Com a letra muito grande, um cabeçalho fixo tomaria metade da tela.
+    val fixedHeader = !isHugeFont
+    Column {
+        if (fixedHeader) TrackHeader(state, onTracksClick)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth().verticalScroll(scroll),
+        ) {
+            if (!fixedHeader) TrackHeader(state, onTracksClick)
+            if (stop == null) return@Column
+            val unit = stop.unit
+            UnitLine(unit)
+            // Outra unidade é outro trecho do rio: o Brix não salta de uma para a outra.
+            key(unit.id) {
+                LessonRiver(unit, stop.index, unrevealed) { index ->
+                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    chosenId = unit.lessons[index].id
                 }
             }
-            item(key = unit.id) {
-                when (unit.status) {
-                    UnitStatus.LOCKED -> LockedUnitCard(unit)
-                    UnitStatus.ACTIVE -> Column {
-                        UnitCard(unit)
-                        Spacer(Modifier.height(28.dp))
-                        LessonPath(unit, onLessonClick, Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(12.dp))
-                    }
-                    UnitStatus.COMPLETED -> Column {
-                        val isOpen = unit.id in expanded
-                        UnitCard(
-                            unit,
-                            expanded = isOpen,
-                            onToggle = { expanded = if (isOpen) expanded - unit.id else expanded + unit.id },
-                        )
-                        AnimatedVisibility(isOpen) {
-                            LessonPath(
-                                unit,
-                                onLessonClick,
-                                Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 12.dp),
-                            )
-                        }
-                    }
+            Column(
+                Modifier
+                    .widthIn(max = BryqoLayout.readableWidth)
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+            ) {
+                val lesson = unit.lessons[stop.index]
+                ChosenLesson(
+                    number = stop.index + 1,
+                    lesson = lesson,
+                    status = if (lesson.id == unrevealed) LessonStatus.LOCKED else lesson.status,
+                    onStart = { onLessonClick(lesson.id) },
+                )
+                Spacer(Modifier.height(20.dp))
+                BryqoDivider()
+                TodayRows(state, onReviewClick, onTrainingClick, onWorkshopClick)
+                OtherUnits(state, shownId = unit.id) { opened ->
+                    chosenId = (opened.currentLessonId ?: opened.lessons.firstOrNull()?.id)
+                    scope.launch { scroll.animateScrollTo(0) }
                 }
             }
         }
     }
 }
-
-/** Sem perguntas para o que já foi concluído, o cartão não aparece. */
-private val TrainingStatus.card: TrainingCardState?
-    get() = when (this) {
-        TrainingStatus.NeedsLesson -> TrainingCardState.NEEDS_LESSON
-        TrainingStatus.Unavailable -> null
-        is TrainingStatus.Ready ->
-            if (completedToday > 0) TrainingCardState.DONE_TODAY else TrainingCardState.READY
-    }
 
 /**
- * Cabeçalho de uma unidade liberada. A ativa tem borda dourada e barra âmbar; as concluídas
- * ficam verdes e recolhem as lições com [onToggle].
+ * A lição que a última conclusão abriu, enquanto o rio ainda não a mostrou aberta. Depois de um instante ela
+ * se acende, o Brix salta até lá e o leitor de tela ouve o nome dela.
  */
 @Composable
-private fun UnitCard(unit: UnitUi, expanded: Boolean = true, onToggle: (() -> Unit)? = null) {
+private fun rememberUnrevealedLesson(state: LearnUiState.Ready, onReveal: () -> Unit): String? {
+    val current = state.currentStop?.lesson
+    val resources = LocalResources.current
+    var revealedId by rememberSaveable { mutableStateOf(current?.id) }
+    var announcement by remember { mutableStateOf<String?>(null) }
+    val isUnlock = current != null &&
+        current.status == LessonStatus.AVAILABLE &&
+        current.id != revealedId &&
+        state.stopBefore(current.id)?.lesson?.id == revealedId
+
+    LaunchedEffect(current?.id) {
+        if (isUnlock) {
+            delay(REVEAL_DELAY_MILLIS)
+            onReveal()
+            announcement = resources.getString(R.string.feature_learn_lesson_unlocked, current.title)
+        }
+        revealedId = current?.id
+    }
+    announcement?.let { text ->
+        Box(
+            Modifier.size(1.dp).semantics {
+                contentDescription = text
+                liveRegion = LiveRegionMode.Polite
+            },
+        )
+        LaunchedEffect(text) {
+            delay(3_000)
+            announcement = null
+        }
+    }
+    return current?.id.takeIf { isUnlock }
+}
+
+/** A trilha atual, sempre à vista, e o XP. Tocar no nome abre o rio com todas elas. */
+@Composable
+private fun TrackHeader(state: LearnUiState.Ready, onTracksClick: () -> Unit) {
     val colors = BryqoTheme.colors
-    val active = unit.status == UnitStatus.ACTIVE
-    val accent = if (active) colors.sun else colors.primary
-    val shape = RoundedCornerShape(20.dp)
-    val toggleLabel =
-        stringResource(if (expanded) R.string.feature_learn_unit_collapse else R.string.feature_learn_unit_expand)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.dp, if (active) LearnColors.ActiveBorder else colors.border, shape)
-            .then(
-                if (onToggle !=
-                    null
-                ) {
-                    Modifier.clickable(onClickLabel = toggleLabel, onClick = onToggle)
-                } else {
-                    Modifier
-                },
+    val name: @Composable (Modifier) -> Unit = { modifier ->
+        val tap = if (state.canSwitchTrack) {
+            Modifier.clickable(
+                onClickLabel = stringResource(R.string.feature_learn_track_switch),
+                role = Role.Button,
+                onClick = onTracksClick,
             )
-            .padding(20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val status =
-                stringResource(
-                    if (active) R.string.feature_learn_unit_active else R.string.feature_learn_unit_completed,
-                )
+        } else {
+            Modifier
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = modifier.then(tap).heightIn(min = BryqoLayout.minTouchTarget),
+        ) {
             Text(
-                "${stringResource(R.string.feature_learn_unit_label, unit.number)} · $status".uppercase(),
-                style = MonoSmall,
-                color = accent,
-                modifier = Modifier.weight(1f),
+                state.currentTrack?.title.orEmpty(),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = colors.textPrimary,
+                modifier = Modifier.weight(1f, fill = false),
             )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                pluralStringResource(
-                    R.plurals.feature_learn_unit_lessons,
-                    unit.lessons.size,
-                    unit.completedLessons,
-                    unit.lessons.size,
-                ),
-                style = MonoSmall,
-                color = colors.textSecondary,
-            )
-            if (onToggle != null) {
-                Spacer(Modifier.width(6.dp))
-                Icon(
-                    if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = null,
-                    tint = colors.textSecondary,
-                    modifier = Modifier.size(20.dp),
-                )
+            if (state.canSwitchTrack) {
+                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = colors.textSecondary)
             }
         }
-        Spacer(Modifier.height(10.dp))
+    }
+    val xpLabel = pluralStringResource(R.plurals.feature_learn_xp_a11y, state.xp, state.xp)
+    val xp: @Composable () -> Unit = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.clearAndSetSemantics { contentDescription = xpLabel },
+        ) {
+            Icon(Icons.Rounded.Star, contentDescription = null, tint = colors.sun, modifier = Modifier.size(22.dp))
+            Text(state.xp.formatted(), style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+        }
+    }
+    val container = Modifier
+        .widthIn(max = BryqoLayout.readableWidth)
+        .fillMaxWidth()
+        .padding(horizontal = 20.dp, vertical = 4.dp)
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+        if (isHugeFont) {
+            Column(container) {
+                name(Modifier.fillMaxWidth())
+                xp()
+            }
+        } else {
+            Row(
+                container,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                name(Modifier.weight(1f))
+                xp()
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnitLine(unit: UnitUi) {
+    val done = pluralStringResource(
+        R.plurals.feature_learn_unit_lessons_a11y,
+        unit.lessons.size,
+        unit.completedLessons,
+        unit.lessons.size,
+    )
+    TwoEnds(
+        start = stringResource(R.string.feature_learn_unit_line, unit.number, unit.title),
+        end = stringResource(R.string.feature_learn_unit_lessons, unit.completedLessons, unit.lessons.size),
+        endTint = BryqoTheme.colors.success,
+        endDescription = done,
+        modifier = Modifier
+            .widthIn(max = BryqoLayout.readableWidth)
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp),
+    )
+}
+
+/** Uma linha pequena com um texto em cada ponta; com a letra muito grande, um embaixo do outro. */
+@Composable
+private fun TwoEnds(
+    start: String,
+    end: String,
+    endTint: Color,
+    modifier: Modifier = Modifier,
+    endDescription: String = end,
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    val endText: @Composable () -> Unit = {
         Text(
-            unit.title,
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = colors.textPrimary,
-            modifier = Modifier.semantics { heading() },
+            end,
+            style = style.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
+            color = endTint,
+            modifier = Modifier.semantics { contentDescription = endDescription },
         )
-        Spacer(Modifier.height(4.dp))
-        Text(unit.subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-        Spacer(Modifier.height(16.dp))
-        BryqoProgressBar(unit.progress, color = accent, trackColor = LearnColors.Track)
     }
-}
-
-@Composable
-private fun LockedUnitCard(unit: UnitUi) {
-    val colors = BryqoTheme.colors
-    val shape = RoundedCornerShape(20.dp)
-    val description = stringResource(R.string.feature_learn_unit_locked_a11y, unit.title)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(LearnColors.LockedCard, shape)
-            .border(1.dp, colors.border, shape)
-            .padding(horizontal = 16.dp, vertical = 20.dp)
-            .clearAndSetSemantics { contentDescription = description },
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(48.dp)
-                .background(LearnColors.LockedIconBox, RoundedCornerShape(12.dp)),
-        ) {
-            Icon(
-                Icons.Rounded.Lock,
-                contentDescription = null,
-                tint = PathColors.LockedIcon,
-                modifier = Modifier.size(20.dp),
-            )
+    if (isHugeFont) {
+        Column(modifier.fillMaxWidth()) {
+            Text(start, style = style, color = BryqoTheme.colors.textSecondary)
+            endText()
         }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.feature_learn_unit_label, unit.number).uppercase(),
-                style = MonoSmall,
-                color = colors.textSecondary,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                unit.title,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = LearnColors.LockedTitle,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(R.string.feature_learn_unit_locked_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
-            )
-        }
-    }
-}
-
-/** Só aparece quando há revisões vencidas: o protótipo não tem, mas sem ela a revisão ficaria sem entrada. */
-@Composable
-private fun ReviewCard(count: Int, onClick: () -> Unit) = ShortcutCard(
-    icon = Icons.Rounded.Replay,
-    accent = BryqoTheme.colors.river,
-    title = pluralStringResource(R.plurals.feature_learn_reviews_title, count, count),
-    description = stringResource(R.string.feature_learn_reviews_description),
-    onClick = onClick,
-)
-
-/** A Oficina do Brix abre mesmo antes do primeiro desafio: lá dentro cada um diz qual lição falta. */
-@Composable
-private fun WorkshopCard(workshop: WorkshopUi, onClick: () -> Unit) = ShortcutCard(
-    icon = Icons.Rounded.Construction,
-    accent = BryqoTheme.colors.sun,
-    title = stringResource(R.string.feature_learn_workshop_title),
-    description = if (workshop.isLocked) {
-        stringResource(R.string.feature_learn_workshop_locked)
     } else {
-        pluralStringResource(
-            R.plurals.feature_learn_workshop_progress,
-            workshop.total,
-            workshop.solved,
-            workshop.total,
-        )
-    },
-    onClick = onClick,
-)
-
-@Composable
-private fun ShortcutCard(icon: ImageVector, accent: Color, title: String, description: String, onClick: () -> Unit) {
-    val colors = BryqoTheme.colors
-    val shape = RoundedCornerShape(20.dp)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.dp, accent.copy(alpha = 0.45f), shape)
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(44.dp)
-                .background(accent.copy(alpha = 0.16f), CircleShape),
-        ) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(start, style = style, color = BryqoTheme.colors.textSecondary, modifier = Modifier.weight(1f))
+            endText()
         }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = colors.textPrimary,
-            )
-            Text(description, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textSecondary)
     }
 }
 
-@Preview(widthDp = 390, heightDp = 900)
+@Composable
+private fun LessonRiver(unit: UnitUi, selectedIndex: Int, unrevealedId: String?, onSelect: (Int) -> Unit) {
+    val statuses = unit.lessons.map {
+        when (if (it.id == unrevealedId) LessonStatus.LOCKED else it.status) {
+            LessonStatus.COMPLETED -> RiverStopStatus.COMPLETED
+            LessonStatus.AVAILABLE -> RiverStopStatus.AVAILABLE
+            LessonStatus.LOCKED -> RiverStopStatus.LOCKED
+        }
+    }
+    val names = mapOf(
+        RiverStopStatus.COMPLETED to stringResource(R.string.feature_learn_lesson_status_completed),
+        RiverStopStatus.AVAILABLE to stringResource(R.string.feature_learn_lesson_status_available),
+        RiverStopStatus.LOCKED to stringResource(R.string.feature_learn_lesson_status_locked),
+    )
+    val resources = LocalResources.current
+    RiverScene(
+        statuses = statuses,
+        selectedIndex = selectedIndex,
+        mood = if (statuses[selectedIndex] == RiverStopStatus.LOCKED) BrixMood.THINKING else BrixMood.HAPPY,
+        stopDescription = { index ->
+            resources.getString(
+                R.string.feature_learn_lesson_a11y,
+                unit.lessons[index].title,
+                index + 1,
+                names.getValue(statuses[index]),
+            )
+        },
+        onStopClick = onSelect,
+        modifier = Modifier.fillMaxWidth().height(236.dp),
+    )
+}
+
+/** Do que é a lição e o botão dela, sem nada em volta. */
+@Composable
+private fun ChosenLesson(number: Int, lesson: LessonUi, status: LessonStatus, onStart: () -> Unit) {
+    val colors = BryqoTheme.colors
+    val isCompleted = status == LessonStatus.COMPLETED
+    Column(Modifier.fillMaxWidth()) {
+        TwoEnds(
+            start = stringResource(R.string.feature_learn_lesson_line, number, lesson.estimatedMinutes),
+            end = if (isCompleted) {
+                stringResource(R.string.feature_learn_lesson_completed)
+            } else {
+                stringResource(R.string.feature_learn_lesson_xp, lesson.xpReward)
+            },
+            endTint = if (isCompleted) colors.success else colors.sun,
+        )
+        Spacer(Modifier.height(12.dp))
+        BryqoTopicTitle(lesson.title)
+        Spacer(Modifier.height(8.dp))
+        Text(lesson.subtitle, style = MaterialTheme.typography.bodyLarge, color = colors.textSecondary)
+        Spacer(Modifier.height(16.dp))
+        BryqoPrimaryButton(
+            text = stringResource(
+                if (isCompleted) R.string.feature_learn_lesson_redo else R.string.feature_learn_lesson_start,
+            ),
+            onClick = onStart,
+            state = if (status == LessonStatus.LOCKED) {
+                BryqoButtonState.Disabled(stringResource(R.string.feature_learn_lesson_blocked))
+            } else {
+                BryqoButtonState.Normal
+            },
+        )
+    }
+}
+
+@Composable
+private fun TodayRows(
+    state: LearnUiState.Ready,
+    onReviewClick: () -> Unit,
+    onTrainingClick: () -> Unit,
+    onWorkshopClick: () -> Unit,
+) {
+    val colors = BryqoTheme.colors
+    state.training.row?.let {
+        BryqoTrainingRow(it, onTrainingClick)
+        BryqoDivider()
+    }
+    if (state.dueReviewCount > 0) {
+        BryqoRow(
+            title = pluralStringResource(
+                R.plurals.feature_learn_reviews_title,
+                state.dueReviewCount,
+                state.dueReviewCount,
+            ),
+            detail = stringResource(R.string.feature_learn_reviews_description),
+            onClick = onReviewClick,
+            trailing = { RowIcon(Icons.Rounded.Sync, colors.river) },
+        )
+        BryqoDivider()
+    }
+    state.workshop?.let { workshop ->
+        BryqoRow(
+            title = stringResource(R.string.feature_learn_workshop_title),
+            detail = if (workshop.isLocked) {
+                stringResource(R.string.feature_learn_workshop_locked)
+            } else {
+                pluralStringResource(
+                    R.plurals.feature_learn_workshop_progress,
+                    workshop.total,
+                    workshop.solved,
+                    workshop.total,
+                )
+            },
+            onClick = onWorkshopClick,
+            trailing = { RowIcon(Icons.Rounded.Construction, colors.sun) },
+        )
+        BryqoDivider()
+    }
+}
+
+/** Sem perguntas para o que já foi concluído, a linha não aparece. */
+private val TrainingStatus.row: TrainingRowState?
+    get() = when (this) {
+        TrainingStatus.NeedsLesson -> TrainingRowState.NEEDS_LESSON
+        TrainingStatus.Unavailable -> null
+        is TrainingStatus.Ready -> if (completedToday > 0) TrainingRowState.DONE_TODAY else TrainingRowState.READY
+    }
+
+/** Primeiro o que vem depois; as unidades prontas ficam no fim, para rever. */
+@Composable
+private fun OtherUnits(state: LearnUiState.Ready, shownId: String, onOpen: (UnitUi) -> Unit) {
+    val colors = BryqoTheme.colors
+    val others = state.units.filter { it.id != shownId }.sortedBy { it.status == UnitStatus.COMPLETED }
+    others.forEachIndexed { index, unit ->
+        if (index > 0) BryqoDivider()
+        val before = state.units.getOrNull(unit.number - 2)
+        BryqoRow(
+            title = stringResource(R.string.feature_learn_unit_line, unit.number, unit.title),
+            detail = when (unit.status) {
+                UnitStatus.COMPLETED -> stringResource(R.string.feature_learn_unit_completed)
+                UnitStatus.ACTIVE -> stringResource(R.string.feature_learn_unit_active)
+                UnitStatus.LOCKED ->
+                    if (before != null) {
+                        stringResource(R.string.feature_learn_unit_locked_after, before.title)
+                    } else {
+                        stringResource(R.string.feature_learn_unit_locked)
+                    }
+            },
+            tint = if (unit.status == UnitStatus.LOCKED) TrackColors.LockedTitle else colors.textPrimary,
+            onClick = { onOpen(unit) }.takeIf { unit.status != UnitStatus.LOCKED },
+            leading = {
+                when (unit.status) {
+                    UnitStatus.COMPLETED -> RowIcon(Icons.Rounded.CheckCircle, colors.primary)
+                    UnitStatus.ACTIVE -> RowIcon(Icons.Rounded.PlayCircle, colors.sun)
+                    UnitStatus.LOCKED -> RowIcon(Icons.Rounded.Lock, colors.stone)
+                }
+            },
+            trailing = {
+                Text(
+                    stringResource(R.string.feature_learn_unit_lessons, unit.completedLessons, unit.lessons.size),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                    color = colors.textSecondary,
+                )
+            },
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+        )
+    }
+}
+
+@Composable
+private fun RowIcon(icon: ImageVector, tint: Color) =
+    Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
+
+private val previewState = LearnUiState.Ready(
+    units = listOf(
+        UnitUi(
+            "u1",
+            1,
+            "Lógica de Programação",
+            UnitStatus.ACTIVE,
+            listOf(
+                LessonUi("l1", "Instruções Precisas", "", 15, 4, LessonStatus.COMPLETED),
+                LessonUi("l2", "Decisões e Condições", "", 15, 4, LessonStatus.COMPLETED),
+                LessonUi(
+                    "l3",
+                    "Repetição e Loops",
+                    "Faça o computador repetir por você.",
+                    20,
+                    4,
+                    LessonStatus.AVAILABLE,
+                ),
+            ),
+        ),
+        UnitUi("u2", 2, "Algoritmos", UnitStatus.LOCKED, emptyList()),
+    ),
+    xp = 1250,
+    dueReviewCount = 1,
+    training = TrainingStatus.Ready(0),
+    workshop = WorkshopUi(solved = 3, total = 12, isLocked = false),
+    tracks = listOf(TrackUi("a", "Base da programação", "", 2, 41), TrackUi("b", "IA", "", 0, 16)),
+    currentTrack = TrackUi("a", "Base da programação", "", 2, 41),
+)
+
+@Preview(widthDp = 390, heightDp = 1100)
+@Preview(widthDp = 360, heightDp = 1400, fontScale = 2f)
 @Composable
 private fun LearnScreenPreview() {
-    BryqoTheme {
-        LearnContent(
-            uiState = LearnUiState.Ready(
-                units = listOf(
-                    UnitUi(
-                        "u1",
-                        1,
-                        "Lógica de Programação",
-                        "O jeito de pensar que toda solução precisa.",
-                        UnitStatus.ACTIVE,
-                        listOf(
-                            LessonUi("l1", "Instruções Precisas", 15, LessonStatus.COMPLETED),
-                            LessonUi("l2", "Decisões e Condições", 15, LessonStatus.COMPLETED),
-                            LessonUi("l3", "Repetição e Loops", 15, LessonStatus.AVAILABLE),
-                        ),
-                    ),
-                    UnitUi("u2", 2, "Algoritmos", "", UnitStatus.LOCKED, emptyList()),
-                    UnitUi("u3", 3, "Big O Notation", "", UnitStatus.LOCKED, emptyList()),
-                ),
-                dueReviewCount = 0,
-                training = TrainingStatus.Ready(0),
-                workshop = WorkshopUi(solved = 3, total = 12, isLocked = false),
-            ),
-            onLessonClick = {},
-            onReviewClick = {},
-            onTrainingClick = {},
-            onWorkshopClick = {},
-            onTracksClick = {},
-        )
-    }
+    BryqoTheme { LearnContent(previewState, {}, {}, {}, {}, {}) }
 }

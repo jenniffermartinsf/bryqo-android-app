@@ -12,13 +12,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.jenniffermartinsf.bryqo.StartDestination
-import com.jenniffermartinsf.bryqo.feature.auth.navigation.LoginRoute
-import com.jenniffermartinsf.bryqo.feature.auth.navigation.SignUpRoute
+import com.jenniffermartinsf.bryqo.feature.auth.navigation.EmailRoute
+import com.jenniffermartinsf.bryqo.feature.auth.navigation.EntryRoute
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnGraph
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.LearnRoute
 import com.jenniffermartinsf.bryqo.feature.learn.navigation.TrackMapRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.AgeRoute
+import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingReviewRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
 import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.feature.practice.navigation.ChallengeRoute
@@ -67,7 +68,7 @@ class BryqoAppState(val navController: NavHostController) {
     }
 
     /**
-     * Muda de etapa: idade, onboarding, paywall, conta ou app. A pilha inteira some, e voltar fecha o app em
+     * Muda de etapa: idade, onboarding, conta, paywall ou app. A pilha inteira some, e voltar fecha o app em
      * vez de reabrir a etapa anterior.
      */
     fun navigateTo(destination: StartDestination) {
@@ -99,10 +100,11 @@ private val fullScreenRoutes = listOf(
     TrackMapRoute::class,
     AgeRoute::class,
     OnboardingRoute::class,
+    OnboardingReviewRoute::class,
     PaywallRoute::class,
     AccountRoute::class,
-    LoginRoute::class,
-    SignUpRoute::class,
+    EntryRoute::class,
+    EmailRoute::class,
 )
 
 /** A tela que abre cada etapa do app. */
@@ -111,7 +113,6 @@ val StartDestination.route: Any
         StartDestination.AGE -> AgeRoute
         StartDestination.ONBOARDING -> OnboardingRoute
         StartDestination.PAYWALL -> PaywallRoute
-        StartDestination.SIGN_UP -> SignUpRoute
-        StartDestination.SIGN_IN -> LoginRoute
+        StartDestination.ACCOUNT -> EntryRoute
         StartDestination.APP -> LearnGraph
     }

@@ -1,33 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <!-- Pergunta -->
+    <string name="feature_practice_title">Treino do dia</string>
+    <string name="feature_practice_review_title">Revisão</string>
     <string name="feature_practice_exit">Sair do treino</string>
-    <string name="feature_practice_progress_a11y">Pergunta %1$d de %2$d</string>
+    <string name="feature_practice_review_exit">Sair da revisão</string>
+    <string name="feature_practice_progress_a11y">Etapa %1$d de %2$d</string>
     <string name="feature_practice_counter">%1$d/%2$d</string>
-    <!-- Conceito e nível da pergunta -->
-    <string name="feature_practice_question_label">%1$s · %2$s</string>
+    <!-- Conceito e nível da pergunta, ou nível e assunto do desafio -->
+    <string name="feature_practice_kicker">%1$s, %2$s</string>
     <string name="feature_practice_level_understand">Entender</string>
     <string name="feature_practice_level_apply">Aplicar</string>
     <string name="feature_practice_level_interview">Entrevista</string>
-    <string name="feature_practice_verify">VERIFICAR</string>
-    <string name="feature_practice_continue">CONTINUAR</string>
-    <string name="feature_practice_finish">CONCLUIR</string>
+    <string name="feature_practice_verify">Verificar</string>
+    <string name="feature_practice_missing_choice">Escolha uma opção para continuar</string>
+    <string name="feature_practice_continue">Continuar</string>
+    <string name="feature_practice_finish">Concluir</string>
 
     <!-- Conclusão -->
     <string name="feature_practice_done">Treino concluído!</string>
     <string name="feature_practice_review_done">Conceito revisado!</string>
-    <string name="feature_practice_training_challenge_solved">Desafio de código resolvido</string>
-    <plurals name="feature_practice_score">
-        <item quantity="one">%1$d resposta certa de %2$d</item>
-        <item quantity="many">%1$d respostas certas de %2$d</item>
-        <item quantity="other">%1$d respostas certas de %2$d</item>
-    </plurals>
+    <string name="feature_practice_done_message">Cada acerto em um dia diferente deixa a base mais firme.</string>
+    <string name="feature_practice_done_challenge">E ainda resolveu um desafio de código.</string>
+    <string name="feature_practice_done_review">%1$s volta no dia certo, antes de você esquecer.</string>
     <string name="feature_practice_xp">+%1$d XP</string>
+    <string name="feature_practice_xp_earned">XP ganho</string>
     <string name="feature_practice_no_more_xp">Os quatro primeiros treinos do dia dão XP. Este foi pela prática.</string>
-    <plurals name="feature_practice_streak">
-        <item quantity="one">%1$d dia de sequência</item>
-        <item quantity="many">%1$d dias de sequência</item>
-        <item quantity="other">%1$d dias de sequência</item>
+    <!-- O número aparece à parte, em destaque: aqui vai só o rótulo. -->
+    <plurals name="feature_practice_correct" tools:ignore="ImpliedQuantity">
+        <item quantity="one">acerto</item>
+        <item quantity="many">acertos</item>
+        <item quantity="other">acertos</item>
+    </plurals>
+    <plurals name="feature_practice_streak" tools:ignore="ImpliedQuantity">
+        <item quantity="one">dia seguido</item>
+        <item quantity="many">dias seguidos</item>
+        <item quantity="other">dias seguidos</item>
     </plurals>
     <string name="feature_practice_firmed_label">Base mais firme</string>
     <string name="feature_practice_firmed">%1$s firmou o nível %2$s.</string>
@@ -44,9 +52,10 @@
     <string name="feature_practice_challenge_skip">Pular desafio</string>
     <string name="feature_practice_challenge_warm_up">Aquecimento</string>
     <string name="feature_practice_challenge_base">Base</string>
-    <string name="feature_practice_example">Exemplo: %1$s → %2$s</string>
+    <string name="feature_practice_example">Exemplo:</string>
+    <string name="feature_practice_example_a11y">Exemplo: %1$s devolve %2$s</string>
     <string name="feature_practice_blocks_label">Blocos</string>
-    <string name="feature_practice_run">EXECUTAR</string>
+    <string name="feature_practice_run">Executar</string>
     <string name="feature_practice_editor_empty">Toque nos blocos para montar a função. Alguns não servem.</string>
     <string name="feature_practice_line_position">linha %1$d, nível %2$d</string>
     <string name="feature_practice_block_add">adicionar ao código</string>
@@ -73,9 +82,8 @@
     <string name="feature_practice_challenge_revealed">Uma solução possível</string>
     <string name="feature_practice_challenge_copied">Isso mesmo!</string>
     <string name="feature_practice_challenge_tomorrow">Você viu a solução hoje. Amanhã o desafio volta, valendo XP.</string>
-    <string name="feature_practice_pseudocode">Código</string>
-    <string name="feature_practice_python">Python</string>
-    <string name="feature_practice_see_python">Ver em Python</string>
+        <string name="feature_practice_see_python">Ver em Python</string>
+    <string name="feature_practice_see_portuguese">Ver em português</string>
     <string name="feature_practice_challenge_unavailable_title">Desafio fechado</string>
     <string name="feature_practice_challenge_unavailable_detail">Ele abre quando você concluir as lições que ensinam o que ele usa.</string>
 
@@ -116,6 +124,10 @@
         <item quantity="other">%1$d de %2$d desafios resolvidos</item>
     </plurals>
     <string name="feature_practice_workshop_solved">Resolvido</string>
+    <string name="feature_practice_workshop_blocked">Bloqueado</string>
+    <string name="feature_practice_workshop_all_levels">Todos os níveis</string>
+    <string name="feature_practice_workshop_all_topics">Todos os assuntos</string>
+    <string name="feature_practice_workshop_filter_a11y">Filtro: %1$s</string>
     <string name="feature_practice_workshop_locked">Abre depois de: %1$s</string>
     <string name="feature_practice_workshop_resting">Você viu a solução hoje. Volta a valer XP amanhã.</string>
     <string name="feature_practice_workshop_no_match">Nenhum desafio combina com esses filtros.</string>

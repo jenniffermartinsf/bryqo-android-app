@@ -1,7 +1,8 @@
-package com.jenniffermartinsf.bryqo.feature.valley
+package com.jenniffermartinsf.bryqo.core.scene
 
 import android.graphics.Paint
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -37,6 +38,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import kotlin.math.floor
 import kotlinx.coroutines.delay
 
 private object DioramaColors {
@@ -60,22 +62,29 @@ private const val FRAME_REST_MILLIS = 26L
 
 /**
  * O vale em 3D: a câmera passeia devagar, a roda gira, a água cai e os vaga-lumes acendem. A represa
- * mostra as lições concluídas, e a parte da próxima lição aparece como um contorno verde pulsando.
+ * mostra as lições concluídas, e a parte da próxima lição aparece como um contorno verde pulsando. Quando
+ * uma lição se junta às concluídas, a parte dela sobe da água.
  */
 @Composable
-internal fun ValleyDiorama(project: ValleyProject, modifier: Modifier = Modifier) {
+internal fun ValleyDiorama(completedLessons: Int, totalLessons: Int, modifier: Modifier = Modifier) {
     val art by rememberDioramaArt()
     var visible by remember { mutableStateOf(true) }
     val seconds = rememberSceneSeconds(running = visible)
     val appear by animateFloatAsState(if (art == null) 0f else 1f, tween(600), label = "appear")
     val landscape = remember { LandscapeMesh() }
+    val stage by animateFloatAsState(
+        damStage(completedLessons, totalLessons).toFloat(),
+        spring(dampingRatio = 0.7f, stiffness = 80f),
+        label = "dam",
+    )
+    val nextStage = if (completedLessons < totalLessons) damStage(completedLessons + 1, totalLessons) else null
     Canvas(
         modifier
             .onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
             .background(DioramaColors.Night)
             .graphicsLayer { alpha = appear },
     ) {
-        art?.let { drawDiorama(it, landscape, project, seconds.floatValue) }
+        art?.let { drawDiorama(it, landscape, stage, nextStage, seconds.floatValue) }
     }
 }
 
@@ -102,7 +111,13 @@ private fun rememberSceneSeconds(running: Boolean): FloatState {
     return seconds
 }
 
-private fun DrawScope.drawDiorama(art: DioramaArt, landscape: LandscapeMesh, project: ValleyProject, seconds: Float) {
+private fun DrawScope.drawDiorama(
+    art: DioramaArt,
+    landscape: LandscapeMesh,
+    stage: Float,
+    nextStage: Int?,
+    seconds: Float,
+) {
     val camera = cameraAt(seconds)
     landscape.draw(this, art, camera)
     drawMoonlight(camera, seconds)
@@ -113,23 +128,32 @@ private fun DrawScope.drawDiorama(art: DioramaArt, landscape: LandscapeMesh, pro
         drawFallingWater(seconds)
     }
     at(DAM_DISTANCE, camera) {
-        val stage = damStage(project.completedLessons, project.totalLessons)
-        if (project.nextLesson != null) {
-            val next = damStage(project.completedLessons + 1, project.totalLessons)
+        if (nextStage != null) {
             drawLayer(
-                art.dam[next - 1],
+                art.dam[nextStage - 1],
                 DioramaArt.Dam,
                 alpha = 0.50f + 0.18f * wave(seconds, period = 2.6f),
                 colorFilter = NextPartFilter,
             )
         }
-        if (stage > 0) drawLayer(art.dam[stage - 1], DioramaArt.Dam)
+        drawDam(art, stage)
     }
     at(BRIX_DISTANCE, camera) { drawBrix(art, seconds) }
     repeat(FIREFLY_COUNT) { drawFirefly(fireflyAt(it, seconds), camera, near = it % 3 == 0) }
     // Escurece as bordas e segura o olhar no meio.
     drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.22f), 0.3f to Color.Transparent))
     drawRect(Brush.verticalGradient(0.78f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.34f)))
+}
+
+/** As partes prontas e, no meio de uma mudança, a nova subindo até o lugar dela. */
+private fun DrawScope.drawDam(art: DioramaArt, stage: Float) {
+    val standing = floor(stage + 0.001f).toInt().coerceIn(0, DAM_STAGES)
+    if (standing > 0) drawLayer(art.dam[standing - 1], DioramaArt.Dam)
+    val rising = (stage - standing).coerceIn(0f, 1f)
+    if (rising > 0.001f && standing < DAM_STAGES) {
+        val area = DioramaArt.Dam.translate(0f, 0.09f * (1f - rising))
+        drawLayer(art.dam[standing], area, alpha = rising)
+    }
 }
 
 private const val WHEEL_FRAMES = DioramaArt.WHEEL_COLUMNS * DioramaArt.WHEEL_COLUMNS

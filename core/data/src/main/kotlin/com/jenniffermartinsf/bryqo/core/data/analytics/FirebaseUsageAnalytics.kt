@@ -29,6 +29,11 @@ class FirebaseUsageAnalytics @Inject constructor(private val analytics: Firebase
 
     override fun paywallViewed() = log("paywall_view") {}
 
+    override fun onboardingStepViewed(number: Int, name: String) = log("onboarding_step") {
+        putLong("step_number", number.toLong())
+        putString("step_name", name)
+    }
+
     private fun log(event: String, parameters: Bundle.() -> Unit) =
         analytics.logEvent(event, Bundle().apply(parameters))
 }

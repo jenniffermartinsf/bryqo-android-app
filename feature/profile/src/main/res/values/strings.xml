@@ -4,10 +4,7 @@
     <string name="feature_profile_no_name">Construtor</string>
 
     <!-- Cabeçalho -->
-    <string name="feature_profile_level">Nível %1$s</string>
-    <string name="feature_profile_member_since">Construindo desde %1$s · %2$s</string>
-    <string name="feature_profile_photo_hint">Toque no Brix para escolher sua foto.</string>
-    <string name="feature_profile_photo_hint_change">Toque na foto para trocar ou voltar ao Brix.</string>
+    <string name="feature_profile_member_since">Construindo desde %1$s, %2$s</string>
     <string name="feature_profile_photo_error">Não deu para abrir essa imagem. Tente outra.</string>
     <string name="feature_profile_photo_choose">Escolher foto de perfil</string>
     <string name="feature_profile_photo_change">Trocar foto de perfil</string>
@@ -15,36 +12,31 @@
     <string name="feature_profile_photo_menu_brix">Voltar para o Brix</string>
 
     <!-- Números -->
-    <!-- O número fica em cima do rótulo: só exatamente 1 usa o singular ("0 dias", "1 dia"). -->
-    <string name="feature_profile_day">dia</string>
-    <string name="feature_profile_days">dias</string>
+    <!-- O número aparece à parte, em destaque: aqui vai só o rótulo. -->
+    <plurals name="feature_profile_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">dia</item>
+        <item quantity="many">dias</item>
+        <item quantity="other">dias</item>
+    </plurals>
+    <plurals name="feature_profile_lessons" tools:ignore="ImpliedQuantity">
+        <item quantity="one">lição</item>
+        <item quantity="many">lições</item>
+        <item quantity="other">lições</item>
+    </plurals>
     <string name="feature_profile_xp">XP</string>
-    <string name="feature_profile_lesson">lição</string>
-    <string name="feature_profile_lessons">lições</string>
-    <plurals name="feature_profile_streak_a11y">
-        <item quantity="one">Sequência de %1$d dia</item>
-        <item quantity="many">Sequência de %1$d dias</item>
-        <item quantity="other">Sequência de %1$d dias</item>
-    </plurals>
-    <string name="feature_profile_xp_a11y">%1$d XP no total</string>
-    <plurals name="feature_profile_lessons_a11y">
-        <item quantity="one">%1$d lição concluída</item>
-        <item quantity="many">%1$d lições concluídas</item>
-        <item quantity="other">%1$d lições concluídas</item>
-    </plurals>
 
     <!-- Dados da conta -->
-    <string name="feature_profile_account_section">Dados da conta</string>
+    <string name="feature_profile_account_section">Conta</string>
     <string name="feature_profile_name">Nome</string>
     <string name="feature_profile_edit_name">Editar nome</string>
     <string name="feature_profile_email">E-mail cadastrado</string>
     <string name="feature_profile_no_account">Nenhuma conta</string>
-    <string name="feature_profile_local_only">Neste aparelho</string>
     <string name="feature_profile_verified">Verificado</string>
     <string name="feature_profile_not_verified">Não verificado</string>
     <string name="feature_profile_rename_title">Como o Brix deve te chamar?</string>
     <string name="feature_profile_rename_save">Salvar nome</string>
     <string name="feature_profile_rename_too_long">Use até %1$d caracteres.</string>
+    <string name="feature_profile_rename_missing">Escreva um nome para salvar.</string>
 
     <!-- Notificações -->
     <string name="feature_profile_subscription_section">Assinatura</string>
@@ -58,10 +50,18 @@
     <string name="feature_profile_subscription_granted_no_date">Sem cobrança</string>
     <string name="feature_profile_subscription_manage">Gerenciar no Google Play</string>
     <string name="feature_profile_back">Voltar</string>
-    <string name="feature_profile_notifications_section">Notificações</string>
+    <string name="feature_profile_preferences_section">Preferências</string>
     <string name="feature_profile_reminder_title">Lembrete diário</string>
     <string name="feature_profile_reminder_description">Avise quando a sequência estiver em risco</string>
     <string name="feature_profile_reminder_blocked">As notificações estão bloqueadas. Libere nas configurações do Android para receber o lembrete.</string>
+    <string name="feature_profile_reminder_settings">Abrir configurações</string>
+    <string name="feature_profile_reset_reviews">Recomeçar revisões</string>
+    <string name="feature_profile_reset_reviews_hint">Limpa a agenda. Lições e XP continuam</string>
+    <string name="feature_profile_reset_reviews_title">Recomeçar as revisões?</string>
+    <string name="feature_profile_reset_reviews_message">A agenda de revisões será apagada. Suas lições concluídas e seu XP não mudam.</string>
+    <string name="feature_profile_review_onboarding">Rever onboarding</string>
+    <string name="feature_profile_review_onboarding_hint">Refaça seus objetivos e seu plano</string>
+    <string name="feature_profile_cancel">Cancelar</string>
     <string name="feature_profile_sign_out">Sair da conta</string>
     <string name="feature_profile_sign_out_title">Sair da conta?</string>
     <string name="feature_profile_sign_out_message">Seu progresso continua salvo neste aparelho. Para voltar a estudar, é só entrar de novo.</string>
@@ -88,6 +88,8 @@
     <string name="feature_profile_delete_message">Sua conta, seu progresso, suas revisões e sua foto serão apagados para sempre, neste aparelho e na nuvem. Não dá para desfazer.</string>
     <string name="feature_profile_delete_subscription">Excluir a conta não cancela a assinatura. Cancele antes no Google Play para não ser cobrado de novo.</string>
     <string name="feature_profile_delete_password">Digite sua senha para confirmar</string>
+    <string name="feature_profile_delete_password_missing">Digite sua senha para continuar.</string>
+    <string name="feature_profile_delete_hold">Segure para excluir para sempre</string>
     <string name="feature_profile_delete_google">Para confirmar, você vai escolher de novo a sua conta Google.</string>
     <string name="feature_profile_delete_confirm">Excluir para sempre</string>
     <string name="feature_profile_deleting">Excluindo…</string>

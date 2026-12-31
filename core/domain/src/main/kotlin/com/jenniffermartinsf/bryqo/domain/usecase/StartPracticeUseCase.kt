@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.domain.usecase
 
 import com.jenniffermartinsf.bryqo.domain.challenge.Challenge
+import com.jenniffermartinsf.bryqo.domain.gamification.GamificationRules
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeContext
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
@@ -11,6 +12,7 @@ import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.QuestionRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
@@ -45,7 +47,12 @@ class StartPracticeUseCase @Inject constructor(
                 PracticeSelector.TRAINING_SIZE_WITH_CHALLENGE
             },
         ).map(::shuffleOptions)
-        return Training(questions, challenge)
+        val today = practiceRepository.trainingsByDay.first()[LocalDate.now(clock)] ?: 0
+        return Training(
+            questions,
+            challenge,
+            xpPerCorrect = GamificationRules.trainingXp(1, trainingNumber = today + 1),
+        )
     }
 
     suspend fun review(lessonId: String): List<PracticeQuestion> = PracticeSelector.review(
@@ -64,4 +71,9 @@ class StartPracticeUseCase @Inject constructor(
 }
 
 /** Sem perguntas não há treino, mesmo com desafio aberto. */
-data class Training(val questions: List<PracticeQuestion>, val challenge: Challenge?)
+data class Training(
+    val questions: List<PracticeQuestion>,
+    val challenge: Challenge?,
+    /** Quanto vale cada acerto; zero depois dos treinos do dia que dão XP. */
+    val xpPerCorrect: Int = 0,
+)

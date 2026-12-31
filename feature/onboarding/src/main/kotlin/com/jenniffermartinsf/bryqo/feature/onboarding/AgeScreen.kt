@@ -1,16 +1,11 @@
 package com.jenniffermartinsf.bryqo.feature.onboarding
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -18,8 +13,6 @@ import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,13 +20,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -49,9 +47,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.text.isDigitsOnly
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoButtonState
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreen
+import com.jenniffermartinsf.bryqo.core.designsystem.component.LimitedFontScale
+import com.jenniffermartinsf.bryqo.core.designsystem.component.LivingBrix
+import com.jenniffermartinsf.bryqo.core.designsystem.component.shake
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.age.AgeRules
@@ -80,25 +82,23 @@ internal fun AgeContent(
     onFixDate: () -> Unit,
     onConfirmDate: () -> Unit,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BryqoTheme.colors.background),
-    ) {
-        Column(Modifier.widthIn(max = BryqoLayout.readableWidth).weight(1f)) {
-            if (uiState.isBlocked) {
-                Underage(Modifier.weight(1f))
-            } else {
+    BryqoScreen {
+        if (uiState.isBlocked) {
+            Underage()
+        } else {
+            Column {
                 BirthDate(uiState, onDateChange, onContinue, Modifier.weight(1f))
                 BryqoPrimaryButton(
                     text = stringResource(R.string.feature_onboarding_continue),
                     onClick = onContinue,
-                    enabled = uiState.canContinue,
-                    trailingIcon = Icons.AutoMirrored.Rounded.ArrowForward,
+                    state = if (uiState.canContinue) {
+                        BryqoButtonState.Normal
+                    } else {
+                        BryqoButtonState.Disabled(stringResource(R.string.feature_onboarding_age_missing))
+                    },
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+                        .padding(horizontal = BryqoTheme.spacing.xl)
+                        .padding(top = BryqoTheme.spacing.sm, bottom = BryqoTheme.spacing.xl),
                 )
             }
         }
@@ -114,78 +114,89 @@ private fun BirthDate(
     modifier: Modifier = Modifier,
 ) {
     StepBody(modifier) {
-        BrixAvatar(mood = BrixMood.HAPPY, size = 88.dp)
-        Spacer(Modifier.height(16.dp))
-        StepTag(stringResource(R.string.feature_onboarding_age_tag))
-        Spacer(Modifier.height(10.dp))
-        StepTitle(stringResource(R.string.feature_onboarding_age_title))
-        Spacer(Modifier.height(10.dp))
+        LivingBrix(mood = BrixMood.HAPPY, size = 88.dp)
+        StepTitle(stringResource(R.string.feature_onboarding_age_title), Modifier.padding(top = BryqoTheme.spacing.lg))
         StepDescription(stringResource(R.string.feature_onboarding_age_description))
-        Spacer(Modifier.height(24.dp))
         DateField(uiState.digits, uiState.isInvalid, onDateChange, onContinue)
         if (uiState.isInvalid) {
-            Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.feature_onboarding_age_invalid),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = BryqoTheme.colors.error,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier
+                    .padding(top = BryqoTheme.spacing.sm)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
     }
 }
 
-/** Só números: as barras aparecem sozinhas. */
+/** Só números: as barras aparecem sozinhas, e o que falta digitar fica apagado. */
 @Composable
 private fun DateField(digits: String, isInvalid: Boolean, onDateChange: (String) -> Unit, onDone: () -> Unit) {
     val colors = BryqoTheme.colors
-    val shape = RoundedCornerShape(14.dp)
     val label = stringResource(R.string.feature_onboarding_age_label)
+    val template = stringResource(R.string.feature_onboarding_age_placeholder)
+    var focused by remember { mutableStateOf(false) }
     val fieldState = rememberTextFieldState(initialText = digits)
     val currentOnDateChange by rememberUpdatedState(onDateChange)
     LaunchedEffect(fieldState) {
         snapshotFlow { fieldState.text.toString() }.collect { currentOnDateChange(it) }
     }
-    BasicTextField(
-        state = fieldState,
-        lineLimits = TextFieldLineLimits.SingleLine,
-        inputTransformation = DigitsOnly,
-        outputTransformation = DateSlashes,
-        textStyle = DateStyle.copy(color = colors.textPrimary),
-        cursorBrush = SolidColor(colors.primary),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-        onKeyboardAction = { onDone() },
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = label },
-        decorator = { inner ->
-            Box(
-                contentAlignment = Alignment.CenterStart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colors.surface, shape)
-                    .border(1.5.dp, if (isInvalid) colors.error else colors.border, shape)
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-            ) {
-                if (fieldState.text.isEmpty()) {
-                    Text(
-                        stringResource(R.string.feature_onboarding_age_placeholder),
-                        style = DateStyle,
-                        color = colors.textSecondary,
-                    )
-                }
-                inner()
-            }
-        },
+    val style = TextStyle(
+        fontFamily = FontFamily.Monospace,
+        fontSize = 34.sp,
+        lineHeight = 42.sp,
+        fontWeight = FontWeight.Bold,
     )
+    // Dez letras na mesma linha: elas param de crescer antes de a data quebrar.
+    LimitedFontScale(max = 1.3f) {
+        BasicTextField(
+            state = fieldState,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            inputTransformation = DigitsOnly,
+            outputTransformation = DateSlashes,
+            textStyle = style.copy(color = colors.textPrimary),
+            cursorBrush = SolidColor(colors.primary),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            onKeyboardAction = { onDone() },
+            modifier = Modifier
+                .padding(top = BryqoTheme.spacing.xl)
+                .fillMaxWidth()
+                .shake(isInvalid)
+                .onFocusChanged { focused = it.isFocused }
+                .semantics { contentDescription = label },
+            decorator = { inner ->
+                Column(verticalArrangement = Arrangement.spacedBy(BryqoTheme.spacing.sm)) {
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = BryqoLayout.minTouchTarget),
+                    ) {
+                        // Letras de largura fixa: o que falta começa onde o digitado termina.
+                        val typed = fieldState.text.length.let { it + slashesIn(it) }
+                        Text(
+                            " ".repeat(typed) + template.drop(typed),
+                            style = style,
+                            color = colors.textSecondary,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.clearAndSetSemantics { },
+                        )
+                        inner()
+                    }
+                    WritingLine(isActive = focused, isError = isInvalid)
+                }
+            },
+        )
+    }
 }
 
-private val DateStyle = TextStyle(
-    fontFamily = FontFamily.Monospace,
-    fontSize = 24.sp,
-    lineHeight = 30.sp,
-    fontWeight = FontWeight.SemiBold,
-)
+/** Quantas barras já aparecem depois de [digits] números. */
+private fun slashesIn(digits: Int): Int = when {
+    digits > 4 -> 2
+    digits > 2 -> 1
+    else -> 0
+}
 
 private val DigitsOnly = InputTransformation {
     if (!asCharSequence().isDigitsOnly() || length > AgeRules.DATE_DIGITS) revertAllChanges()
@@ -219,20 +230,20 @@ internal fun birthDateLabel(date: LocalDate): String {
 }
 
 @Composable
-private fun Underage(modifier: Modifier = Modifier) {
-    StepBody(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        BrixAvatar(mood = BrixMood.NEUTRAL, size = 144.dp)
-        Spacer(Modifier.height(24.dp))
+private fun Underage() {
+    StepBody(horizontalAlignment = Alignment.CenterHorizontally) {
+        LivingBrix(mood = BrixMood.NEUTRAL, size = 144.dp)
         StepTitle(
             stringResource(R.string.feature_onboarding_age_blocked_title, AgeRules.MIN_AGE),
+            Modifier.padding(top = BryqoTheme.spacing.xl),
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(12.dp))
         Text(
             stringResource(R.string.feature_onboarding_age_blocked_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = OnboardingColors.Body,
+            style = MaterialTheme.typography.bodyLarge,
+            color = OnboardingBody,
             textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = BryqoTheme.spacing.md),
         )
     }
 }
@@ -240,7 +251,7 @@ private fun Underage(modifier: Modifier = Modifier) {
 @Preview(widthDp = 390, heightDp = 884)
 @Composable
 private fun AgePreview() {
-    BryqoTheme { AgeContent(AgeUiState(digits = "03052001"), {}, {}, {}, {}) }
+    BryqoTheme { AgeContent(AgeUiState(digits = "0305"), {}, {}, {}, {}) }
 }
 
 @Preview(widthDp = 390, heightDp = 884)

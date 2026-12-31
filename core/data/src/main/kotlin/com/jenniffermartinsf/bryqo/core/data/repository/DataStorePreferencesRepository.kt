@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
+import com.jenniffermartinsf.bryqo.domain.auth.SignInMethod
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import javax.inject.Inject
@@ -49,6 +50,14 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
         dataStore.edit { if (obstacle == null) it.remove(LEARNING_OBSTACLE) else it[LEARNING_OBSTACLE] = obstacle.key }
     }
 
+    override val lastSignInMethod: Flow<SignInMethod?> = dataStore.data
+        .map { data -> SignInMethod.entries.find { it.name == data[LAST_SIGN_IN_METHOD] } }
+        .distinctUntilChanged()
+
+    override suspend fun setLastSignInMethod(method: SignInMethod) {
+        dataStore.edit { it[LAST_SIGN_IN_METHOD] = method.name }
+    }
+
     override val selectedTrackId: Flow<String?> = dataStore.data
         .map { it[SELECTED_TRACK] }
         .distinctUntilChanged()
@@ -62,6 +71,7 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
         val DAILY_REMINDER = booleanPreferencesKey("daily_reminder_enabled")
         val SYNCED_ACCOUNT = stringPreferencesKey("synced_account_id")
         val LEARNING_OBSTACLE = stringPreferencesKey("learning_obstacle")
+        val LAST_SIGN_IN_METHOD = stringPreferencesKey("last_sign_in_method")
         val SELECTED_TRACK = stringPreferencesKey("selected_track_id")
     }
 }

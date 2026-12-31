@@ -2,7 +2,6 @@ package com.jenniffermartinsf.bryqo.feature.paywall
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
-import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
@@ -16,6 +15,7 @@ import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
 import com.jenniffermartinsf.bryqo.domain.subscription.Price
 import com.jenniffermartinsf.bryqo.domain.subscription.PurchaseResult
+import com.jenniffermartinsf.bryqo.domain.subscription.RestoreResult
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -42,7 +42,6 @@ class PaywallViewModelTest {
         progressRepository = FakeProgressRepository(),
         preferencesRepository = FakePreferencesRepository(),
         contentRepository = FakeContentRepository(units),
-        authRepository = FakeAuthRepository(),
         analytics = analytics,
         savedStateHandle = handle,
     )
@@ -116,6 +115,10 @@ class PaywallViewModelTest {
         viewModel.uiState.test {
             viewModel.onRestore()
             assertEquals(PaywallMessage.NOTHING_TO_RESTORE, expectMostRecentItem()?.message)
+
+            store.restoreResult = RestoreResult.RESTORED
+            viewModel.onRestore()
+            assertEquals(PaywallMessage.RESTORED, expectMostRecentItem()?.message)
         }
     }
 

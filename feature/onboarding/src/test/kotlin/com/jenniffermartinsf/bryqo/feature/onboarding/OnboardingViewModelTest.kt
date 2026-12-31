@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeUsageAnalytics
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
 import com.jenniffermartinsf.bryqo.core.testing.TestContent
@@ -15,6 +16,7 @@ import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.Track
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteOnboardingUseCase
+import java.time.Duration
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,6 +31,7 @@ class OnboardingViewModelTest {
 
     private val progress = FakeProgressRepository()
     private val preferences = FakePreferencesRepository()
+    private val analytics = FakeUsageAnalytics()
     private val clock = MutableClock.at("2026-12-22T10:00:00")
 
     private fun viewModel(
@@ -37,6 +40,8 @@ class OnboardingViewModelTest {
     ) = OnboardingViewModel(
         completeOnboarding = CompleteOnboardingUseCase(progress, preferences, clock),
         contentRepository = FakeContentRepository(units),
+        progressRepository = progress,
+        analytics = analytics,
         clock = clock,
         savedStateHandle = savedStateHandle,
     )
@@ -93,6 +98,38 @@ class OnboardingViewModelTest {
         assertTrue(viewModel.uiState.value.canContinue)
         repeat(3) { viewModel.onBack() }
         assertEquals(OnboardingStep.PROMISE, viewModel.step)
+    }
+
+    @Test
+    fun `skipping the game goes to the questions, not past them`() {
+        val viewModel = viewModel()
+        viewModel.onDemoSkip()
+        assertEquals(OnboardingStep.EXPERIENCE, viewModel.step)
+        assertFalse(viewModel.uiState.value.canContinue)
+    }
+
+    @Test
+    fun `each step is counted once`() {
+        val viewModel = viewModel()
+        repeat(2) { viewModel.onStepViewed(OnboardingStep.PROMISE) }
+        viewModel.onStepViewed(OnboardingStep.DAILY_GOAL)
+        assertEquals(listOf("onboarding_step:1:promise", "onboarding_step:9:daily_goal"), analytics.events)
+    }
+
+    @Test
+    fun `doing it again brings the name and keeps the day the person started`() = runTest {
+        viewModel().apply { advanceTo(OnboardingStep.PLAN) }.onContinue()
+        val startedAt = progress.state.value.profile!!.accountCreatedAt
+        clock.advanceBy(Duration.ofDays(10))
+
+        val again = viewModel()
+        assertEquals("Jenni", again.uiState.value.name)
+        again.advanceTo(OnboardingStep.PLAN)
+        assertFalse(again.uiState.value.isFinished)
+        again.onContinue()
+
+        assertTrue(again.uiState.value.isFinished)
+        assertEquals(startedAt, progress.state.value.profile!!.accountCreatedAt)
     }
 
     @Test

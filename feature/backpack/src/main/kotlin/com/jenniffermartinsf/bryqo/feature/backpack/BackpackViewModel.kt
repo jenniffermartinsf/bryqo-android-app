@@ -31,6 +31,7 @@ class BackpackViewModel @Inject constructor(
         reviewRepository.reviews,
     ) { units, user, reviews ->
         backpackUiState(units, user.progress.completedLessonIds, reviews, clock)
+            .copy(materials = user.progress.earnedMaterials)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
@@ -41,6 +42,8 @@ data class BackpackUiState(
     val scheduled: List<ScheduledReview>,
     /** Os resumos das lições concluídas, agrupados por unidade. */
     val notes: List<UnitNotes>,
+    /** O que as lições renderam para a obra. */
+    val materials: List<String> = emptyList(),
 )
 
 data class ScheduledReview(
@@ -51,6 +54,8 @@ data class ScheduledReview(
     val daysUntil: Int,
     /** Força da memória, de 0 a 100, tirada do fator de facilidade do SM-2. */
     val strength: Int,
+    /** Já dá para revisar: o dia chegou, e a hora também. */
+    val isDue: Boolean,
 )
 
 data class UnitNotes(val unitId: String, val unitTitle: String, val notes: List<Note>)
@@ -77,6 +82,7 @@ internal fun backpackUiState(
                 date = date,
                 daysUntil = ChronoUnit.DAYS.between(today, date).toInt(),
                 strength = review.memoryStrength,
+                isDue = review.isDue(now),
             )
         }
     val notes = units.mapNotNull { unit ->
@@ -86,7 +92,7 @@ internal fun backpackUiState(
         if (unitNotes.isEmpty()) null else UnitNotes(unit.id, unit.title, unitNotes)
     }
     return BackpackUiState(
-        dueCount = reviews.count { it.lessonId in titles && it.isDue(now) },
+        dueCount = scheduled.count { it.isDue },
         scheduled = scheduled,
         notes = notes,
     )

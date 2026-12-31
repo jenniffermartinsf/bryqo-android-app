@@ -40,15 +40,13 @@ class MainActivityViewModel @Inject constructor(
         progressRepository.userState,
         authRepository.account,
         subscriptionRepository.status,
-        preferencesRepository.syncedAccountId,
         preferencesRepository.ageCheck,
-    ) { user, account, subscription, syncedAccountId, ageCheck ->
+    ) { user, account, subscription, ageCheck ->
         MainUiState.Ready(
             isAdult = ageCheck == AgeCheck.ADULT,
             hasCompletedOnboarding = user.hasCompletedOnboarding,
             isSubscribed = subscription.isActive,
             isSignedIn = account != null,
-            hasHadAccount = syncedAccountId != null,
         )
     }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainUiState.Loading)
@@ -87,18 +85,17 @@ sealed interface MainUiState {
         val hasCompletedOnboarding: Boolean,
         val isSubscribed: Boolean,
         val isSignedIn: Boolean,
-        /** Este aparelho já teve uma conta: é mais provável a pessoa entrar do que criar outra. */
-        val hasHadAccount: Boolean,
     ) : MainUiState {
-        /** O app abre com quatro coisas, nesta ordem: idade, onboarding feito, assinatura ativa e conta. */
+        /** O app abre com quatro coisas, nesta ordem: idade, onboarding feito, conta e assinatura ativa. */
         val startDestination: StartDestination = when {
             !isAdult -> StartDestination.AGE
             !hasCompletedOnboarding -> StartDestination.ONBOARDING
+            // A conta vem antes do preço: a compra já nasce ligada a ela.
+            !isSignedIn -> StartDestination.ACCOUNT
             !isSubscribed -> StartDestination.PAYWALL
-            !isSignedIn -> if (hasHadAccount) StartDestination.SIGN_IN else StartDestination.SIGN_UP
             else -> StartDestination.APP
         }
     }
 }
 
-enum class StartDestination { AGE, ONBOARDING, PAYWALL, SIGN_UP, SIGN_IN, APP }
+enum class StartDestination { AGE, ONBOARDING, ACCOUNT, PAYWALL, APP }

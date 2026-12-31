@@ -7,6 +7,8 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.scene)
+
     // BackHandler: confirma antes de sair no meio da lição
     implementation(libs.androidx.activity.compose)
 }

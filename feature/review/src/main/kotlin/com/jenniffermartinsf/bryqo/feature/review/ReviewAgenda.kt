@@ -38,6 +38,8 @@ sealed interface AgendaItem {
         /** Dias até o vencimento: negativo é atraso. */
         val daysUntil: Int,
         val strength: Int,
+        /** A primeira do grupo dela. */
+        val isFirst: Boolean = false,
     ) : AgendaItem
 }
 
@@ -95,7 +97,8 @@ internal fun reviewUiState(
             else -> ReviewSummary.Empty
         },
         agenda = items.groupBy(AgendaItem.Review::section).toSortedMap().flatMap { (section, rows) ->
-            listOf(AgendaItem.Header(section, rows.size)) + rows
+            listOf(AgendaItem.Header(section, rows.size)) +
+                rows.mapIndexed { index, row -> row.copy(isFirst = index == 0) }
         },
     )
 }
