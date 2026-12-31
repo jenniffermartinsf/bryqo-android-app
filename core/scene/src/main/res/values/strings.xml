@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
+    <!-- Obras: uma por unidade da trilha -->
+    <string name="core_scene_project_logic">A Grande Barragem</string>
+    <string name="core_scene_project_algorithms">A Ponte de Troncos</string>
+    <string name="core_scene_project_big_o">A Torre de Vigia</string>
+    <string name="core_scene_project_recursion">O Moinho d\'Água</string>
+    <string name="core_scene_project_data_structures">O Celeiro</string>
+    <string name="core_scene_project_discrete_math">O Jardim de Pedras</string>
+    <string name="core_scene_project_architecture">A Oficina</string>
+    <string name="core_scene_project_operating_systems">A Casa das Máquinas</string>
+    <string name="core_scene_project_internet">O Correio do Vale</string>
+    <string name="core_scene_project_networks">O Farol</string>
+    <string name="core_scene_project_databases">A Biblioteca</string>
+    <string name="core_scene_project_software_engineering">A Vila do Vale</string>
+
+    <string name="core_scene_valley">O vale</string>
+</resources>

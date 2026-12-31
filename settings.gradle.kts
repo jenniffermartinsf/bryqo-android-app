@@ -33,6 +33,7 @@ include(":app")
 include(":core:domain")
 include(":core:data")
 include(":core:designsystem")
+include(":core:scene")
 include(":core:testing")
 
 include(":feature:onboarding")

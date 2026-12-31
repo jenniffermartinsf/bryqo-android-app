@@ -1,4 +1,4 @@
-package com.jenniffermartinsf.bryqo.feature.valley
+package com.jenniffermartinsf.bryqo.core.scene
 
 import android.content.res.Resources
 import android.graphics.Bitmap
@@ -55,18 +55,18 @@ internal fun rememberDioramaArt(): State<DioramaArt?> {
 }
 
 private fun Resources.loadDiorama() = DioramaArt(
-    landscape = bitmap(R.drawable.feature_valley_landscape),
-    mill = bitmap(R.drawable.feature_valley_mill).asImageBitmap(),
-    wheel = bitmap(R.drawable.feature_valley_wheel).asImageBitmap(),
+    landscape = bitmap(R.drawable.core_scene_landscape),
+    mill = bitmap(R.drawable.core_scene_mill).asImageBitmap(),
+    wheel = bitmap(R.drawable.core_scene_wheel).asImageBitmap(),
     dam = listOf(
-        R.drawable.feature_valley_dam_1,
-        R.drawable.feature_valley_dam_2,
-        R.drawable.feature_valley_dam_3,
-        R.drawable.feature_valley_dam_4,
-        R.drawable.feature_valley_dam_5,
+        R.drawable.core_scene_dam_1,
+        R.drawable.core_scene_dam_2,
+        R.drawable.core_scene_dam_3,
+        R.drawable.core_scene_dam_4,
+        R.drawable.core_scene_dam_5,
     ).map { bitmap(it).asImageBitmap() },
-    brix = bitmap(R.drawable.feature_valley_brix).asImageBitmap(),
-    brixBlink = bitmap(R.drawable.feature_valley_brix_blink).asImageBitmap(),
+    brix = bitmap(R.drawable.core_scene_brix).asImageBitmap(),
+    brixBlink = bitmap(R.drawable.core_scene_brix_blink).asImageBitmap(),
 )
 
 private fun Resources.bitmap(@DrawableRes id: Int): Bitmap = BitmapFactory.decodeResource(this, id)
