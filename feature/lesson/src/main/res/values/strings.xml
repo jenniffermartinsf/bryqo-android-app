@@ -75,12 +75,13 @@
     <string name="feature_lesson_done_review">A base do seu vale ficou mais firme.</string>
     <string name="feature_lesson_done_valley">Ver meu vale</string>
     <string name="feature_lesson_done_xp">XP ganho</string>
-    <plurals name="feature_lesson_done_correct">
+    <!-- O número aparece à parte, em destaque: aqui vai só o rótulo. -->
+    <plurals name="feature_lesson_done_correct" tools:ignore="ImpliedQuantity">
         <item quantity="one">acerto</item>
         <item quantity="many">acertos</item>
         <item quantity="other">acertos</item>
     </plurals>
-    <plurals name="feature_lesson_done_streak">
+    <plurals name="feature_lesson_done_streak" tools:ignore="ImpliedQuantity">
         <item quantity="one">dia seguido</item>
         <item quantity="many">dias seguidos</item>
         <item quantity="other">dias seguidos</item>

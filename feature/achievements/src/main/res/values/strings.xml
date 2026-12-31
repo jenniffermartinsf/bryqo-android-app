@@ -13,13 +13,14 @@
     <string name="feature_achievements_level_5">Base sólida para qualquer desafio.</string>
 
     <!-- Números -->
-    <plurals name="feature_achievements_streak">
+    <!-- O número aparece à parte, em destaque: aqui vai só o rótulo. -->
+    <plurals name="feature_achievements_streak" tools:ignore="ImpliedQuantity">
         <item quantity="one">dia seguido</item>
         <item quantity="many">dias seguidos</item>
         <item quantity="other">dias seguidos</item>
     </plurals>
     <string name="feature_achievements_total_xp">XP total</string>
-    <plurals name="feature_achievements_lessons">
+    <plurals name="feature_achievements_lessons" tools:ignore="ImpliedQuantity">
         <item quantity="one">lição</item>
         <item quantity="many">lições</item>
         <item quantity="other">lições</item>

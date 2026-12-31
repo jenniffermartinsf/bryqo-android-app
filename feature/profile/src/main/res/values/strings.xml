@@ -12,12 +12,13 @@
     <string name="feature_profile_photo_menu_brix">Voltar para o Brix</string>
 
     <!-- Números -->
-    <plurals name="feature_profile_days">
+    <!-- O número aparece à parte, em destaque: aqui vai só o rótulo. -->
+    <plurals name="feature_profile_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">dia</item>
         <item quantity="many">dias</item>
         <item quantity="other">dias</item>
     </plurals>
-    <plurals name="feature_profile_lessons">
+    <plurals name="feature_profile_lessons" tools:ignore="ImpliedQuantity">
         <item quantity="one">lição</item>
         <item quantity="many">lições</item>
         <item quantity="other">lições</item>
