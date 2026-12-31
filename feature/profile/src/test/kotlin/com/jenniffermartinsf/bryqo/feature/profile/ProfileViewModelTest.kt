@@ -20,6 +20,7 @@ import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
+import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
 import com.jenniffermartinsf.bryqo.domain.usecase.DeleteAccountUseCase
@@ -55,8 +56,13 @@ class ProfileViewModelTest {
     private val store = FakeSubscriptionRepository()
     private val exporter = FakePersonalDataExporter()
 
+    private val reviews = FakeReviewRepository()
+    private val cloud = FakeCloudBackup()
+
     private fun viewModel() = ProfileViewModel(
         progressRepository = progress,
+        reviewRepository = reviews,
+        cloudBackup = cloud,
         photoRepository = photos,
         preferencesRepository = preferences,
         reminderScheduler = scheduler,
@@ -64,9 +70,9 @@ class ProfileViewModelTest {
         subscriptionRepository = store,
         deleteAccountUseCase = DeleteAccountUseCase(
             authRepository = auth,
-            cloudBackup = FakeCloudBackup(),
+            cloudBackup = cloud,
             progressRepository = progress,
-            reviewRepository = FakeReviewRepository(),
+            reviewRepository = reviews,
             practiceRepository = FakePracticeRepository(),
             photoRepository = photos,
             preferencesRepository = preferences,
@@ -92,6 +98,16 @@ class ProfileViewModelTest {
         val viewModel = viewModel()
         viewModel.exportData("content://copia")
         assertEquals(ExportStatus.NETWORK, viewModel.exportStatus.value)
+    }
+
+    @Test
+    fun `starting the reviews over clears the agenda and keeps lessons and XP`() = runTest {
+        reviews.upsert(ReviewState(lessonId = "l1", lastReviewedAt = Instant.EPOCH, nextReviewAt = Instant.EPOCH))
+        viewModel().resetReviews()
+        assertTrue(reviews.state.value.isEmpty())
+        assertTrue(cloud.reviewsDeleted)
+        assertEquals(30, progress.state.value.progress.xp)
+        assertEquals(setOf("l1", "l2"), progress.state.value.progress.completedLessonIds)
     }
 
     @Test

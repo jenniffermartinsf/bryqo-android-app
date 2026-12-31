@@ -14,8 +14,10 @@ import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
+import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
+import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionRepository
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
 import com.jenniffermartinsf.bryqo.domain.usecase.DeleteAccountUseCase
@@ -35,6 +37,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val progressRepository: ProgressRepository,
+    private val reviewRepository: ReviewRepository,
+    private val cloudBackup: CloudBackup,
     private val photoRepository: ProfilePhotoRepository,
     private val preferencesRepository: PreferencesRepository,
     private val reminderScheduler: ReminderScheduler,
@@ -101,6 +105,14 @@ class ProfileViewModel @Inject constructor(
                         VerificationStatus.ERROR
                     }
             }
+        }
+    }
+
+    /** Limpa a agenda no aparelho e na nuvem; lições e XP não mudam. */
+    fun resetReviews() {
+        viewModelScope.launch {
+            reviewRepository.deleteAll()
+            cloudBackup.deleteReviews()
         }
     }
 
