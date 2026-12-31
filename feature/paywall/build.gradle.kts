@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.jenniffermartinsf.bryqo.feature.paywall"
 }
+
+dependencies {
+    implementation(projects.core.scene)
+}

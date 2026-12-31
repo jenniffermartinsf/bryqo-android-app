@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.analytics.UsageAnalytics
-import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 import com.jenniffermartinsf.bryqo.domain.model.LearningObstacle
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
@@ -32,7 +31,6 @@ class PaywallViewModel @Inject constructor(
     progressRepository: ProgressRepository,
     preferencesRepository: PreferencesRepository,
     contentRepository: ContentRepository,
-    authRepository: AuthRepository,
     analytics: UsageAnalytics,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -56,8 +54,7 @@ class PaywallViewModel @Inject constructor(
         subscriptionRepository.status,
         progressRepository.userState,
         combine(preferencesRepository.learningObstacle, contentRepository.units, ::Pair),
-        authRepository.account,
-    ) { offer, status, user, (obstacle, units), account ->
+    ) { offer, status, user, (obstacle, units) ->
         PaywallUiState(
             name = user.profile?.displayName.orEmpty(),
             goal = LearningGoal.entries.firstOrNull { it.key == user.profile?.goal },
@@ -72,7 +69,6 @@ class PaywallViewModel @Inject constructor(
             selected = offer.selected,
             isBusy = offer.isBusy,
             message = offer.message,
-            isSignedIn = account != null,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -107,7 +103,7 @@ class PaywallViewModel @Inject constructor(
 
     fun onRestore() = runStoreAction {
         when (subscriptionRepository.restore()) {
-            RestoreResult.RESTORED -> null
+            RestoreResult.RESTORED -> PaywallMessage.RESTORED
             RestoreResult.NOTHING_TO_RESTORE -> PaywallMessage.NOTHING_TO_RESTORE
             RestoreResult.FAILED -> PaywallMessage.RESTORE_FAILED
         }
@@ -136,7 +132,7 @@ sealed interface PlansUi {
     data class Ready(val plans: SubscriptionPlans) : PlansUi
 }
 
-enum class PaywallMessage { PURCHASE_FAILED, NOTHING_TO_RESTORE, RESTORE_FAILED }
+enum class PaywallMessage { RESTORED, PURCHASE_FAILED, NOTHING_TO_RESTORE, RESTORE_FAILED }
 
 enum class PaywallBenefit {
     CHALLENGES,
@@ -175,7 +171,6 @@ data class PaywallUiState(
     val selected: PlanPeriod,
     val isBusy: Boolean,
     val message: PaywallMessage?,
-    val isSignedIn: Boolean,
 ) {
     val isPending: Boolean get() = status == SubscriptionStatus.Pending
     val isExpired: Boolean get() = status == SubscriptionStatus.Inactive(expired = true)

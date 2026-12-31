@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -30,16 +31,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -52,12 +60,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoButtonState
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSecondaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.core.scene.StatusBarCover
+import com.jenniffermartinsf.bryqo.core.scene.ValleyPanorama
+import com.jenniffermartinsf.bryqo.core.scene.panoramaHeight
 import com.jenniffermartinsf.bryqo.domain.model.LearningGoal
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
 import com.jenniffermartinsf.bryqo.domain.subscription.Price
@@ -73,11 +83,7 @@ private val PlanShape = RoundedCornerShape(16.dp)
 private val BodyText = Color(0xFFB5BDB7)
 
 @Composable
-internal fun PaywallScreen(
-    onSignInClick: () -> Unit,
-    onAccountClick: () -> Unit,
-    viewModel: PaywallViewModel = hiltViewModel(),
-) {
+internal fun PaywallScreen(onAccountClick: () -> Unit, viewModel: PaywallViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val privacyUrl = stringResource(R.string.feature_paywall_privacy_url)
@@ -93,7 +99,7 @@ internal fun PaywallScreen(
                 // Sem navegador no aparelho não há o que abrir: melhor nada do que fechar o app.
                 onPrivacyClick = { runCatching { uriHandler.openUri(privacyUrl) } },
                 onTermsClick = { runCatching { uriHandler.openUri(termsUrl) } },
-                onAccountClick = if (state.isSignedIn) onAccountClick else onSignInClick,
+                onAccountClick = onAccountClick,
             ),
         )
     }
@@ -111,55 +117,93 @@ internal data class PaywallActions(
 
 @Composable
 internal fun PaywallContent(uiState: PaywallUiState, actions: PaywallActions) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().background(BryqoTheme.colors.background),
-    ) {
-        Column(Modifier.widthIn(max = BryqoLayout.readableWidth).weight(1f)) {
+    val spacing = BryqoTheme.spacing
+    BoxWithConstraints(Modifier.fillMaxSize().background(BryqoTheme.colors.background)) {
+        val sceneHeight = panoramaHeight(maxWidth, maxHeight, perWidth = 0.66f, share = 0.36f)
+        val scroll = rememberScrollState()
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
             ) {
-                Header(uiState)
-                Spacer(Modifier.height(18.dp))
-                Benefits(uiState)
-                if (!uiState.isExpired) FirstClassNote()
-                Spacer(Modifier.height(18.dp))
-                Plans(uiState, actions)
-                Spacer(Modifier.height(4.dp))
-                Links(uiState, actions)
+                DawnValley(Modifier.fillMaxWidth().height(sceneHeight))
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .widthIn(max = BryqoLayout.readableWidth)
+                        .fillMaxWidth()
+                        .padding(horizontal = spacing.xl)
+                        .padding(bottom = spacing.lg),
+                ) {
+                    Header(uiState)
+                    Spacer(Modifier.height(18.dp))
+                    Benefits(uiState)
+                    if (!uiState.isExpired) FirstClassNote()
+                    Spacer(Modifier.height(18.dp))
+                    Plans(uiState, actions)
+                    Spacer(Modifier.height(4.dp))
+                    Links(uiState, actions)
+                }
             }
             // Só o botão fica fixo: o preço e as condições nunca ficam escondidos atrás dele.
             BryqoPrimaryButton(
                 text = subscribeLabel(uiState),
                 onClick = actions.onSubscribe,
-                enabled = uiState.canSubscribe,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
+                state = buttonState(uiState),
+                modifier = Modifier
+                    .widthIn(max = BryqoLayout.readableWidth)
+                    .padding(horizontal = spacing.xl)
+                    .padding(top = spacing.sm, bottom = spacing.lg),
             )
         }
+        val scenePixels = with(LocalDensity.current) { sceneHeight.toPx() }
+        val sceneIsGone by remember(scenePixels) { derivedStateOf { scroll.value > scenePixels * 0.8f } }
+        StatusBarCover(isVisible = sceneIsGone)
     }
+}
+
+/** O vale ao amanhecer, com a barragem pronta: o dia em que a base começa. */
+@Composable
+private fun DawnValley(modifier: Modifier = Modifier) {
+    val dawn = BryqoTheme.colors.sun
+    val coral = BryqoTheme.colors.coral
+    ValleyPanorama(
+        completedLessons = 1,
+        totalLessons = 1,
+        modifier = modifier
+            .clearAndSetSemantics { }
+            .drawWithContent {
+                drawContent()
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to coral.copy(alpha = 0.34f),
+                        0.3f to dawn.copy(alpha = 0.24f),
+                        0.7f to dawn.copy(alpha = 0f),
+                    ),
+                    blendMode = BlendMode.Plus,
+                )
+            },
+    )
+}
+
+@Composable
+private fun buttonState(uiState: PaywallUiState): BryqoButtonState = when {
+    uiState.status.isActive -> BryqoButtonState.Success
+    uiState.isBusy -> BryqoButtonState.Loading
+    uiState.isPending -> BryqoButtonState.Disabled(stringResource(R.string.feature_paywall_missing_payment))
+    uiState.plans == PlansUi.Loading -> BryqoButtonState.Disabled(stringResource(R.string.feature_paywall_loading))
+    uiState.plans == PlansUi.Unavailable ->
+        BryqoButtonState.Disabled(stringResource(R.string.feature_paywall_missing_plans))
+    uiState.message == PaywallMessage.PURCHASE_FAILED -> BryqoButtonState.Error
+    else -> BryqoButtonState.Normal
 }
 
 @Composable
 private fun Header(uiState: PaywallUiState) {
     val colors = BryqoTheme.colors
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(104.dp)
-            .background(colors.selectedSurface, CircleShape)
-            .border(2.dp, Color(0xFF618E6C), CircleShape),
-    ) {
-        BrixAvatar(mood = if (uiState.isExpired) BrixMood.NEUTRAL else BrixMood.HAPPY, size = 86.dp)
-    }
-    Spacer(Modifier.height(14.dp))
     Text(
         title(uiState),
-        style = TextStyle(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold),
+        style = TextStyle(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold),
         color = colors.textPrimary,
         textAlign = TextAlign.Center,
         modifier = Modifier.semantics { heading() },
@@ -167,7 +211,7 @@ private fun Header(uiState: PaywallUiState) {
     Spacer(Modifier.height(6.dp))
     Text(
         if (uiState.isExpired) savedProgress(uiState) else stringResource(R.string.feature_paywall_subtitle),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = BodyText,
         textAlign = TextAlign.Center,
     )
@@ -422,6 +466,7 @@ private fun StatusText(uiState: PaywallUiState) {
     val (text, color) = when {
         uiState.isPending -> R.string.feature_paywall_pending to colors.sun
         else -> when (uiState.message) {
+            PaywallMessage.RESTORED -> R.string.feature_paywall_restored to colors.success
             PaywallMessage.PURCHASE_FAILED -> R.string.feature_paywall_purchase_failed to colors.warning
             PaywallMessage.NOTHING_TO_RESTORE -> R.string.feature_paywall_nothing_to_restore to colors.warning
             PaywallMessage.RESTORE_FAILED -> R.string.feature_paywall_restore_failed to colors.warning
@@ -447,7 +492,7 @@ private fun Links(uiState: PaywallUiState, actions: PaywallActions) {
         Link(R.string.feature_paywall_privacy, onClick = actions.onPrivacyClick)
         Link(R.string.feature_paywall_terms, onClick = actions.onTermsClick)
         Link(
-            if (uiState.isSignedIn) R.string.feature_paywall_account else R.string.feature_paywall_sign_in,
+            R.string.feature_paywall_account,
             onClick = actions.onAccountClick,
         )
     }
@@ -474,6 +519,8 @@ private fun Link(label: Int, enabled: Boolean = true, onClick: () -> Unit) {
 /** O botão repete o preço e o período: ninguém assina sem saber quanto. */
 @Composable
 private fun subscribeLabel(uiState: PaywallUiState): String {
+    if (uiState.status.isActive) return stringResource(R.string.feature_paywall_subscribed)
+    if (uiState.isBusy) return stringResource(R.string.feature_paywall_busy)
     val plans = (uiState.plans as? PlansUi.Ready)?.plans ?: return stringResource(R.string.feature_paywall_subscribe)
     val price = plans[uiState.selected].price.format()
     return stringResource(
@@ -514,7 +561,6 @@ private fun PaywallPreview() {
                 selected = PlanPeriod.ANNUAL,
                 isBusy = false,
                 message = null,
-                isSignedIn = false,
             ),
             PaywallActions(),
         )
