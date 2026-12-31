@@ -5,6 +5,7 @@ import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
 import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeUsageAnalytics
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
 import com.jenniffermartinsf.bryqo.core.testing.TestContent
@@ -33,6 +34,7 @@ class LessonViewModelTest {
     private val content = FakeContentRepository()
     private val progress = FakeProgressRepository(UserState(progress = UserProgress(hearts = 1)))
     private val reviews = FakeReviewRepository()
+    private val analytics = FakeUsageAnalytics()
 
     private fun viewModel(isReview: Boolean = false) = LessonViewModel(
         savedStateHandle = SavedStateHandle(mapOf("lessonId" to "l1", "isReview" to isReview)),
@@ -41,6 +43,7 @@ class LessonViewModelTest {
         completeLesson = CompleteLessonUseCase(progress, reviews, content, FakeCloudBackup(), clock),
         completeReview = CompleteReviewUseCase(progress, reviews, clock),
         loseHearts = LoseHeartsUseCase(progress, clock),
+        analytics = analytics,
     )
 
     private suspend fun LessonViewModel.inProgress() =
@@ -90,6 +93,26 @@ class LessonViewModelTest {
         val done = viewModel.uiState.first { it is LessonUiState.Completed } as LessonUiState.Completed
         assertEquals(5, done.result.xpEarned)
         assertTrue(progress.state.value.progress.completedLessonIds.isEmpty())
+    }
+
+    @Test
+    fun `the lesson reports its start, each answer once and its end`() = runTest {
+        val viewModel = viewModel()
+        backgroundScope.launchCollect(viewModel)
+        viewModel.inProgress()
+        viewModel.advance()
+        val step = viewModel.inProgress().step
+        viewModel.verify()
+        viewModel.select("a")
+        viewModel.verify()
+        viewModel.verify()
+        viewModel.advance()
+        viewModel.uiState.first { it is LessonUiState.Completed }
+
+        assertEquals(
+            listOf("lesson_start:l1", "exercise_answered:l1:${step.id}:true", "lesson_complete:l1:20:true"),
+            analytics.events,
+        )
     }
 
     @Test

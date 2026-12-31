@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
+import com.jenniffermartinsf.bryqo.domain.analytics.UsageAnalytics
 import com.jenniffermartinsf.bryqo.domain.gamification.GamificationRules
 import com.jenniffermartinsf.bryqo.domain.model.Lesson
 import com.jenniffermartinsf.bryqo.domain.model.LessonStep
@@ -38,6 +39,7 @@ class LessonViewModel @Inject constructor(
     private val completeLesson: CompleteLessonUseCase,
     private val completeReview: CompleteReviewUseCase,
     private val loseHearts: LoseHeartsUseCase,
+    private val analytics: UsageAnalytics,
 ) : ViewModel() {
     // Os argumentos de [LessonRoute], lidos pelo nome: é assim que a navegação os guarda, e o
     // teste na JVM consegue montá-los sem Android.
@@ -48,6 +50,10 @@ class LessonViewModel @Inject constructor(
     private val session = MutableStateFlow<LessonSession?>(null)
     private val completion = MutableStateFlow<LessonCompletion?>(null)
     private var completing = false
+
+    init {
+        analytics.lessonStarted(route.lessonId)
+    }
 
     val uiState: StateFlow<LessonUiState> = combine(
         contentRepository.units,
@@ -73,7 +79,18 @@ class LessonViewModel @Inject constructor(
         SessionUpdate(LessonFlow.select(lesson, current, optionId))
     }
 
-    fun verify() = edit(LessonFlow::verify)
+    fun verify() = edit { lesson, current ->
+        LessonFlow.verify(lesson, current).also { update ->
+            // Tocar de novo em uma pergunta já respondida não conta outra vez.
+            if (update.session.hasAnswered && !current.hasAnswered) {
+                analytics.exerciseAnswered(
+                    lessonId = lesson.id,
+                    stepId = LessonFlow.step(lesson, current).id,
+                    correct = LessonFlow.isAnswerCorrect(lesson, current),
+                )
+            }
+        }
+    }
 
     fun advance() = edit { lesson, current -> SessionUpdate(LessonFlow.advance(lesson, current)) }
 
@@ -105,13 +122,16 @@ class LessonViewModel @Inject constructor(
         if (completing) return
         completing = true
         viewModelScope.launch {
-            completion.value = if (route.isReview) {
+            val result = if (route.isReview) {
                 completeReview(lesson.id, mistakeCount)
                 val xp = if (mistakeCount == 0) GamificationRules.REVIEW_XP else 0
                 LessonCompletion(xpEarned = xp, perfect = mistakeCount == 0, null, null)
             } else {
                 completeLesson(lesson, mistakeCount)
             }
+            completion.value = result
+            analytics.lessonCompleted(lesson.id, result.xpEarned, result.perfect)
+            result.streakMilestone?.let(analytics::streakMilestone)
         }
     }
 }

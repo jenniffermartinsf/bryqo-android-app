@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo
 
 import android.app.Application
+import com.jenniffermartinsf.bryqo.core.data.analytics.DataCollection
 import com.jenniffermartinsf.bryqo.core.data.cloud.CloudSync
 import com.jenniffermartinsf.bryqo.core.data.cloud.ForegroundActivity
 import com.jenniffermartinsf.bryqo.widget.WidgetUpdater
@@ -22,11 +23,15 @@ class BryqoApplication : Application() {
     @Inject
     lateinit var cloudSync: CloudSync
 
+    @Inject
+    lateinit var dataCollection: DataCollection
+
     /** Vive enquanto o processo vive: é o tempo em que o progresso pode mudar. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
+        dataCollection.start(appScope)
         widgetUpdater.start(appScope)
         cloudSync.start(appScope)
     }

@@ -1,6 +1,7 @@
 package com.jenniffermartinsf.bryqo.core.testing
 
 import com.jenniffermartinsf.bryqo.domain.age.AgeCheck
+import com.jenniffermartinsf.bryqo.domain.analytics.UsageAnalytics
 import com.jenniffermartinsf.bryqo.domain.auth.Account
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
@@ -367,5 +368,30 @@ class FakeSubscriptionRepository(initial: SubscriptionStatus = SubscriptionStatu
 
     override fun openManagement() {
         calls += "manage"
+    }
+}
+
+/** Guarda cada evento como texto, na ordem em que chegou. */
+class FakeUsageAnalytics : UsageAnalytics {
+    val events = mutableListOf<String>()
+
+    override fun lessonStarted(lessonId: String) {
+        events += "lesson_start:$lessonId"
+    }
+
+    override fun lessonCompleted(lessonId: String, xpEarned: Int, perfect: Boolean) {
+        events += "lesson_complete:$lessonId:$xpEarned:$perfect"
+    }
+
+    override fun exerciseAnswered(lessonId: String, stepId: String, correct: Boolean) {
+        events += "exercise_answered:$lessonId:$stepId:$correct"
+    }
+
+    override fun streakMilestone(days: Int) {
+        events += "streak_milestone:$days"
+    }
+
+    override fun paywallViewed() {
+        events += "paywall_view"
     }
 }

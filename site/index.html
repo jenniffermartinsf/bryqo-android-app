@@ -3,44 +3,163 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101411">
-  <title>Bryqo: aprenda a pensar como programador</title>
-  <meta name="description" content="Fundamentos da computação em lições curtas, em português, com o castor Brix.">
+  <meta name="theme-color" content="#0f1a2c">
+  <title>Bryqo: treine lógica de programação na palma da mão</title>
+  <meta name="description" content="Lógica, algoritmos e fundamentos da computação em lições curtas, em português, com o castor Brix. Em breve no Android e no iPhone.">
+  <link rel="canonical" href="https://bryqo.com.br/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Bryqo">
+  <meta property="og:url" content="https://bryqo.com.br/">
+  <meta property="og:title" content="Treine lógica de programação na palma da mão">
+  <meta property="og:description" content="Lições curtas, em português, com o castor Brix. Em breve no Android e no iPhone.">
+  <meta property="og:image" content="https://bryqo.com.br/img/compartilhar.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="O castor Brix no vale do Bryqo, com os selos “Em breve no Google Play” e “Em breve na App Store”">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/bryqo_logo.webp">
+  <link rel="apple-touch-icon" href="img/icone_180.png">
   <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="inicio.css">
+  <script src="inicio.js" defer></script>
+  <noscript><style>.respostas { display: none; }</style></noscript>
 </head>
-<body>
-  <a class="pular" href="#conteudo">Ir para o texto</a>
-  <div class="leitura" aria-hidden="true"></div>
-  <header class="vale">
+<body class="inicio">
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="abertura">
+    <svg class="ceu" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="estrelas" fill="#c9d2e0"><circle cx="560" cy="54" r="1.8"/><circle cx="668" cy="150" r="1.5"/><circle cx="720" cy="60" r="2.2"/><circle cx="1090" cy="70" r="2.2"/><circle cx="1150" cy="190" r="1.7"/><circle cx="1010" cy="34" r="1.5"/><circle cx="330" cy="36" r="1.7"/><circle cx="70" cy="110" r="1.6"/></g>
+      <g class="sol"><circle cx="775" cy="210" r="104" fill="#dfa839" opacity=".16"/><circle cx="775" cy="210" r="66" fill="#dfa839"/></g>
+      <path d="M0 500C180 430 380 462 600 484S1010 430 1200 466V680H0Z" fill="#19462a"/>
+      <path d="M0 566C240 526 420 530 660 552S1030 528 1200 542V680H0Z" fill="#2a6146"/>
+    </svg>
+    <div class="miolo">
+      <a class="marca" href="./"><img src="img/bryqo_logo.webp" alt="" width="40" height="40">Bryqo</a>
+      <div class="chamada">
+        <h1>Treine lógica de programação na palma da mão.</h1>
+        <p class="apoio">Poucos minutos por dia, em português, sem precisar de computador.</p>
+        <div class="selos">
+          <a href="#email-topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087z"/><path fill="#ea4335" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179z"/><path fill="#fbbc04" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/><path fill="#34a853" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54z"/></svg><span>Em breve no <strong>Google Play</strong></span></a>
+          <a href="#email-topo"><svg viewBox="2 0 20 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Em breve na <strong>App Store</strong></span></a>
+        </div>
+        <form class="lista" action="/api/lista" method="post" data-lista>
+          <label for="email-topo">Seu e-mail</label>
+          <div class="linha">
+            <input id="email-topo" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com">
+            <button class="botao" type="submit">Me avise no lançamento</button>
+          </div>
+          <div class="armadilha" aria-hidden="true"><label>Deixe em branco <input name="site" tabindex="-1" autocomplete="off"></label></div>
+          <p class="nota" data-lista-estado role="status">Só para avisar do lançamento. <a href="privacidade/#lista">Privacidade</a></p>
+        </form>
+        <a class="secundario" href="#jogo">Ou jogue com o Brix agora</a>
+      </div>
+      <div class="celular"><img src="img/telas/vale.webp" width="720" height="1466" alt="Tela inicial do Bryqo: o Brix constrói uma barragem no vale, com a próxima lição e o treino do dia logo abaixo"></div>
+    </div>
+    <svg class="rio" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 24C150 8 300 36 450 22S750 8 900 22 1100 34 1200 20V130H0Z" fill="#1f5358"/>
+      <path d="M0 56C150 44 300 68 450 56S750 44 900 56 1100 66 1200 54V130H0Z" fill="#101411"/>
+    </svg>
+  </header>
+
+  <main id="conteudo">
+    <section class="jogo" id="jogo" aria-labelledby="jogo-titulo">
+      <div class="cena" aria-hidden="true">
+        <img class="paisagem" src="img/vale/paisagem.webp" alt="" width="1080" height="790">
+        <img class="moinho" src="img/vale/moinho.webp" alt="">
+        <span class="roda"></span>
+        <img class="barragem" src="img/vale/barragem_1.webp" alt="">
+        <img class="barragem" src="img/vale/barragem_2.webp" alt="">
+        <img class="barragem" src="img/vale/barragem_3.webp" alt="">
+        <img class="barragem" src="img/vale/barragem_4.webp" alt="">
+        <img class="barragem" src="img/vale/barragem_5.webp" alt="">
+        <span class="castor"><img src="img/vale/brix.webp" alt=""><img class="piscada" src="img/vale/brix_piscando.webp" alt=""></span>
+        <i class="vagalume"></i><i class="vagalume"></i><i class="vagalume"></i><i class="vagalume"></i><i class="vagalume"></i>
+      </div>
+      <div class="partida">
+        <h2 id="jogo-titulo">Pense em um número de 1 a 100.</h2>
+        <p class="regra">O Brix acerta em até 7 palpites. Enquanto isso, a barragem cresce.</p>
+        <div class="palpite" aria-live="polite" aria-atomic="true">
+          <p class="etiqueta" data-etiqueta>Palpite 1</p>
+          <p class="pergunta" data-pergunta tabindex="-1">É o 50?</p>
+          <p class="restam" data-restam>100 números possíveis</p>
+        </div>
+        <div class="regua" aria-hidden="true">
+          <div class="faixa" data-faixa></div>
+          <span>1</span><span>100</span>
+        </div>
+        <div class="respostas" data-respostas>
+          <button type="button" data-resposta="menor">É menor</button>
+          <button type="button" data-resposta="acertou" class="certo">Acertou</button>
+          <button type="button" data-resposta="maior">É maior</button>
+        </div>
+        <button type="button" class="de-novo" data-de-novo hidden>Jogar de novo</button>
+      </div>
+    </section>
+
+    <section class="treino" aria-labelledby="treino-titulo">
+      <h2 id="treino-titulo">Ver não é fazer. No Bryqo, você faz.</h2>
+      <div class="telas">
+        <article>
+          <div class="celular"><img loading="lazy" src="img/telas/aprender.webp" width="720" height="1466" alt="Trilha de lições da unidade de recursão"></div>
+          <h3>Aprenda um conceito por vez</h3>
+          <p>Cada lição conta uma história, explica a ideia e já pede para você usar.</p>
+        </article>
+        <article>
+          <div class="celular"><img class="pela-base" loading="lazy" src="img/telas/oficina.webp" width="540" height="1200" alt="Desafio de código em que o Brix mostra o caso que falhou e dá uma dica"></div>
+          <h3>Monte o código e execute</h3>
+          <p>Se o resultado não bater, o Brix mostra onde falhou e dá uma dica.</p>
+        </article>
+        <article>
+          <div class="celular"><img loading="lazy" src="img/telas/revisoes.webp" width="720" height="1466" alt="Três revisões para fazer agora, com a força da memória de cada lição"></div>
+          <h3>Revise antes de esquecer</h3>
+          <p>O app traz cada conceito de volta pouco antes de ele sumir da memória.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="trilhas" aria-labelledby="trilhas-titulo">
+      <h2 id="trilhas-titulo">Três trilhas, 85 lições. Comece sem saber nada.</h2>
+      <dl>
+        <div><dt>Base da programação</dt><dd>Lógica, algoritmos, Big O, recursão, estruturas de dados, redes e bancos de dados.</dd></div>
+        <div><dt>Pensar como engenheiro</dt><dd>Decidir, projetar e manter software: código que dura, testes, entrega e operação.</dd></div>
+        <div><dt>Fundamentos de IA</dt><dd>LLMs, RAG, agentes e como medir se a resposta é boa.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <section class="vale obra" aria-labelledby="obra-titulo">
     <svg viewBox="0 0 1200 470" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <g fill="#c9d2e0"><circle cx="420" cy="60" r="2"/><circle class="longe" cx="560" cy="120" r="1.6"/><circle cx="640" cy="46" r="2.2"/><circle cx="735" cy="150" r="1.6"/><circle cx="900" cy="70" r="2"/><circle cx="1040" cy="130" r="1.8"/><circle cx="1130" cy="50" r="2.2"/><circle cx="180" cy="90" r="1.6"/></g>
-      <g class="sol"><circle cx="700" cy="150" r="74" fill="#dfa839" opacity=".16"/><circle cx="700" cy="150" r="46" fill="#dfa839"/></g>
       <path d="M0 330C180 270 380 300 600 318S1010 276 1200 306V470H0Z" fill="#19462a"/>
       <path d="M0 384C240 350 420 352 660 372S1030 350 1200 362V470H0Z" fill="#2a6146"/>
       <path d="M0 424C150 412 300 436 450 424S750 412 900 424 1100 434 1200 422V470H0Z" fill="#1f5358"/>
       <path d="M0 440C150 430 300 452 450 440S750 430 900 440 1100 450 1200 438V470H0Z" fill="#101411"/>
     </svg>
     <div class="miolo">
-      <a class="marca" href="./"><img src="img/bryqo_logo.webp" alt="" width="40" height="40">Bryqo</a>
-      <span class="comando" aria-hidden="true">vale.iniciar()</span>
-      <h1>Pense como programador</h1>
-      <p class="apoio">Um bloco por vez, com lições curtas e em português.</p>
-      <div class="brix" aria-hidden="true"><img src="img/brix_happy.webp" alt=""><svg class="troncos" viewBox="0 0 250 104" aria-hidden="true"><g transform="translate(26 0)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g><g transform="translate(4 35)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g><g transform="translate(24 70)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g></svg></div>
+      <h2 id="obra-titulo">O vale ainda está em obras</h2>
+      <p class="apoio">O Bryqo está em fase de teste no Android, e a versão para iPhone vem depois. Quando cada uma sair, o link para baixar vai estar aqui.</p>
+      <form class="lista" action="/api/lista" method="post" data-lista>
+          <label for="email-fim">Seu e-mail</label>
+          <div class="linha">
+            <input id="email-fim" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com">
+            <button class="botao" type="submit">Me avise no lançamento</button>
+          </div>
+          <div class="armadilha" aria-hidden="true"><label>Deixe em branco <input name="site" tabindex="-1" autocomplete="off"></label></div>
+          <p class="nota" data-lista-estado role="status">Só para avisar do lançamento. <a href="privacidade/#lista">Privacidade</a></p>
+        </form>
+      <div class="brix" aria-hidden="true"><img src="img/brix_happy.webp" alt="" width="512" height="512"><svg class="troncos" viewBox="0 0 250 104"><g transform="translate(26 0)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g><g transform="translate(4 35)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g><g transform="translate(24 70)"><rect width="220" height="32" rx="16" fill="#704d33"/><rect x="16" y="6" width="150" height="4" rx="2" fill="#a67b57"/><circle cx="203" cy="16" r="11" fill="#a67b57"/><circle cx="203" cy="16" r="5.5" fill="none" stroke="#704d33" stroke-width="2.5"/></g></svg></div>
     </div>
-  </header>
-  <main id="conteudo">
-    <ul class="portas">
-      <li><a href="privacidade/"><strong>Política de privacidade</strong>O que o app guarda, para quê e onde fica.</a></li>
-      <li><a href="excluir-conta/"><strong>Excluir conta</strong>Como apagar sua conta e seus dados, com ou sem o app.</a></li>
-    </ul>
-  </main>
+  </section>
+
   <footer>
     <div>
       <a href="privacidade/">Política de privacidade</a>
       <a href="termos/">Termos de uso</a>
       <a href="excluir-conta/">Excluir conta</a>
-      <a href="mailto:jennifferdeveloper@gmail.com">jennifferdeveloper@gmail.com</a>
+      <a href="mailto:contato@bryqo.com.br">contato@bryqo.com.br</a>
+      <span>© 2026 Jenniffer Martins</span>
+      <p class="marcas">Google Play e o logotipo do Google Play são marcas da Google LLC. Apple, o logotipo da Apple, App Store e iPhone são marcas da Apple Inc.</p>
     </div>
   </footer>
 </body>

@@ -34,6 +34,17 @@ sealed interface NetworkFailure {
     val shouldReport: Boolean
         get() = this !is NoConnection && this !is Timeout
 
+    /** Nome curto do problema, para agrupar os relatórios. */
+    val issue: String
+        get() = when (this) {
+            NoConnection -> "no_connection"
+            Timeout -> "timeout"
+            is Server -> "server_$code"
+            is RateLimited -> "rate_limited"
+            is Client -> "client_$code"
+            InvalidResponse -> "invalid_response"
+        }
+
     companion object {
         fun fromStatus(code: Int, retryAfterSeconds: Long?): NetworkFailure = when (code) {
             408 -> Server(code)

@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.bryqo.hilt)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 // Chave de envio e chave pública da Superwall: ficam só na máquina de quem publica.
@@ -20,8 +21,8 @@ android {
 
     defaultConfig {
         applicationId = "com.jenniffermartinsf.bryqo"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.1.2"
         buildConfigField("String", "SUPERWALL_PUBLIC_KEY", "\"${releaseProperty("superwallPublicKey")}\"")
     }
 
