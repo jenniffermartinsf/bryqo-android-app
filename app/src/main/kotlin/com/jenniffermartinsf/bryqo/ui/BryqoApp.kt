@@ -36,6 +36,7 @@ import com.jenniffermartinsf.bryqo.StartDestination
 import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
 import com.jenniffermartinsf.bryqo.core.designsystem.component.LimitedFontScale
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.feature.auth.navigation.EntryRoute
 import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.AgeRoute
 import com.jenniffermartinsf.bryqo.feature.onboarding.navigation.OnboardingRoute
@@ -43,6 +44,7 @@ import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.navigation.BryqoNavHost
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
 import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
+import com.jenniffermartinsf.bryqo.update.UpdateDialog
 import kotlinx.coroutines.delay
 
 /**
@@ -54,6 +56,9 @@ fun BryqoApp(
     state: MainUiState.Ready,
     pendingDeepLink: DeepLink?,
     onDeepLinkHandled: () -> Unit,
+    isUpdatePromptVisible: Boolean,
+    onUpdate: () -> Unit,
+    onUpdateLater: () -> Unit,
     appState: BryqoAppState = rememberBryqoAppState(),
 ) {
     val navigationState = rememberNavigationSuiteScaffoldState()
@@ -115,6 +120,10 @@ fun BryqoApp(
             onDeepLinkHandled()
         }
     }
+
+    // Só nas abas e na entrada: o aviso espera a lição, o treino, o onboarding e a compra terminarem.
+    val onEntry = currentDestination?.hasRoute<EntryRoute>() == true
+    if (isUpdatePromptVisible && (showBar || onEntry)) UpdateDialog(onUpdate = onUpdate, onDismiss = onUpdateLater)
 
     val navItemColors = NavigationSuiteDefaults.itemColors(
         navigationBarItemColors = NavigationBarItemDefaults.colors(
