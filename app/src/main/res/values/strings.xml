@@ -13,4 +13,11 @@
     <string name="splash_loading" tools:ignore="TypographyEllipsis">construindo o vale...</string>
     <string name="splash_logo_description">Brix, o castor do Bryqo, entre chaves de código</string>
     <string name="app_account_deleted">Sua conta e seus dados foram excluídos.</string>
+
+    <string name="update_command" translatable="false">bryqo.atualizar()</string>
+    <string name="update_title">Tem versão nova do Bryqo</string>
+    <string name="update_message">Atualize agora para receber as melhorias e correções mais recentes. Seu progresso continua salvo.</string>
+    <string name="update_now">Atualizar agora</string>
+    <string name="update_later">Agora não</string>
+    <string name="update_store_missing">Abra a Play Store e procure por Bryqo para atualizar.</string>
 </resources>
