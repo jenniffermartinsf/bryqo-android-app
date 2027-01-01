@@ -93,6 +93,8 @@ dependencies {
     implementation(libs.androidx.compose.material3.navigation.suite)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.play.app.update)
 
     testImplementation(projects.core.testing)
     testImplementation(libs.junit)
