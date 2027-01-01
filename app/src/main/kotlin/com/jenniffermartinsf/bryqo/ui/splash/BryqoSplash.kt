@@ -261,12 +261,7 @@ private fun SplashLogo() {
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(176.dp)
-                        .clip(CircleShape)
-                        // O círculo mostra o centro da arte, como no protótipo.
-                        .graphicsLayer {
-                            scaleX = 1.2f
-                            scaleY = 1.2f
-                        },
+                        .clip(CircleShape),
                 )
             }
         }
