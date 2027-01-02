@@ -5,7 +5,6 @@
     <string name="feature_auth_wordmark" translatable="false">bryqo.</string>
 
     <!-- Entrada: uma tela só para entrar e criar conta -->
-    <string name="feature_auth_entry_description">Sua conta guarda seu progresso, suas revisões e sua sequência em todos os seus aparelhos.</string>
     <string name="feature_auth_entry_google">Continuar com Google</string>
     <string name="feature_auth_entry_email">Continuar com e-mail</string>
     <string name="feature_auth_last_used">Último usado</string>
