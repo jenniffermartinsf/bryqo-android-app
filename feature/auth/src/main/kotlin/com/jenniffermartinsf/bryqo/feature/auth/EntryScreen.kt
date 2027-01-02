@@ -1,5 +1,6 @@
 package com.jenniffermartinsf.bryqo.feature.auth
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -10,11 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,14 +28,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.R as DesignR
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoBackButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextButton
@@ -100,14 +99,7 @@ internal fun EntryContent(
                 .padding(horizontal = spacing.xl)
                 .padding(top = BryqoLayout.minTouchTarget, bottom = spacing.md),
         ) {
-            Wordmark()
-            Text(
-                stringResource(R.string.feature_auth_entry_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = EntryColors.Text,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = spacing.lg, bottom = spacing.xl),
-            )
+            Wordmark(Modifier.padding(bottom = spacing.xl))
             AuthMessageLabel(uiState.message, Modifier.padding(bottom = spacing.lg))
             Box {
                 BryqoPrimaryButton(
@@ -146,17 +138,21 @@ internal fun EntryContent(
 
 /** O Brix e o nome do app, lidos como uma coisa só. */
 @Composable
-private fun Wordmark() {
+private fun Wordmark(modifier: Modifier = Modifier) {
     val name = stringResource(R.string.feature_auth_app_name)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(BryqoTheme.spacing.sm),
-        modifier = Modifier.clearAndSetSemantics {
+        modifier = modifier.clearAndSetSemantics {
             contentDescription = name
             heading()
         },
     ) {
-        BrixAvatar(mood = BrixMood.HAPPY, size = 32.dp)
+        Image(
+            painterResource(DesignR.drawable.brix_head),
+            contentDescription = null,
+            modifier = Modifier.size(36.dp),
+        )
         Text(
             stringResource(R.string.feature_auth_wordmark),
             style = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold),
