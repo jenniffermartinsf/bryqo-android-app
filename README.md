@@ -320,6 +320,6 @@ Desenvolvido por **Jenniffer Martins**.
 
 ## © Direitos autorais
 
-© 2026 Jenniffer Martins. Todos os direitos reservados.
+© 2026-2027 Jenniffer Martins. Todos os direitos reservados.
 
-O código está visível apenas para consulta. Não é permitido copiar, modificar ou distribuir o app, as lições ou a identidade visual sem autorização.
+Este projeto **não é de código aberto**: ele usa uma [licença proprietária](LICENSE). O código está visível apenas para consulta e avaliação. Não é permitido copiar, modificar ou distribuir o app, as lições ou a identidade visual sem autorização.

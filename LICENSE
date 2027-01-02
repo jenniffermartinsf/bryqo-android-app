@@ -1,0 +1,81 @@
+LICENÇA PROPRIETÁRIA DO BRYQO
+
+Copyright © 2026-2027 Jenniffer Martins. Todos os direitos reservados.
+
+Este repositório é público apenas para consulta. Ele NÃO é software livre nem
+de código aberto: poder ver o código não dá o direito de usá-lo.
+
+1. O QUE ESTA LICENÇA COBRE
+
+   Todo o conteúdo deste repositório, em qualquer versão ou branch ("Material"):
+   código-fonte, arquivos de configuração e documentação; lições, perguntas,
+   desafios e demais textos; ilustrações, animações, ícones, telas e design; o
+   nome e o logotipo Bryqo e o mascote Brix. Os materiais de terceiros seguem a
+   seção 5.
+
+2. O QUE É PERMITIDO
+
+   a) Ler o Material para consulta, estudo ou avaliação do trabalho da autora.
+   b) Clonar o repositório e compilar o app no próprio computador ou aparelho,
+      sem distribuir o resultado, somente para essa avaliação.
+   c) Ver e criar forks dentro do GitHub, na medida em que os Termos de Serviço
+      do GitHub garantem isso em repositórios públicos. Um fork não concede
+      nenhum direito além desse.
+
+   O uso do app instalado por uma loja oficial segue os termos aplicáveis a essa
+   instalação.
+
+3. O QUE É PROIBIDO SEM AUTORIZAÇÃO PRÉVIA E POR ESCRITO
+
+   a) Copiar, modificar, traduzir, adaptar ou criar obras derivadas do Material,
+      no todo ou em parte, além do permitido na seção 2.
+   b) Publicar, distribuir, sublicenciar, vender, alugar ou hospedar o Material
+      ou qualquer app compilado a partir dele, inclusive em lojas de apps.
+   c) Usar o Material em outro produto, serviço, curso ou projeto, comercial ou
+      gratuito.
+   d) Usar o nome Bryqo, o logotipo, o mascote Brix ou a identidade visual, ou
+      imitá-los de forma que cause confusão.
+   e) Usar o Material para treinar, ajustar ou avaliar modelos de inteligência
+      artificial, ou para montar bases de dados com esse fim.
+   f) Remover ou alterar os avisos de direitos autorais ou esta licença.
+
+4. RESERVA DE DIREITOS
+
+   Nenhum direito é concedido além dos descritos na seção 2, nem de forma
+   implícita. As permissões da seção 2 terminam automaticamente se esta licença
+   for descumprida; nesse caso, todas as cópias devem ser apagadas.
+
+   Nada aqui limita os usos que a lei permite independentemente de autorização.
+
+5. MATERIAIS DE TERCEIROS
+
+   Bibliotecas, ferramentas e outros materiais de terceiros, incluídos no
+   repositório ou baixados durante a compilação, pertencem aos seus titulares e
+   continuam sob as próprias licenças, que esta licença não altera nem restringe.
+
+6. AUSÊNCIA DE GARANTIA
+
+   O Material é fornecido "como está", sem garantias de qualquer tipo. Na medida
+   permitida pela lei, a autora não responde por danos decorrentes do seu uso.
+
+7. LEI APLICÁVEL
+
+   Esta licença é regida pelas leis do Brasil, em especial a Lei nº 9.609/1998
+   (programas de computador) e a Lei nº 9.610/1998 (direitos autorais).
+
+8. PEDIDOS DE AUTORIZAÇÃO
+
+   contato@bryqo.com.br
+
+------------------------------------------------------------------------------
+
+ENGLISH SUMMARY (for convenience only; the Portuguese text above prevails)
+
+Copyright © 2026-2027 Jenniffer Martins. All rights reserved.
+
+This repository is public for viewing only. It is NOT open source. You may read
+the material and build the app locally, solely to evaluate it. You may not copy,
+modify, distribute, publish, sell, reuse in other projects or use for AI training
+any part of the code, lessons, artwork, the Bryqo name or the Brix mascot without
+prior written permission. Rights granted by the GitHub Terms of Service and
+third-party licenses are not affected. Contact: contato@bryqo.com.br
