@@ -33,7 +33,7 @@ service cloud.firestore {
           'perfectLessonCount', 'streakFreezeCount', 'dailyMinutesStudied', 'dailyXpEarned',
           'activityDates', 'xpByDate', 'reviews', 'mastery', 'solvedChallengeIds',
           'displayName', 'experience', 'goal', 'dailyGoalMinutes', 'accountCreatedDate',
-          'updatedAt'
+          'photo', 'updatedAt'
         ])
         && (!('xp' in data) || isCount(data.xp, 1000000))
         && (!('streakDays' in data) || isCount(data.streakDays, 100000))
@@ -54,6 +54,8 @@ service cloud.firestore {
         && (!('displayName' in data) || isShortString(data.displayName, 60))
         && (!('experience' in data) || isShortString(data.experience, 60))
         && (!('goal' in data) || isShortString(data.goal, 120))
+        // The profile photo: a small JPEG, far from the 1 MiB limit of the document.
+        && (!('photo' in data) || (data.photo is bytes && data.photo.size() <= 300000))
         && (!('heartsUpdatedAt' in data) || data.heartsUpdatedAt is timestamp)
         && (!('lastActivityDate' in data) || data.lastActivityDate is timestamp)
         && (!('accountCreatedDate' in data) || data.accountCreatedDate is timestamp)
