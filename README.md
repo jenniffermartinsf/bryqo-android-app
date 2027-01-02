@@ -220,7 +220,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**361 testes** na JVM, sem emulador, e **11 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**367 testes** na JVM, sem emulador, e **11 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
