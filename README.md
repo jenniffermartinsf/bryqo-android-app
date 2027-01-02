@@ -220,7 +220,7 @@ feature/learn/
 
 ## 🧪 Testes
 
-**297 testes** na JVM, sem emulador, e **8 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
+**361 testes** na JVM, sem emulador, e **11 testes no aparelho** (migrações do Room e foto de perfil: `./gradlew :core:data:connectedDebugAndroidTest`).
 
 | Suíte | Cobre |
 |---|---|
@@ -246,7 +246,7 @@ feature/learn/
 | `AchievementsUiStateTest` | Janela de 35 dias a partir do histórico, ordem dos marcos e progresso limitado à meta |
 | `ActivityDatesStorageTest` · `MigrationTest` | Histórico de dias de estudo e XP por dia no Room; migrações 1 → 2 (histórico pela sequência atual), 2 → 3 (XP do último dia de estudo), 3 → 4 (tabelas do treino) e 4 → 5 (desafios) |
 | `DailyReminderTest` | Próximo lembrete às 19h (hoje ou amanhã, virada de mês e de ano) e aviso só com a sequência em risco |
-| `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada, sair da conta mantendo o progresso, excluir a conta com cada falha explicada, reenvio do e-mail de confirmação (enviado, limite de tentativas, erro); foto reduzida a 512 px no aparelho |
+| `ProfileViewModelTest` · `FileProfilePhotoRepositoryTest` | Nome aparado, foto ilegível vira aviso, seletor fechado não é erro, voltar ao Brix, lembrete ligado e desligado, permissão negada, sair da conta mantendo o progresso, excluir a conta com cada falha explicada, reenvio do e-mail de confirmação (enviado, limite de tentativas, erro); foto reduzida a 384 px, aceita da conta byte a byte e recusada se estiver quebrada |
 | `BackpackUiStateTest` | Ordem e data das revisões, revisões vencidas, notas das lições concluídas e força da memória |
 | `ValleyUiStateTest` | Obra da unidade atual, troca de unidade e de trilha, vale completo, meta diária, firmeza de cada obra e catálogo vazio |
 | `DioramaMotionTest` | Represa cresce a cada lição e só fica completa no fim, câmera nunca passa da borda da paisagem, roda sem saltos, vaga-lumes dentro da cena e revezando o brilho |
