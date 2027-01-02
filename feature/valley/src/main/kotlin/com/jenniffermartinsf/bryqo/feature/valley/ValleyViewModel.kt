@@ -9,6 +9,8 @@ import com.jenniffermartinsf.bryqo.domain.model.LearningUnit
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.practice.TrainingStatus
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
@@ -32,6 +34,7 @@ class ValleyViewModel @Inject constructor(
     practiceRepository: PracticeRepository,
     reviewRepository: ReviewRepository,
     preferencesRepository: PreferencesRepository,
+    photoRepository: ProfilePhotoRepository,
     observeTrainingStatus: ObserveTrainingStatusUseCase,
     clock: Clock,
 ) : ViewModel() {
@@ -60,11 +63,14 @@ class ValleyViewModel @Inject constructor(
         preferencesRepository.selectedTrackId,
     ) { units, user, training, foundations, selectedTrackId ->
         valleyUiState(units, user, selectedTrackId).copy(training = training, foundations = foundations)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }.combine(photoRepository.photo) { state, photo -> state.copy(photo = photo) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
 data class ValleyUiState(
     val displayName: String,
+    /** Nula enquanto a pessoa usa o Brix. */
+    val photo: ProfilePhoto? = null,
     val streakDays: Int,
     val xp: Int,
     /** A obra da unidade atual; nulo só se o catálogo vier vazio. */
