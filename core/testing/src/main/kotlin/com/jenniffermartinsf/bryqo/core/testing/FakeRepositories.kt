@@ -15,7 +15,9 @@ import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeAnswer
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
 import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
+import com.jenniffermartinsf.bryqo.domain.profile.PhotoSync
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoCopy
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.ChallengeRepository
@@ -195,7 +197,23 @@ class FakeCloudBackup : CloudBackup {
     val saved = mutableListOf<UserState>()
     val lessonProgress = mutableListOf<Pair<String, Int>>()
 
-    override suspend fun load(): CloudLoadResult = loadResult
+    /** O que acontece no aparelho enquanto o backup é baixado. */
+    var onLoad: suspend () -> Unit = {}
+
+    override suspend fun load(): CloudLoadResult {
+        onLoad()
+        return loadResult
+    }
+
+    var acceptsPhotos = true
+
+    /** As fotos que o servidor aceitou, com a conta; `null` é uma foto apagada. */
+    val photos = mutableListOf<Pair<String, String?>>()
+
+    override suspend fun savePhoto(image: ByteArray?, uid: String): Boolean {
+        if (acceptsPhotos) photos += uid to image?.decodeToString()
+        return acceptsPhotos
+    }
 
     /** O que a sincronização gravou depois de juntar os dois lados. */
     val reconciled = mutableListOf<UserState>()
@@ -339,12 +357,39 @@ class FakeProfilePhotoRepository : ProfilePhotoRepository {
 
     override suspend fun save(uri: String): Boolean {
         if (uri in unreadable) return false
-        state.value = ProfilePhoto(uri, (state.value?.version ?: 0) + 1)
+        change(uri.toByteArray(), PhotoSync.ChangedHere)
         return true
     }
 
-    override suspend fun remove() {
-        state.value = null
+    var image: ByteArray? = null
+    var sync: PhotoSync = PhotoSync.Unknown
+    private var revision = 0
+
+    private fun change(image: ByteArray?, sync: PhotoSync) {
+        revision++
+        this.sync = sync
+        show(image)
+    }
+
+    private fun show(image: ByteArray?) {
+        this.image = image
+        state.value = image?.let { ProfilePhoto(it.decodeToString(), (state.value?.version ?: 0) + 1) }
+    }
+
+    override suspend fun remove() = change(null, PhotoSync.ChangedHere)
+
+    override suspend fun erase() = change(null, PhotoSync.Unknown)
+
+    override suspend fun copy() = ProfilePhotoCopy(image, sync, revision)
+
+    override suspend fun adopt(image: ByteArray?, uid: String, revision: Int) {
+        if (revision != this.revision || image?.decodeToString() in unreadable) return
+        if (!image.contentEquals(this.image)) show(image)
+        sync = PhotoSync.InAccount(uid)
+    }
+
+    override suspend fun markSynced(uid: String, revision: Int) {
+        if (revision == this.revision) sync = PhotoSync.InAccount(uid)
     }
 }
 

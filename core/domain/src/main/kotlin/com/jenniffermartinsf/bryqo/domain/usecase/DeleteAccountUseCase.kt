@@ -57,7 +57,7 @@ class DeleteAccountUseCase @Inject constructor(
             preferencesRepository.setAgeCheck(AgeCheck.PENDING)
             reviewRepository.deleteAll()
             practiceRepository.deleteAll()
-            photoRepository.remove()
+            photoRepository.erase()
             progressRepository.update { UserState() }
         }
         return deleted

@@ -6,6 +6,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.jenniffermartinsf.bryqo.core.data.di.BryqoDispatchers
 import com.jenniffermartinsf.bryqo.core.data.di.Dispatcher
 import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
+import com.jenniffermartinsf.bryqo.domain.profile.PhotoSync
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
@@ -43,6 +44,7 @@ class JsonPersonalDataExporter @Inject constructor(
         } else {
             cloudBackup.loadLessonRecords() ?: return null
         }
+        val photo = photoRepository.copy()
         return PersonalData(
             exportedAt = clock.instant(),
             login = login,
@@ -56,7 +58,8 @@ class JsonPersonalDataExporter @Inject constructor(
             subscription = subscriptionRepository.status.first() as? SubscriptionStatus.Active,
             obstacle = preferencesRepository.learningObstacle.first()?.key,
             reminderEnabled = preferencesRepository.dailyReminderEnabled.first(),
-            hasPhoto = photoRepository.photo.first() != null,
+            hasPhoto = photo.image != null,
+            isPhotoInAccount = photo.image != null && login != null && photo.sync == PhotoSync.InAccount(login.uid),
         ).toJson()
     }
 

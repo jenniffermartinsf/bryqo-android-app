@@ -31,6 +31,7 @@ internal data class PersonalData(
     val obstacle: String?,
     val reminderEnabled: Boolean,
     val hasPhoto: Boolean,
+    val isPhotoInAccount: Boolean,
 )
 
 internal data class LoginData(
@@ -74,6 +75,7 @@ internal fun PersonalData.toJson(): String {
                 "o_que_mais_travou" to obstacle,
                 "lembrete_diario" to reminderEnabled,
                 "tem_foto_neste_aparelho" to hasPhoto,
+                "foto_guardada_na_conta" to isPhotoInAccount,
                 "comecou_em" to profile?.accountCreatedAt,
             ),
             "progresso" to json(

@@ -2,19 +2,23 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
+import com.jenniffermartinsf.bryqo.domain.usecase.SyncProfilePhotoUseCase
 import com.jenniffermartinsf.bryqo.domain.usecase.SyncProgressUseCase
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -29,8 +33,10 @@ class CloudSync @Inject constructor(
     private val progressRepository: ProgressRepository,
     private val reviewRepository: ReviewRepository,
     private val practiceRepository: PracticeRepository,
+    private val photoRepository: ProfilePhotoRepository,
     private val cloudBackup: CloudBackup,
     private val syncProgress: SyncProgressUseCase,
+    private val syncPhoto: SyncProfilePhotoUseCase,
 ) {
     @OptIn(FlowPreview::class)
     fun start(scope: CoroutineScope) {
@@ -56,6 +62,12 @@ class CloudSync @Inject constructor(
                 .map { all -> all.values.filter(ChallengeProgress::isSolved).map { it.challengeId }.toSet() }
                 .distinctUntilChanged().drop(1).debounce(MIRROR_DELAY_MILLIS)
                 .collect { cloudBackup.saveSolvedChallenges(it) }
+        }
+        scope.launch {
+            // Uma foto nova não espera o envio da anterior.
+            photoRepository.photo.drop(1).collectLatest {
+                authRepository.account.first()?.let { syncPhoto.upload(it.uid) }
+            }
         }
     }
 

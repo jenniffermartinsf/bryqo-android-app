@@ -41,7 +41,8 @@ class PersonalDataTest {
         subscription = SubscriptionStatus.Active(PlanPeriod.ANNUAL, day),
         obstacle = "forget",
         reminderEnabled = true,
-        hasPhoto = false,
+        hasPhoto = true,
+        isPhotoInAccount = true,
     )
 
     @Test
@@ -64,6 +65,10 @@ class PersonalDataTest {
         assertEquals("ANNUAL", json.getValue("assinatura").jsonObject.getValue("plano").jsonPrimitive.content)
         assertTrue(
             json.getValue("suas_escolhas").jsonObject.getValue("lembrete_diario").jsonPrimitive.content.toBoolean(),
+        )
+        assertEquals(
+            "true",
+            json.getValue("suas_escolhas").jsonObject.getValue("foto_guardada_na_conta").jsonPrimitive.content,
         )
     }
 
