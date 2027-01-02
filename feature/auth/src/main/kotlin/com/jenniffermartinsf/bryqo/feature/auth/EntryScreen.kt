@@ -38,6 +38,8 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoBackButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextButton
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isWideScreen
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.auth.SignInMethod
@@ -83,12 +85,15 @@ internal fun EntryContent(
     val isBusy = uiState.isLoading || uiState.isAuthenticated
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         ValleyBackdrop()
+        // Em tela larga o Brix fica à esquerda, e os botões ao lado dele.
+        val isBeside = isWideScreen(maxWidth, maxHeight) && !isHugeFont
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom,
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight)
+                .padding(start = if (isBeside) maxWidth * 0.42f else 0.dp)
                 .widthIn(max = EntryWidth)
                 .fillMaxWidth()
                 .statusBarsPadding()

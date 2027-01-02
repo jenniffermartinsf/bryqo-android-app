@@ -34,6 +34,14 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
         dataStore.edit { it[DAILY_REMINDER] = enabled }
     }
 
+    override val reminderOffered: Flow<Boolean> = dataStore.data
+        .map { it[REMINDER_OFFERED] ?: false }
+        .distinctUntilChanged()
+
+    override suspend fun setReminderOffered(offered: Boolean) {
+        dataStore.edit { it[REMINDER_OFFERED] = offered }
+    }
+
     override val syncedAccountId: Flow<String?> = dataStore.data
         .map { it[SYNCED_ACCOUNT] }
         .distinctUntilChanged()
@@ -69,6 +77,7 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
     private companion object {
         val AGE_CHECK = stringPreferencesKey("age_check")
         val DAILY_REMINDER = booleanPreferencesKey("daily_reminder_enabled")
+        val REMINDER_OFFERED = booleanPreferencesKey("reminder_offered")
         val SYNCED_ACCOUNT = stringPreferencesKey("synced_account_id")
         val LEARNING_OBSTACLE = stringPreferencesKey("learning_obstacle")
         val LAST_SIGN_IN_METHOD = stringPreferencesKey("last_sign_in_method")

@@ -9,7 +9,9 @@ import com.jenniffermartinsf.bryqo.domain.analytics.UsageAnalytics
 import com.jenniffermartinsf.bryqo.domain.gamification.GamificationRules
 import com.jenniffermartinsf.bryqo.domain.model.Lesson
 import com.jenniffermartinsf.bryqo.domain.model.LessonStep
+import com.jenniffermartinsf.bryqo.domain.reminder.ReminderScheduler
 import com.jenniffermartinsf.bryqo.domain.repository.ContentRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.findLesson
 import com.jenniffermartinsf.bryqo.domain.usecase.CompleteLessonUseCase
@@ -20,6 +22,7 @@ import com.jenniffermartinsf.bryqo.feature.lesson.navigation.LessonRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * A lição passo a passo. As regras ficam no [LessonFlow]; aqui a sessão vira estado da tela,
@@ -42,6 +46,8 @@ class LessonViewModel @Inject constructor(
     private val completeReview: CompleteReviewUseCase,
     private val loseHearts: LoseHeartsUseCase,
     private val analytics: UsageAnalytics,
+    private val preferencesRepository: PreferencesRepository,
+    private val reminderScheduler: ReminderScheduler,
 ) : ViewModel() {
     // Os argumentos de [LessonRoute], lidos pelo nome: é assim que a navegação os guarda, e o
     // teste na JVM consegue montá-los sem Android.
@@ -112,6 +118,19 @@ class LessonViewModel @Inject constructor(
 
     fun searchFinish() = edit(LessonFlow::searchFinish)
 
+    /** O convite apareceu: qualquer que seja a resposta, ele não volta. */
+    fun onReminderOffered() = save { preferencesRepository.setReminderOffered(true) }
+
+    fun enableReminder() = save {
+        preferencesRepository.setDailyReminderEnabled(true)
+        reminderScheduler.schedule()
+    }
+
+    /** A tela fecha logo depois da resposta: a gravação termina mesmo sem ela. */
+    private fun save(action: suspend () -> Unit) {
+        viewModelScope.launch { withContext(NonCancellable) { action() } }
+    }
+
     private fun edit(action: (Lesson, LessonSession) -> SessionUpdate) {
         val state = uiState.value as? LessonUiState.InProgress ?: return
         var lost = 0
@@ -138,13 +157,17 @@ class LessonViewModel @Inject constructor(
             } else {
                 completeLesson(lesson, mistakeCount)
             }
+            val streakDays = progressRepository.userState.first().progress.streakDays
             completion.value = LessonUiState.Completed(
                 lesson = lesson,
                 isReview = route.isReview,
                 result = result,
                 correctCount = session.correctCount,
                 questionCount = lesson.questionCount(),
-                streakDays = progressRepository.userState.first().progress.streakDays,
+                streakDays = streakDays,
+                offersReminder = streakDays > 0 &&
+                    !preferencesRepository.dailyReminderEnabled.first() &&
+                    !preferencesRepository.reminderOffered.first(),
                 before = before,
                 after = work(lesson),
             )
@@ -202,6 +225,8 @@ sealed interface LessonUiState {
         val correctCount: Int,
         val questionCount: Int,
         val streakDays: Int,
+        /** Ao continuar, a tela convida a ligar o lembrete diário. */
+        val offersReminder: Boolean,
         /** A obra do vale antes e depois da lição. */
         val before: ValleyProject?,
         val after: ValleyProject?,

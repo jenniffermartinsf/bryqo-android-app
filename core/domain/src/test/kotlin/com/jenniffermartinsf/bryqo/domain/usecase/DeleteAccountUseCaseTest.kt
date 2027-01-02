@@ -37,6 +37,7 @@ class DeleteAccountUseCaseTest {
     private val preferences = FakePreferencesRepository().apply {
         syncedAccount.value = "a"
         reminderState.value = true
+        reminderOfferedState.value = true
         ageState.value = AgeCheck.ADULT
     }
     private val scheduler = FakeReminderScheduler().apply { scheduled = true }
@@ -62,7 +63,9 @@ class DeleteAccountUseCaseTest {
     @Test
     fun `nothing of the account is left in the cloud or on the device`() = runTest {
         fillDevice()
-        assertEquals(AuthResult.Success, delete("senha"))
+        assertEquals(AuthResult.Success, delete.confirmIdentity("senha"))
+        assertDeviceUntouched()
+        assertEquals(AuthResult.Success, delete())
         assertEquals(listOf("reauthenticate:senha", "delete"), auth.calls)
         assertTrue(cloud.deleted)
         assertNull(auth.accountState.value)
@@ -73,6 +76,7 @@ class DeleteAccountUseCaseTest {
         assertNull(preferences.syncedAccount.value)
         assertEquals(AgeCheck.PENDING, preferences.ageState.value)
         assertFalse(preferences.reminderState.value)
+        assertFalse(preferences.reminderOfferedState.value)
         assertFalse(scheduler.scheduled)
     }
 
@@ -80,7 +84,7 @@ class DeleteAccountUseCaseTest {
     fun `a wrong password deletes nothing`() = runTest {
         fillDevice()
         auth.result = AuthResult.Failure(AuthError.INVALID_CREDENTIALS)
-        assertEquals(auth.result, delete("errada"))
+        assertEquals(auth.result, delete.confirmIdentity("errada"))
         assertFalse(cloud.deleted)
         assertFalse("delete" in auth.calls)
         assertDeviceUntouched()
@@ -90,7 +94,7 @@ class DeleteAccountUseCaseTest {
     fun `the login stays while the backup could not be deleted`() = runTest {
         fillDevice()
         cloud.canDelete = false
-        assertEquals(AuthResult.Failure(AuthError.NETWORK), delete("senha"))
+        assertEquals(AuthResult.Failure(AuthError.NETWORK), delete())
         assertFalse("delete" in auth.calls)
         assertDeviceUntouched()
     }
@@ -99,7 +103,7 @@ class DeleteAccountUseCaseTest {
     fun `the device keeps the progress when the login could not be deleted`() = runTest {
         fillDevice()
         auth.deleteResult = AuthResult.Failure(AuthError.NETWORK)
-        assertEquals(auth.deleteResult, delete("senha"))
+        assertEquals(auth.deleteResult, delete())
         assertDeviceUntouched()
     }
 }

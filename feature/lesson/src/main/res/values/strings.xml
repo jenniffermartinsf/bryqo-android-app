@@ -94,4 +94,15 @@
         <item quantity="many">%1$d etapas concluídas</item>
         <item quantity="other">%1$d etapas concluídas</item>
     </plurals>
+
+    <!-- Convite para o lembrete diário -->
+    <string name="feature_lesson_reminder_title">Quer que o Brix te lembre?</string>
+    <string name="feature_lesson_reminder_first_day">Sua sequência começou hoje. Às 19h, ele avisa só se você ainda não tiver estudado.</string>
+    <plurals name="feature_lesson_reminder_days">
+        <item quantity="one">Você já tem %1$d dia de sequência. Às 19h, ele avisa só se você ainda não tiver estudado.</item>
+        <item quantity="many">Você já tem %1$d de dias seguidos. Às 19h, ele avisa só se você ainda não tiver estudado.</item>
+        <item quantity="other">Você já tem %1$d dias seguidos. Às 19h, ele avisa só se você ainda não tiver estudado.</item>
+    </plurals>
+    <string name="feature_lesson_reminder_accept">Quero o lembrete</string>
+    <string name="feature_lesson_reminder_decline">Agora não</string>
 </resources>

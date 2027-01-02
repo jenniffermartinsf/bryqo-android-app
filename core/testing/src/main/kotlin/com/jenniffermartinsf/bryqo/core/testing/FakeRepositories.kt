@@ -14,7 +14,6 @@ import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeAnswer
 import com.jenniffermartinsf.bryqo.domain.practice.PracticeQuestion
-import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
 import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
@@ -148,6 +147,14 @@ class FakePreferencesRepository : PreferencesRepository {
 
     override suspend fun setDailyReminderEnabled(enabled: Boolean) {
         reminderState.value = enabled
+    }
+
+    val reminderOfferedState = MutableStateFlow(false)
+
+    override val reminderOffered: Flow<Boolean> = reminderOfferedState
+
+    override suspend fun setReminderOffered(offered: Boolean) {
+        reminderOfferedState.value = offered
     }
 
     val syncedAccount = MutableStateFlow<String?>(null)
@@ -312,12 +319,14 @@ class FakeAuthRepository(var result: AuthResult = AuthResult.Success) : AuthRepo
 }
 
 /** Cópia de mentira: responde [result] e guarda para onde iria o arquivo. */
-class FakePersonalDataExporter(var result: ExportResult = ExportResult.SAVED) : PersonalDataExporter {
-    val uris = mutableListOf<String>()
+class FakePersonalDataExporter(var content: String? = "{}", var canSave: Boolean = true) : PersonalDataExporter {
+    val saved = mutableMapOf<String, String>()
 
-    override suspend fun export(uri: String): ExportResult {
-        uris += uri
-        return result
+    override suspend fun gather(): String? = content
+
+    override suspend fun save(uri: String, content: String): Boolean {
+        if (canSave) saved[uri] = content
+        return canSave
     }
 }
 

@@ -4,6 +4,7 @@ import android.app.Application
 import com.jenniffermartinsf.bryqo.core.data.analytics.DataCollection
 import com.jenniffermartinsf.bryqo.core.data.cloud.CloudSync
 import com.jenniffermartinsf.bryqo.core.data.cloud.ForegroundActivity
+import com.jenniffermartinsf.bryqo.core.data.cloud.installAppCheck
 import com.jenniffermartinsf.bryqo.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -30,6 +31,8 @@ class BryqoApplication : Application() {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
+        // Antes do Hilt, que já cria as partes do app que usam o Firebase.
+        if (!BuildConfig.DEBUG) installAppCheck()
         super.onCreate()
         dataCollection.start(appScope)
         widgetUpdater.start(appScope)

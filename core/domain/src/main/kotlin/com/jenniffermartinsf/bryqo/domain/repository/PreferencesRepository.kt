@@ -16,6 +16,11 @@ interface PreferencesRepository {
 
     suspend fun setDailyReminderEnabled(enabled: Boolean)
 
+    /** O convite para ligar o lembrete, no fim de uma lição, aparece uma vez só. */
+    val reminderOffered: Flow<Boolean>
+
+    suspend fun setReminderOffered(offered: Boolean)
+
     /**
      * A conta dona do progresso salvo no aparelho, gravada na primeira sincronização. Com outra
      * conta entrando, o progresso de quem saiu não vai para a nuvem dela.

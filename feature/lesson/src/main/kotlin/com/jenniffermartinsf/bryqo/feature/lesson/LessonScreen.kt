@@ -71,6 +71,7 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoScreen
 import com.jenniffermartinsf.bryqo.core.designsystem.component.RiverScene
 import com.jenniffermartinsf.bryqo.core.designsystem.component.RiverStopStatus
 import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isShortScreen
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
@@ -98,6 +99,8 @@ internal fun LessonScreen(
             onTraceAdvance = viewModel::traceAdvance,
             onSearchChoose = viewModel::searchChoose,
             onSearchFinish = viewModel::searchFinish,
+            onReminderOffered = viewModel::onReminderOffered,
+            onEnableReminder = viewModel::enableReminder,
         ),
         onClose = onClose,
         onShowValley = onShowValley,
@@ -114,6 +117,8 @@ internal data class LessonActions(
     val onTraceAdvance: () -> Unit = {},
     val onSearchChoose: (BinarySearchChoice) -> Unit = {},
     val onSearchFinish: () -> Unit = {},
+    val onReminderOffered: () -> Unit = {},
+    val onEnableReminder: () -> Unit = {},
 )
 
 @Composable
@@ -133,8 +138,33 @@ internal fun LessonContent(
                 description = stringResource(R.string.feature_lesson_not_found_description),
             ) { BryqoPrimaryButton(stringResource(R.string.feature_lesson_close), onClose) }
         }
-        is LessonUiState.Completed -> LessonCompletion(uiState, onContinue = onClose, onShowValley = onShowValley)
+        is LessonUiState.Completed -> Completed(uiState, actions, onClose, onShowValley)
         is LessonUiState.InProgress -> InProgress(uiState, actions, onClose)
+    }
+}
+
+@Composable
+private fun Completed(
+    state: LessonUiState.Completed,
+    actions: LessonActions,
+    onClose: () -> Unit,
+    onShowValley: () -> Unit,
+) {
+    var offering by rememberSaveable { mutableStateOf(false) }
+    LessonCompletion(
+        state,
+        onContinue = {
+            if (state.offersReminder) {
+                actions.onReminderOffered()
+                offering = true
+            } else {
+                onClose()
+            }
+        },
+        onShowValley = onShowValley,
+    )
+    if (offering) {
+        ReminderOfferSheet(state.streakDays, onEnable = actions.onEnableReminder, onDone = onClose)
     }
 }
 
@@ -153,11 +183,12 @@ private fun InProgress(state: LessonUiState.InProgress, actions: LessonActions, 
             .background(BryqoTheme.colors.background)
             .statusBarsPadding(),
     ) {
+        // A letra muito grande e a tela muito baixa precisam do espaço do rio: a barra fica no lugar dele.
+        val hasRiver = !isHugeFont && !isShortScreen(maxHeight)
         val riverHeight = (maxHeight * 0.23f).coerceIn(152.dp, 200.dp)
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
-            TopBar(state, onClose = requestClose)
-            // A letra muito grande precisa do espaço do rio: a barra lá em cima fica no lugar dele.
-            if (!isHugeFont) StepsRiver(state, riverHeight)
+            TopBar(state, onClose = requestClose, showsBar = !hasRiver)
+            if (hasRiver) StepsRiver(state, riverHeight)
             AnimatedContent(
                 targetState = state.session.stepIndex,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -207,7 +238,7 @@ private fun Feedback(session: LessonSession) {
 }
 
 @Composable
-private fun TopBar(state: LessonUiState.InProgress, onClose: () -> Unit) {
+private fun TopBar(state: LessonUiState.InProgress, onClose: () -> Unit, showsBar: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -217,7 +248,7 @@ private fun TopBar(state: LessonUiState.InProgress, onClose: () -> Unit) {
             .padding(start = 8.dp, end = 20.dp, top = 4.dp, bottom = 4.dp),
     ) {
         BryqoCloseButton(stringResource(R.string.feature_lesson_exit), onClose)
-        if (isHugeFont) {
+        if (showsBar) {
             val stepLabel = progressLabel(state)
             BryqoProgressBar(
                 progress = LessonFlow.progress(state.lesson, state.session),

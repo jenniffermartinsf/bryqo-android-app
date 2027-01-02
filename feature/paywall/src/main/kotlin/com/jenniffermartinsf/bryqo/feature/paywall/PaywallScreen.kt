@@ -1,6 +1,9 @@
 package com.jenniffermartinsf.bryqo.feature.paywall
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -31,9 +35,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,7 +49,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +67,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -65,6 +77,7 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButto
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSecondaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.core.scene.SceneBeside
 import com.jenniffermartinsf.bryqo.core.scene.StatusBarCover
 import com.jenniffermartinsf.bryqo.core.scene.ValleyPanorama
 import com.jenniffermartinsf.bryqo.core.scene.panoramaHeight
@@ -117,23 +130,35 @@ internal data class PaywallActions(
 
 @Composable
 internal fun PaywallContent(uiState: PaywallUiState, actions: PaywallActions) {
+    SceneBeside(
+        scene = { DawnValley(it) },
+        modifier = Modifier.background(BryqoTheme.colors.background),
+    ) { isBeside -> PaywallPage(uiState, actions, isBeside) }
+}
+
+@Composable
+private fun PaywallPage(uiState: PaywallUiState, actions: PaywallActions, isBeside: Boolean) {
     val spacing = BryqoTheme.spacing
-    BoxWithConstraints(Modifier.fillMaxSize().background(BryqoTheme.colors.background)) {
-        val sceneHeight = panoramaHeight(maxWidth, maxHeight, perWidth = 0.66f, share = 0.36f)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val sceneHeight = panoramaHeight(maxWidth, maxHeight, perWidth = 0.54f)
         val scroll = rememberScrollState()
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
             ) {
-                DawnValley(Modifier.fillMaxWidth().height(sceneHeight))
+                if (isBeside) {
+                    Spacer(Modifier.statusBarsPadding().height(spacing.xl))
+                } else {
+                    DawnValley(Modifier.fillMaxWidth().height(sceneHeight))
+                }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
+                        .then(if (isBeside) Modifier else Modifier.overlapAbove(spacing.xl))
                         .widthIn(max = BryqoLayout.readableWidth)
                         .fillMaxWidth()
-                        .padding(horizontal = spacing.xl)
-                        .padding(bottom = spacing.lg),
+                        .padding(horizontal = spacing.xl),
                 ) {
                     Header(uiState)
                     Spacer(Modifier.height(18.dp))
@@ -157,14 +182,34 @@ internal fun PaywallContent(uiState: PaywallUiState, actions: PaywallActions) {
             )
         }
         val scenePixels = with(LocalDensity.current) { sceneHeight.toPx() }
-        val sceneIsGone by remember(scenePixels) { derivedStateOf { scroll.value > scenePixels * 0.8f } }
+        val sceneIsGone by remember(scenePixels, isBeside) {
+            derivedStateOf {
+                scroll.value >
+                    if (isBeside) 0f else scenePixels * 0.8f
+            }
+        }
         StatusBarCover(isVisible = sceneIsGone)
     }
 }
 
-/** O vale ao amanhecer, com a barragem pronta: o dia em que a base começa. */
+/** Sobe por cima do fim da cena, onde ela já está escura, sem deixar um vão embaixo. */
+private fun Modifier.overlapAbove(overlap: Dp) = layout { measurable, constraints ->
+    val content = measurable.measure(constraints)
+    val shift = overlap.roundToPx()
+    layout(content.width, (content.height - shift).coerceAtLeast(0)) { content.place(0, -shift) }
+}
+
+/** O vale clareia quando a tela abre, com a barragem pronta: o dia em que a base começa. */
 @Composable
 private fun DawnValley(modifier: Modifier = Modifier) {
+    var hasRisen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { hasRisen = true }
+    // Com "Remover animações" ligado no sistema, o dia já aparece claro.
+    val light by animateFloatAsState(
+        if (hasRisen) 1f else 0f,
+        tween(DAWN_MILLIS, DAWN_DELAY_MILLIS, EaseInOut),
+        label = "dawn",
+    )
     val dawn = BryqoTheme.colors.sun
     val coral = BryqoTheme.colors.coral
     ValleyPanorama(
@@ -176,9 +221,9 @@ private fun DawnValley(modifier: Modifier = Modifier) {
                 drawContent()
                 drawRect(
                     Brush.verticalGradient(
-                        0f to coral.copy(alpha = 0.34f),
-                        0.3f to dawn.copy(alpha = 0.24f),
-                        0.7f to dawn.copy(alpha = 0f),
+                        0f to coral.copy(alpha = 0.42f * light),
+                        0.32f to dawn.copy(alpha = 0.3f * light),
+                        0.72f to dawn.copy(alpha = 0f),
                     ),
                     blendMode = BlendMode.Plus,
                 )
@@ -205,15 +250,14 @@ private fun Header(uiState: PaywallUiState) {
         title(uiState),
         style = TextStyle(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold),
         color = colors.textPrimary,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.semantics { heading() },
+        modifier = Modifier.fillMaxWidth().semantics { heading() },
     )
     Spacer(Modifier.height(6.dp))
     Text(
         if (uiState.isExpired) savedProgress(uiState) else stringResource(R.string.feature_paywall_subtitle),
         style = MaterialTheme.typography.bodyLarge,
         color = BodyText,
-        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
@@ -239,6 +283,9 @@ private fun title(uiState: PaywallUiState): String {
     }
     return stringResource(title, uiState.name)
 }
+
+private const val DAWN_MILLIS = 2_400
+private const val DAWN_DELAY_MILLIS = 300
 
 /** O que a pessoa já construiu, com os números dela. */
 @Composable
@@ -298,6 +345,7 @@ private fun benefitText(benefit: PaywallBenefit, uiState: PaywallUiState): Strin
 
 @Composable
 private fun Plans(uiState: PaywallUiState, actions: PaywallActions) {
+    val haptics = LocalHapticFeedback.current
     when (val plans = uiState.plans) {
         PlansUi.Loading -> LoadingPlans()
         PlansUi.Unavailable -> UnavailablePlans(actions.onRetry)
@@ -309,7 +357,12 @@ private fun Plans(uiState: PaywallUiState, actions: PaywallActions) {
                         savingsPercent = plans.plans.annualSavingsPercent.takeIf { period == PlanPeriod.ANNUAL },
                         selected = period == uiState.selected,
                         enabled = !uiState.isBusy && !uiState.isPending,
-                        onClick = { actions.onSelect(period) },
+                        onClick = {
+                            if (period != uiState.selected) {
+                                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            }
+                            actions.onSelect(period)
+                        },
                     )
                 }
             }
@@ -506,7 +559,7 @@ private fun Link(label: Int, enabled: Boolean = true, onClick: () -> Unit) {
             .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = BryqoLayout.minTouchTarget)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 6.dp),
     ) {
         Text(
             stringResource(label),

@@ -19,11 +19,11 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
-import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
 import com.jenniffermartinsf.bryqo.domain.usecase.DeleteAccountUseCase
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -55,6 +55,7 @@ class ProfileViewModelTest {
     private val auth = FakeAuthRepository()
     private val store = FakeSubscriptionRepository()
     private val exporter = FakePersonalDataExporter()
+    private val clock = MutableClock.at("2026-12-13T10:00:00")
 
     private val reviews = FakeReviewRepository()
     private val cloud = FakeCloudBackup()
@@ -79,25 +80,47 @@ class ProfileViewModelTest {
             reminderScheduler = scheduler,
         ),
         dataExporter = exporter,
-        clock = MutableClock.at("2026-12-13T10:00:00"),
+        clock = clock,
     )
 
     @Test
-    fun `the copy goes to the file the person chose, and closing the window is not an error`() = runTest {
+    fun `the copy is gathered before the person chooses where to save it`() = runTest {
         val viewModel = viewModel()
-        viewModel.exportData(null)
-        assertEquals(ExportStatus.IDLE, viewModel.exportStatus.value)
-        viewModel.exportData("content://copia")
-        assertEquals(listOf("content://copia"), exporter.uris)
+        viewModel.gatherExport()
+        assertEquals(ExportStatus.READY, viewModel.exportStatus.value)
+        viewModel.onExportPickerShown(opened = true)
+        viewModel.saveExport("content://copia")
+        assertEquals(mapOf("content://copia" to "{}"), exporter.saved)
         assertEquals(ExportStatus.SAVED, viewModel.exportStatus.value)
     }
 
     @Test
-    fun `without internet the copy is not made by halves`() = runTest {
-        exporter.result = ExportResult.NETWORK
+    fun `closing the window without choosing is not an error`() = runTest {
         val viewModel = viewModel()
-        viewModel.exportData("content://copia")
+        viewModel.gatherExport()
+        viewModel.onExportPickerShown(opened = true)
+        viewModel.saveExport(null)
+        assertEquals(ExportStatus.IDLE, viewModel.exportStatus.value)
+        assertTrue(exporter.saved.isEmpty())
+    }
+
+    @Test
+    fun `without internet the copy is not made by halves`() = runTest {
+        exporter.content = null
+        val viewModel = viewModel()
+        viewModel.gatherExport()
         assertEquals(ExportStatus.NETWORK, viewModel.exportStatus.value)
+    }
+
+    @Test
+    fun `a device without a files app or a full folder explains that it could not save`() = runTest {
+        val viewModel = viewModel()
+        viewModel.gatherExport()
+        viewModel.onExportPickerShown(opened = false)
+        assertEquals(ExportStatus.ERROR, viewModel.exportStatus.value)
+        exporter.canSave = false
+        viewModel.saveExport("content://cheia")
+        assertEquals(ExportStatus.ERROR, viewModel.exportStatus.value)
     }
 
     @Test
@@ -231,31 +254,60 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun `deleting the account explains each failure and keeps the progress`() = runTest {
+    fun `an identity that does not match explains why and deletes nothing`() = runTest {
         auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true)
         val viewModel = viewModel()
         listOf(
-            AuthError.INVALID_CREDENTIALS to DeleteStatus.NOT_CONFIRMED,
-            AuthError.TOO_MANY_REQUESTS to DeleteStatus.TOO_MANY,
-            AuthError.NETWORK to DeleteStatus.NETWORK,
-            AuthError.CANCELLED to DeleteStatus.IDLE,
-            AuthError.UNKNOWN to DeleteStatus.ERROR,
+            AuthError.INVALID_CREDENTIALS to DeletionStatus.WRONG_IDENTITY,
+            AuthError.TOO_MANY_REQUESTS to DeletionStatus.TOO_MANY,
+            AuthError.NETWORK to DeletionStatus.NETWORK,
+            AuthError.CANCELLED to DeletionStatus.IDLE,
+            AuthError.UNKNOWN to DeletionStatus.ERROR,
         ).forEach { (error, status) ->
             auth.result = AuthResult.Failure(error)
-            viewModel.deleteAccount("errada")
-            assertEquals(status, viewModel.deleteStatus.value)
+            viewModel.confirmIdentity("errada")
+            assertEquals(AccountDeletion(isConfirmed = false, status), viewModel.deletion.value)
+            viewModel.deleteAccount()
         }
-        viewModel.clearDeleteError()
-        assertEquals(DeleteStatus.IDLE, viewModel.deleteStatus.value)
+        viewModel.clearDeletionError()
+        assertEquals(AccountDeletion(), viewModel.deletion.value)
+        assertFalse("delete" in auth.calls)
         assertEquals(30, progress.state.value.progress.xp)
     }
 
     @Test
     fun `deleting the account disconnects and clears the device`() = runTest {
         auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true)
-        viewModel().deleteAccount("senha")
+        val viewModel = viewModel()
+        viewModel.confirmIdentity("senha")
+        assertEquals(AccountDeletion(isConfirmed = true), viewModel.deletion.value)
+        assertEquals(30, progress.state.value.progress.xp)
+        viewModel.deleteAccount()
         assertNull(auth.accountState.value)
         assertEquals(UserState(), progress.state.value)
+    }
+
+    @Test
+    fun `an old confirmation has to be made again`() = runTest {
+        auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true)
+        val viewModel = viewModel()
+        viewModel.confirmIdentity("senha")
+        clock.advanceBy(Duration.ofMinutes(5))
+        viewModel.deleteAccount()
+        assertEquals(AccountDeletion(status = DeletionStatus.EXPIRED), viewModel.deletion.value)
+        assertFalse("delete" in auth.calls)
+    }
+
+    @Test
+    fun `a failed deletion keeps the confirmation, and closing the window drops it`() = runTest {
+        auth.accountState.value = Account("uid-jenni", "jenni@bryqo.app", isEmailVerified = true)
+        cloud.canDelete = false
+        val viewModel = viewModel()
+        viewModel.confirmIdentity("senha")
+        viewModel.deleteAccount()
+        assertEquals(AccountDeletion(isConfirmed = true, DeletionStatus.NOT_DELETED), viewModel.deletion.value)
+        viewModel.cancelDeletion()
+        assertEquals(AccountDeletion(), viewModel.deletion.value)
     }
 
     @Test

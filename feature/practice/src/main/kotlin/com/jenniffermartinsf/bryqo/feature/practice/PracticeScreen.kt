@@ -61,6 +61,7 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTrueFalseOpt
 import com.jenniffermartinsf.bryqo.core.designsystem.component.RiverScene
 import com.jenniffermartinsf.bryqo.core.designsystem.component.RiverStopStatus
 import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isShortScreen
 import com.jenniffermartinsf.bryqo.core.designsystem.component.shake
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
@@ -152,11 +153,12 @@ private fun InProgress(state: PracticeUiState.InProgress, actions: PracticeActio
             .background(BryqoTheme.colors.background)
             .statusBarsPadding(),
     ) {
+        // A letra muito grande e a tela muito baixa precisam do espaço do rio: a barra fica no lugar dele.
+        val hasRiver = !isHugeFont && !isShortScreen(maxHeight)
         val riverHeight = (maxHeight * 0.23f).coerceIn(152.dp, 200.dp)
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
-            TopBar(state, actions.onClose)
-            // A letra muito grande precisa do espaço do rio.
-            if (!isHugeFont) StepsRiver(state, Modifier.fillMaxWidth().height(riverHeight))
+            TopBar(state, actions.onClose, showsBar = !hasRiver)
+            if (hasRiver) StepsRiver(state, Modifier.fillMaxWidth().height(riverHeight))
             AnimatedContent(
                 targetState = session.index,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -172,7 +174,7 @@ private fun InProgress(state: PracticeUiState.InProgress, actions: PracticeActio
 }
 
 @Composable
-private fun TopBar(state: PracticeUiState.InProgress, onClose: () -> Unit) {
+private fun TopBar(state: PracticeUiState.InProgress, onClose: () -> Unit, showsBar: Boolean) {
     val colors = BryqoTheme.colors
     val step = state.session.index + 1
     val description = stringResource(R.string.feature_practice_progress_a11y, step, state.stepCount)
@@ -190,7 +192,7 @@ private fun TopBar(state: PracticeUiState.InProgress, onClose: () -> Unit) {
             ),
             onClose,
         )
-        if (isHugeFont) {
+        if (showsBar) {
             BryqoProgressBar(
                 progress = state.session.index.toFloat() / state.stepCount,
                 height = 10.dp,

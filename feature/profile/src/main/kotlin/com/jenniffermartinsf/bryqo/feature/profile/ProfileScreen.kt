@@ -139,7 +139,7 @@ internal fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val deleteStatus by viewModel.deleteStatus.collectAsStateWithLifecycle()
+    val deletion by viewModel.deletion.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onPhotoPicked(uri?.toString())
@@ -147,7 +147,13 @@ internal fun ProfileScreen(
     val exportStatus by viewModel.exportStatus.collectAsStateWithLifecycle()
     val exportFileName = stringResource(R.string.feature_profile_export_file)
     val pickExportFile = rememberLauncherForActivityResult(CreateDocument("application/json")) { uri ->
-        viewModel.exportData(uri?.toString())
+        viewModel.saveExport(uri?.toString())
+    }
+    LaunchedEffect(exportStatus) {
+        // Sem um app de arquivos no aparelho não há onde salvar: melhor avisar do que fechar o app.
+        if (exportStatus == ExportStatus.READY) {
+            viewModel.onExportPickerShown(opened = runCatching { pickExportFile.launch(exportFileName) }.isSuccess)
+        }
     }
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) viewModel.setReminderEnabled(true) else viewModel.onNotificationPermissionDenied()
@@ -164,13 +170,16 @@ internal fun ProfileScreen(
             onBack = onBack,
             onManageSubscription = viewModel::manageSubscription,
             exportStatus = exportStatus,
-            // Sem um app de arquivos no aparelho não há onde salvar: melhor nada do que fechar o app.
-            onExportData = { runCatching { pickExportFile.launch(exportFileName) } },
+            onExportData = viewModel::gatherExport,
             onRename = viewModel::rename,
             onSignOut = viewModel::signOut,
-            deleteStatus = deleteStatus,
-            onDeleteAccount = viewModel::deleteAccount,
-            onClearDeleteError = viewModel::clearDeleteError,
+            deletion = deletion,
+            deletionActions = DeletionActions(
+                onConfirmIdentity = viewModel::confirmIdentity,
+                onDelete = viewModel::deleteAccount,
+                onPasswordChange = viewModel::clearDeletionError,
+                onCancel = viewModel::cancelDeletion,
+            ),
             onResendVerification = viewModel::resendVerification,
             onReminderChange = { enabled ->
                 val needsPermission = enabled &&
@@ -199,9 +208,8 @@ internal fun ProfileContent(
     onReviewOnboarding: (() -> Unit)?,
     onSignOut: () -> Unit,
     onResendVerification: () -> Unit,
-    deleteStatus: DeleteStatus,
-    onDeleteAccount: (password: String?) -> Unit,
-    onClearDeleteError: () -> Unit,
+    deletion: AccountDeletion,
+    deletionActions: DeletionActions,
     onBack: (() -> Unit)?,
     onManageSubscription: () -> Unit,
     exportStatus: ExportStatus,
@@ -283,13 +291,13 @@ internal fun ProfileContent(
                 hasPassword = account.hasPassword,
                 isSubscribed = uiState.subscription?.isPurchase == true,
                 onManageSubscription = onManageSubscription,
-                status = deleteStatus,
-                onConfirm = onDeleteAccount,
-                onPasswordChange = onClearDeleteError,
-                onDismiss = {
-                    close()
-                    onClearDeleteError()
-                },
+                deletion = deletion,
+                actions = deletionActions.copy(
+                    onCancel = {
+                        close()
+                        deletionActions.onCancel()
+                    },
+                ),
             )
         }
         null -> Unit
@@ -648,7 +656,9 @@ private fun PrivacySection(exportStatus: ExportStatus, onExportData: () -> Unit,
         LegalRow(R.string.feature_profile_terms, R.string.feature_profile_terms_url)
         BryqoDivider()
         val (message, tint) = when (exportStatus) {
-            ExportStatus.IDLE -> R.string.feature_profile_export_hint to colors.textSecondary
+            ExportStatus.IDLE, ExportStatus.CHOOSING -> R.string.feature_profile_export_hint to colors.textSecondary
+            ExportStatus.GATHERING, ExportStatus.READY ->
+                R.string.feature_profile_export_gathering to colors.textSecondary
             ExportStatus.SAVING -> R.string.feature_profile_export_saving to colors.textSecondary
             ExportStatus.SAVED -> R.string.feature_profile_export_saved to colors.success
             ExportStatus.NETWORK -> R.string.feature_profile_export_network to colors.error
@@ -658,7 +668,7 @@ private fun PrivacySection(exportStatus: ExportStatus, onExportData: () -> Unit,
             title = stringResource(R.string.feature_profile_export),
             status = stringResource(message),
             statusTint = tint,
-            enabled = exportStatus != ExportStatus.SAVING,
+            enabled = !exportStatus.isBusy,
             onClick = onExportData,
         ) { RowIcon(Icons.Rounded.Download) }
         if (onDeleteAccount != null) {
@@ -900,9 +910,8 @@ private fun ProfilePreview() {
             onResetReviews = {},
             onReviewOnboarding = {},
             onSignOut = {},
-            deleteStatus = DeleteStatus.IDLE,
-            onDeleteAccount = {},
-            onClearDeleteError = {},
+            deletion = AccountDeletion(),
+            deletionActions = DeletionActions(),
             onBack = null,
             onManageSubscription = {},
             exportStatus = ExportStatus.IDLE,
