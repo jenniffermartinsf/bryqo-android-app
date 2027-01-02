@@ -139,7 +139,7 @@ internal fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val deleteStatus by viewModel.deleteStatus.collectAsStateWithLifecycle()
+    val deletion by viewModel.deletion.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onPhotoPicked(uri?.toString())
@@ -173,9 +173,13 @@ internal fun ProfileScreen(
             onExportData = viewModel::gatherExport,
             onRename = viewModel::rename,
             onSignOut = viewModel::signOut,
-            deleteStatus = deleteStatus,
-            onDeleteAccount = viewModel::deleteAccount,
-            onClearDeleteError = viewModel::clearDeleteError,
+            deletion = deletion,
+            deletionActions = DeletionActions(
+                onConfirmIdentity = viewModel::confirmIdentity,
+                onDelete = viewModel::deleteAccount,
+                onPasswordChange = viewModel::clearDeletionError,
+                onCancel = viewModel::cancelDeletion,
+            ),
             onResendVerification = viewModel::resendVerification,
             onReminderChange = { enabled ->
                 val needsPermission = enabled &&
@@ -204,9 +208,8 @@ internal fun ProfileContent(
     onReviewOnboarding: (() -> Unit)?,
     onSignOut: () -> Unit,
     onResendVerification: () -> Unit,
-    deleteStatus: DeleteStatus,
-    onDeleteAccount: (password: String?) -> Unit,
-    onClearDeleteError: () -> Unit,
+    deletion: AccountDeletion,
+    deletionActions: DeletionActions,
     onBack: (() -> Unit)?,
     onManageSubscription: () -> Unit,
     exportStatus: ExportStatus,
@@ -288,13 +291,13 @@ internal fun ProfileContent(
                 hasPassword = account.hasPassword,
                 isSubscribed = uiState.subscription?.isPurchase == true,
                 onManageSubscription = onManageSubscription,
-                status = deleteStatus,
-                onConfirm = onDeleteAccount,
-                onPasswordChange = onClearDeleteError,
-                onDismiss = {
-                    close()
-                    onClearDeleteError()
-                },
+                deletion = deletion,
+                actions = deletionActions.copy(
+                    onCancel = {
+                        close()
+                        deletionActions.onCancel()
+                    },
+                ),
             )
         }
         null -> Unit
@@ -907,9 +910,8 @@ private fun ProfilePreview() {
             onResetReviews = {},
             onReviewOnboarding = {},
             onSignOut = {},
-            deleteStatus = DeleteStatus.IDLE,
-            onDeleteAccount = {},
-            onClearDeleteError = {},
+            deletion = AccountDeletion(),
+            deletionActions = DeletionActions(),
             onBack = null,
             onManageSubscription = {},
             exportStatus = ExportStatus.IDLE,

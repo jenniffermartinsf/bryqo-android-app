@@ -19,10 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +35,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixAvatar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BrixMood
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoButtonState
+import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextField
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTopicTitle
@@ -46,34 +45,31 @@ import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import kotlinx.coroutines.flow.drop
 
+/** O que a janela de excluir a conta repassa para o ViewModel. */
+internal data class DeletionActions(
+    val onConfirmIdentity: (password: String?) -> Unit = {},
+    val onDelete: () -> Unit = {},
+    val onPasswordChange: () -> Unit = {},
+    val onCancel: () -> Unit = {},
+)
+
 /**
- * A confirmação de excluir a conta, em tela cheia. Primeiro a pessoa se identifica; depois segura o botão até
- * ele encher. Enquanto apaga, a janela não fecha: é preciso saber se deu certo.
+ * A confirmação de excluir a conta, em tela cheia e em dois passos: primeiro a pessoa se identifica; depois
+ * segura o botão até ele encher. Enquanto apaga, a janela não fecha: é preciso saber se deu certo.
  */
 @Composable
 internal fun DeleteAccountWindow(
     hasPassword: Boolean,
     isSubscribed: Boolean,
     onManageSubscription: () -> Unit,
-    status: DeleteStatus,
-    onConfirm: (password: String?) -> Unit,
-    onPasswordChange: () -> Unit,
-    onDismiss: () -> Unit,
+    deletion: AccountDeletion,
+    actions: DeletionActions,
 ) {
-    val deleting = status == DeleteStatus.DELETING
     Dialog(
-        onDismissRequest = { if (!deleting) onDismiss() },
+        onDismissRequest = { if (!deletion.isBusy) actions.onCancel() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        DeleteAccountContent(
-            hasPassword,
-            isSubscribed,
-            onManageSubscription,
-            status,
-            onConfirm,
-            onPasswordChange,
-            onDismiss,
-        )
+        DeleteAccountContent(hasPassword, isSubscribed, onManageSubscription, deletion, actions)
     }
 }
 
@@ -82,31 +78,10 @@ private fun DeleteAccountContent(
     hasPassword: Boolean,
     isSubscribed: Boolean,
     onManageSubscription: () -> Unit,
-    status: DeleteStatus,
-    onConfirm: (password: String?) -> Unit,
-    onPasswordChange: () -> Unit,
-    onDismiss: () -> Unit,
+    deletion: AccountDeletion,
+    actions: DeletionActions,
 ) {
     val colors = BryqoTheme.colors
-    val deleting = status == DeleteStatus.DELETING
-    // `remember`, e não `rememberTextFieldState`: a senha não pode ir para o estado salvo da tela.
-    val password = remember { TextFieldState() }
-    var isPasswordMissing by remember { mutableStateOf(false) }
-    LaunchedEffect(password) {
-        snapshotFlow { password.text.toString() }.drop(1).collect {
-            isPasswordMissing = false
-            onPasswordChange()
-        }
-    }
-    val confirm = {
-        isPasswordMissing = hasPassword && password.text.isEmpty()
-        if (!isPasswordMissing) onConfirm(if (hasPassword) password.text.toString() else null)
-    }
-    val error = if (isPasswordMissing) {
-        stringResource(R.string.feature_profile_delete_password_missing)
-    } else {
-        deleteError(status, hasPassword)?.let { stringResource(it) }
-    }
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier.fillMaxSize().background(colors.background).systemBarsPadding().imePadding(),
@@ -136,54 +111,103 @@ private fun DeleteAccountContent(
                     BryqoTextButton(
                         stringResource(R.string.feature_profile_subscription_manage),
                         onManageSubscription,
-                        enabled = !deleting,
+                        enabled = !deletion.isBusy,
                     )
                 }
             }
-            if (hasPassword) {
-                BryqoTextField(
-                    state = password,
-                    label = stringResource(R.string.feature_profile_delete_password),
-                    isPassword = true,
-                    error = error,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                )
+            if (deletion.isConfirmed) {
+                FinalStep(deletion.status, actions.onDelete)
             } else {
-                Text(
-                    error ?: stringResource(R.string.feature_profile_delete_google),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (error != null) colors.error else colors.textPrimary,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
+                IdentityStep(hasPassword, deletion.status, actions)
             }
-            HoldToConfirmButton(
-                text = stringResource(R.string.feature_profile_delete_hold),
-                workingText = stringResource(R.string.feature_profile_deleting),
-                confirmation = stringResource(R.string.feature_profile_delete_confirm),
-                isWorking = deleting,
-                onConfirm = confirm,
-            )
             BryqoTextButton(
                 stringResource(R.string.feature_profile_delete_cancel),
-                onDismiss,
+                actions.onCancel,
                 Modifier.align(Alignment.CenterHorizontally),
-                enabled = !deleting,
+                enabled = !deletion.isBusy,
             )
         }
     }
 }
 
-private fun deleteError(status: DeleteStatus, hasPassword: Boolean): Int? = when (status) {
-    DeleteStatus.IDLE, DeleteStatus.DELETING -> null
-    DeleteStatus.NOT_CONFIRMED ->
+@Composable
+private fun IdentityStep(hasPassword: Boolean, status: DeletionStatus, actions: DeletionActions) {
+    // `remember`, e não `rememberTextFieldState`: a senha não pode ir para o estado salvo da tela.
+    // Confirmada a pessoa, este passo sai da tela e a senha digitada vai junto.
+    val password = remember { TextFieldState() }
+    val confirming = status == DeletionStatus.CONFIRMING
+    val error = identityError(status, hasPassword)?.let { stringResource(it) }
+    LaunchedEffect(password) {
+        snapshotFlow { password.text.toString() }.drop(1).collect { actions.onPasswordChange() }
+    }
+    if (hasPassword) {
+        BryqoTextField(
+            state = password,
+            label = stringResource(R.string.feature_profile_delete_password),
+            isPassword = true,
+            error = error,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        )
+    } else {
+        Message(error ?: stringResource(R.string.feature_profile_delete_google), isError = error != null)
+    }
+    BryqoPrimaryButton(
+        stringResource(
+            if (hasPassword) {
+                R.string.feature_profile_delete_continue
+            } else {
+                R.string.feature_profile_delete_continue_google
+            },
+        ),
+        onClick = { actions.onConfirmIdentity(if (hasPassword) password.text.toString() else null) },
+        state = when {
+            confirming -> BryqoButtonState.Loading
+            hasPassword && password.text.isEmpty() ->
+                BryqoButtonState.Disabled(stringResource(R.string.feature_profile_delete_password_missing))
+            error != null -> BryqoButtonState.Error
+            else -> BryqoButtonState.Normal
+        },
+    )
+}
+
+@Composable
+private fun FinalStep(status: DeletionStatus, onDelete: () -> Unit) {
+    val failed = status == DeletionStatus.NOT_DELETED
+    Message(
+        stringResource(if (failed) R.string.feature_profile_delete_failed else R.string.feature_profile_delete_final),
+        isError = failed,
+    )
+    HoldToConfirmButton(
+        text = stringResource(R.string.feature_profile_delete_hold),
+        workingText = stringResource(R.string.feature_profile_deleting),
+        confirmation = stringResource(R.string.feature_profile_delete_confirm),
+        isWorking = status == DeletionStatus.DELETING,
+        onConfirm = onDelete,
+    )
+}
+
+@Composable
+private fun Message(text: String, isError: Boolean) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        color = if (isError) BryqoTheme.colors.error else BryqoTheme.colors.textPrimary,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+private fun identityError(status: DeletionStatus, hasPassword: Boolean): Int? = when (status) {
+    DeletionStatus.WRONG_IDENTITY ->
         if (hasPassword) {
             R.string.feature_profile_delete_wrong_password
         } else {
             R.string.feature_profile_delete_wrong_google
         }
-    DeleteStatus.TOO_MANY -> R.string.feature_profile_delete_too_many
-    DeleteStatus.NETWORK -> R.string.feature_profile_delete_network
-    DeleteStatus.ERROR -> R.string.feature_profile_delete_error
+    DeletionStatus.TOO_MANY -> R.string.feature_profile_delete_too_many
+    DeletionStatus.NETWORK -> R.string.feature_profile_delete_network
+    DeletionStatus.ERROR -> R.string.feature_profile_delete_error
+    DeletionStatus.EXPIRED -> R.string.feature_profile_delete_expired
+    DeletionStatus.IDLE, DeletionStatus.CONFIRMING, DeletionStatus.DELETING, DeletionStatus.NOT_DELETED -> null
 }
 
 @Preview(widthDp = 390, heightDp = 860)
@@ -194,10 +218,8 @@ private fun DeleteAccountPreview() {
             hasPassword = true,
             isSubscribed = true,
             onManageSubscription = {},
-            status = DeleteStatus.IDLE,
-            onConfirm = {},
-            onPasswordChange = {},
-            onDismiss = {},
+            deletion = AccountDeletion(),
+            actions = DeletionActions(),
         )
     }
 }
