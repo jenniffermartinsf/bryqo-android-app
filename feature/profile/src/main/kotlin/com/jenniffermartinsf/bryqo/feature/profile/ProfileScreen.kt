@@ -3,14 +3,12 @@ package com.jenniffermartinsf.bryqo.feature.profile
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.BitmapFactory
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -58,7 +56,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -68,10 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -108,6 +102,7 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSectionTitle
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextButton
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextField
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTopicTitle
+import com.jenniffermartinsf.bryqo.core.designsystem.component.PersonPhoto
 import com.jenniffermartinsf.bryqo.core.designsystem.component.formatted
 import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
 import com.jenniffermartinsf.bryqo.core.designsystem.component.isLargeFont
@@ -122,8 +117,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 private val MonoBold = TextStyle(
     fontFamily = FontFamily.Monospace,
@@ -421,9 +414,6 @@ private fun PhotoButton(uiState: ProfileUiState, onPickPhoto: () -> Unit, onRemo
 @Composable
 private fun Avatar(photo: ProfilePhoto?, loading: Boolean) {
     val colors = BryqoTheme.colors
-    val bitmap by produceState<ImageBitmap?>(null, photo) {
-        value = photo?.let { withContext(Dispatchers.IO) { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }
-    }
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -431,10 +421,7 @@ private fun Avatar(photo: ProfilePhoto?, loading: Boolean) {
             .background(colors.elevatedSurface)
             .border(1.5.dp, colors.primary.copy(alpha = 0.7f), CircleShape),
     ) {
-        val image = bitmap
-        if (image != null) {
-            Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        } else {
+        PersonPhoto(photo?.path, photo?.version ?: 0, Modifier.fillMaxSize()) {
             BrixAvatar(mood = BrixMood.HAPPY, size = 72.dp)
         }
         if (loading) {

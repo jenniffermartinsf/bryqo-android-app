@@ -5,6 +5,7 @@ import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryRules
+import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
@@ -28,6 +29,7 @@ import kotlinx.coroutines.sync.withLock
  * - Mesma conta (ou progresso que ainda não tem dono): os dois lados se somam pelo [ProgressMerge].
  * - Outra conta: o progresso de quem saiu não entra na conta nova. Vale o da nuvem, ou um começo
  *   do zero se a conta nova ainda não tem backup; as revisões, a firmeza e os desafios seguem a mesma regra.
+ *   A foto de quem saiu é apagada do aparelho.
  * - Nuvem indisponível: nada muda e nada é gravado, até a próxima tentativa.
  */
 class SyncProgressUseCase @Inject constructor(
@@ -36,15 +38,25 @@ class SyncProgressUseCase @Inject constructor(
     private val reviewRepository: ReviewRepository,
     private val practiceRepository: PracticeRepository,
     private val preferencesRepository: PreferencesRepository,
+    private val photoRepository: ProfilePhotoRepository,
+    private val syncPhoto: SyncProfilePhotoUseCase,
     private val cloudBackup: CloudBackup,
     private val clock: Clock,
 ) {
-    suspend operator fun invoke(): SyncResult = cloudAccountMutex.withLock {
+    suspend operator fun invoke(): SyncResult {
         val uid = authRepository.account.first()?.uid ?: return SyncResult.SIGNED_OUT
+        val result = cloudAccountMutex.withLock { sync(uid) }
+        // Fora da trava: este envio espera o servidor e não pode segurar a exclusão da conta.
+        if (result == SyncResult.SYNCED) syncPhoto.upload(uid)
+        return result
+    }
+
+    private suspend fun sync(uid: String): SyncResult {
         val owner = preferencesRepository.syncedAccountId.first()
         val sameOwner = owner == null || owner == uid
         val today = LocalDate.now(clock)
 
+        var photoRevision = photoRepository.copy().revision
         val remote = cloudBackup.load()
         val reconciled = when (remote) {
             CloudLoadResult.Unavailable -> return SyncResult.UNAVAILABLE
@@ -64,6 +76,8 @@ class SyncProgressUseCase @Inject constructor(
         if (!sameOwner) {
             reviewRepository.deleteAll()
             practiceRepository.deleteAll()
+            photoRepository.erase()
+            photoRevision = photoRepository.copy().revision
         }
         val found = remote as? CloudLoadResult.Found
         val reviews = mergeReviews(found?.reviews.orEmpty())
@@ -71,8 +85,9 @@ class SyncProgressUseCase @Inject constructor(
         practiceRepository.setMastery(mastery)
         val solved = mergeSolvedChallenges(found?.solvedChallengeIds.orEmpty())
         cloudBackup.saveReconciled(reconciled, reviews, mastery, solved)
+        syncPhoto.reconcile(found?.photo, uid, photoRevision)
         preferencesRepository.setSyncedAccountId(uid)
-        SyncResult.SYNCED
+        return SyncResult.SYNCED
     }
 
     /** Um desafio resolvido em qualquer aparelho está resolvido; o XP dele já veio junto com o progresso. */

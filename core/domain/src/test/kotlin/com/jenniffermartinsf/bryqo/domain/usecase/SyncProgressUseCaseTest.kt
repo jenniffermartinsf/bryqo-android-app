@@ -4,6 +4,7 @@ import com.jenniffermartinsf.bryqo.core.testing.FakeAuthRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
 import com.jenniffermartinsf.bryqo.core.testing.FakePracticeRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
 import com.jenniffermartinsf.bryqo.core.testing.MutableClock
@@ -13,6 +14,7 @@ import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
+import com.jenniffermartinsf.bryqo.domain.profile.PhotoSync
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import java.time.Instant
@@ -31,13 +33,17 @@ class SyncProgressUseCaseTest {
     private val reviews = FakeReviewRepository()
     private val practice = FakePracticeRepository()
     private val preferences = FakePreferencesRepository()
+    private val photo = FakeProfilePhotoRepository()
     private val cloud = FakeCloudBackup()
+    private val syncPhoto = SyncProfilePhotoUseCase(photo, cloud)
     private val sync = SyncProgressUseCase(
         authRepository = auth,
         progressRepository = progress,
         reviewRepository = reviews,
         practiceRepository = practice,
         preferencesRepository = preferences,
+        photoRepository = photo,
+        syncPhoto = syncPhoto,
         cloudBackup = cloud,
         clock = MutableClock.at("2026-12-15T10:00:00"),
     )
@@ -116,6 +122,116 @@ class SyncProgressUseCaseTest {
         assertEquals(0, state.progress.xp)
         assertTrue(state.progress.completedLessonIds.isEmpty())
         assertEquals("Jenni", state.profile?.displayName)
+    }
+
+    @Test
+    fun `the photo stays with its owner and never shows up in another account`() = runTest {
+        photo.save("content://foto")
+        signIn("a")
+        cloud.loadResult = CloudLoadResult.NotFound
+        sync()
+        assertEquals("content://foto", photo.state.value?.path)
+
+        signIn("b")
+        sync()
+        assertEquals(null, photo.state.value)
+        assertEquals(listOf<Pair<String, String?>>("a" to "content://foto"), cloud.photos)
+    }
+
+    @Test
+    fun `a photo the previous account never managed to send does not go to the next one`() = runTest {
+        signIn("a")
+        cloud.loadResult = CloudLoadResult.NotFound
+        sync()
+        cloud.acceptsPhotos = false
+        photo.save("content://foto")
+        syncPhoto.upload("a")
+
+        signIn("b")
+        cloud.acceptsPhotos = true
+        sync()
+        assertEquals(null, photo.state.value)
+        assertTrue(cloud.photos.isEmpty())
+    }
+
+    private suspend fun syncWithPhoto(image: String?) {
+        cloud.loadResult = CloudLoadResult.Found(UserState(), photo = image?.toByteArray())
+        sync()
+    }
+
+    @Test
+    fun `a new phone with the same account gets the photo back`() = runTest {
+        signIn("a")
+        syncWithPhoto("foto")
+        assertEquals("foto", photo.state.value?.path)
+        assertTrue(cloud.photos.isEmpty())
+    }
+
+    @Test
+    fun `a photo picked offline wins and is sent again until the server accepts it`() = runTest {
+        signIn("a")
+        cloud.acceptsPhotos = false
+        syncWithPhoto("antiga")
+        photo.save("nova")
+        syncWithPhoto("antiga")
+        assertEquals("nova", photo.state.value?.path)
+
+        cloud.acceptsPhotos = true
+        syncWithPhoto("antiga")
+        syncWithPhoto("nova")
+        assertEquals("nova", photo.state.value?.path)
+        assertEquals(listOf<Pair<String, String?>>("a" to "nova"), cloud.photos)
+    }
+
+    @Test
+    fun `a photo from before the account kept them is sent once`() = runTest {
+        photo.save("antiga")
+        photo.sync = PhotoSync.Unknown
+        signIn("a")
+        syncWithPhoto(null)
+        syncWithPhoto("antiga")
+        assertEquals(listOf<Pair<String, String?>>("a" to "antiga"), cloud.photos)
+        assertEquals("antiga", photo.state.value?.path)
+    }
+
+    @Test
+    fun `changed or removed on another phone it changes here too`() = runTest {
+        signIn("a")
+        syncWithPhoto("primeira")
+        syncWithPhoto("segunda")
+        assertEquals("segunda", photo.state.value?.path)
+        syncWithPhoto(null)
+        assertEquals(null, photo.state.value)
+        assertTrue(cloud.photos.isEmpty())
+    }
+
+    @Test
+    fun `going back to the Brix removes the photo from the account`() = runTest {
+        signIn("a")
+        syncWithPhoto("foto")
+        photo.remove()
+        syncWithPhoto("foto")
+        assertEquals(null, photo.state.value)
+        assertEquals(listOf<Pair<String, String?>>("a" to null), cloud.photos)
+    }
+
+    @Test
+    fun `a photo picked during the download is not replaced by the older one`() = runTest {
+        signIn("a")
+        syncWithPhoto("antiga")
+        cloud.onLoad = { photo.save("nova") }
+        syncWithPhoto("antiga")
+        assertEquals("nova", photo.state.value?.path)
+        assertEquals("a" to "nova", cloud.photos.last())
+    }
+
+    @Test
+    fun `a broken photo in the account does not take away the good one`() = runTest {
+        signIn("a")
+        syncWithPhoto("boa")
+        photo.unreadable += "quebrada"
+        syncWithPhoto("quebrada")
+        assertEquals("boa", photo.state.value?.path)
     }
 
     private fun review(lesson: String, reviewed: String, interval: Int) = ReviewState(

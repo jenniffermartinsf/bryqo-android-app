@@ -2,6 +2,7 @@ package com.jenniffermartinsf.bryqo.core.data.cloud
 
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -57,6 +58,7 @@ class FirestoreCloudBackup @Inject constructor(
                         UserDocument.decodeReviews(it),
                         UserDocument.decodeMastery(it),
                         UserDocument.decodeSolvedChallenges(it),
+                        UserDocument.decodePhoto(it),
                     )
                 }
             else -> CloudLoadResult.NotFound
@@ -101,6 +103,22 @@ class FirestoreCloudBackup @Inject constructor(
     override suspend fun saveSolvedChallenges(ids: Set<String>) {
         val uid = auth.currentUser?.uid ?: return
         if (uid == reconciledUid && ids.isNotEmpty()) write(uid, UserDocument.encodeSolvedChallenges(ids))
+    }
+
+    override suspend fun savePhoto(image: ByteArray?, uid: String): Boolean {
+        if (uid != auth.currentUser?.uid || uid != reconciledUid) return false
+        val value = image?.toFirestore() ?: FieldValue.delete()
+        return try {
+            // Sem internet o envio fica na fila do Firestore; sem a confirmação, a próxima abertura repete.
+            withTimeoutOrNull(PHOTO_TIMEOUT_MILLIS) {
+                document(uid).set(mapOf(UserDocument.PHOTO to value), SetOptions.merge()).await()
+                true
+            } ?: false
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
     }
 
     override suspend fun saveLessonProgress(lessonId: String, mistakes: Int) {
@@ -164,17 +182,20 @@ class FirestoreCloudBackup @Inject constructor(
         const val LESSON_PROGRESS = "lessonProgress"
         const val MAX_BATCH_WRITES = 500
         const val DELETE_TIMEOUT_MILLIS = 30_000L
+        const val PHOTO_TIMEOUT_MILLIS = 15_000L
     }
 }
 
 private fun Any.toFirestore(): Any = when (this) {
     is Instant -> Timestamp(epochSecond, nano)
+    is ByteArray -> Blob.fromBytes(this)
     is Map<*, *> -> mapValues { (_, v) -> v?.toFirestore() }
     else -> this
 }
 
 private fun Any?.fromFirestore(): Any? = when (this) {
     is Timestamp -> Instant.ofEpochSecond(seconds, nanoseconds.toLong())
+    is Blob -> toBytes()
     is Map<*, *> -> mapValues { (_, v) -> v.fromFirestore() }
     else -> this
 }

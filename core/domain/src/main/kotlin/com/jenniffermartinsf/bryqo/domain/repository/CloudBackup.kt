@@ -36,6 +36,12 @@ interface CloudBackup {
     /** O mesmo que [save], para os desafios resolvidos. */
     suspend fun saveSolvedChallenges(ids: Set<String>)
 
+    /**
+     * Guarda a foto de perfil na conta [uid], ou a apaga se [image] for `null`. Ao contrário das
+     * outras gravações, espera o servidor: `true` só quando ele aceitou.
+     */
+    suspend fun savePhoto(image: ByteArray?, uid: String): Boolean
+
     suspend fun saveLessonProgress(lessonId: String, mistakes: Int)
 
     /** O registro de cada lição concluída, lido do servidor. `null` se não deu para ler. */
@@ -55,11 +61,13 @@ data class LessonRecord(val lessonId: String, val completedAt: Instant?, val mis
  * reinstalado e aberto sem internet ([Unavailable]) nunca sobrescreve a nuvem com progresso vazio.
  */
 sealed interface CloudLoadResult {
+    /** [photo] é a imagem de perfil em JPEG; `null` se a conta não tem uma. */
     data class Found(
         val state: UserState,
         val reviews: List<ReviewState> = emptyList(),
         val mastery: Map<String, MasteryLevel> = emptyMap(),
         val solvedChallengeIds: Set<String> = emptySet(),
+        val photo: ByteArray? = null,
     ) : CloudLoadResult
 
     data object NotFound : CloudLoadResult

@@ -63,6 +63,7 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoProgressBar
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoSectionTitle
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTopicTitle
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTrainingRow
+import com.jenniffermartinsf.bryqo.core.designsystem.component.PersonPhoto
 import com.jenniffermartinsf.bryqo.core.designsystem.component.TrainingRowState
 import com.jenniffermartinsf.bryqo.core.designsystem.component.formatted
 import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
@@ -211,15 +212,21 @@ private fun ValleyHeader(uiState: ValleyUiState, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = personModifier,
         ) {
-            Image(
-                painter = painterResource(DesignR.drawable.bryqo_logo),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
+            Box(
+                Modifier
                     .size(42.dp)
                     .clip(CircleShape)
                     .border(1.5.dp, ValleyColors.AvatarRing, CircleShape),
-            )
+            ) {
+                PersonPhoto(uiState.photo?.path, uiState.photo?.version ?: 0, Modifier.fillMaxSize()) {
+                    Image(
+                        painter = painterResource(DesignR.drawable.bryqo_logo),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
             Text(
                 uiState.displayName,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),

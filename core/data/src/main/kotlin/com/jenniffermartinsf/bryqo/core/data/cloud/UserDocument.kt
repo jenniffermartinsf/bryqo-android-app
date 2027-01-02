@@ -141,6 +141,11 @@ internal object UserDocument {
     fun decodeSolvedChallenges(data: Map<String, Any?>): Set<String> =
         (data["solvedChallengeIds"] as? List<*>)?.filterIsInstance<String>().orEmpty().toSet()
 
+    /** A foto vai sozinha: um tamanho recusado pelas regras não leva o progresso junto. */
+    const val PHOTO = "photo"
+
+    fun decodePhoto(data: Map<String, Any?>): ByteArray? = (data[PHOTO] as? ByteArray)?.takeIf { it.isNotEmpty() }
+
     private fun day(value: Any?): LocalDate? = (value as? String)?.let {
         runCatching { LocalDate.parse(it) }.getOrNull()
     }
