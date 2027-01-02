@@ -11,7 +11,7 @@
     <string name="splash_version">v%1$s</string>
     <string name="splash_tagline">Pense como programador, um bloco por vez.</string>
     <string name="splash_loading" tools:ignore="TypographyEllipsis">construindo o vale...</string>
-    <string name="splash_logo_description">Brix, o castor do Bryqo, entre chaves de código</string>
+    <string name="splash_logo_description">Brix, o castor do Bryqo, de óculos com chaves de código</string>
     <string name="app_account_deleted">Sua conta e seus dados foram excluídos.</string>
 
     <string name="update_command" translatable="false">bryqo.atualizar()</string>
