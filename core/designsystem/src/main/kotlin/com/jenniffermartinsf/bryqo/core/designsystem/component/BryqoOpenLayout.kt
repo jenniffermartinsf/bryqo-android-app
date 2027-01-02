@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +47,15 @@ val isLargeFont: Boolean
 val isHugeFont: Boolean
     @Composable @ReadOnlyComposable
     get() = LocalDensity.current.fontScale >= 1.6f
+
+/**
+ * Um celular deitado, um dobrável aberto, um tablet na horizontal: a cena em cima empurraria o texto para
+ * fora da tela.
+ */
+fun isWideScreen(width: Dp, height: Dp): Boolean = width > height * 1.1f
+
+/** Tão baixa que um desenho acima do texto não deixa espaço para ler. */
+fun isShortScreen(height: Dp): Boolean = height < 480.dp
 
 /** "1.250", com o separador do idioma do aparelho. */
 fun Int.formatted(): String = NumberFormat.getIntegerInstance().format(this)

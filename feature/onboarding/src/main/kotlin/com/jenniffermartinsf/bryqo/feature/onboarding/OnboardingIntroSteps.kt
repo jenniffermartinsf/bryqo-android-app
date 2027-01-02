@@ -66,53 +66,68 @@ import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
 private const val PROMISE_LESSONS_DONE = 4
 private const val PROMISE_LESSONS = 5
 
-/** O Brix no vale, de uma borda à outra da tela, e uma promessa só. */
+/** O Brix no vale, com a barragem que a pessoa está para construir. */
 @Composable
-internal fun PromiseStep(onSkip: () -> Unit) {
+internal fun PromiseScene(modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.feature_onboarding_promise_scene)
+    ValleyPanorama(
+        PROMISE_LESSONS_DONE,
+        PROMISE_LESSONS,
+        modifier.clearAndSetSemantics { contentDescription = description },
+    )
+}
+
+/** Uma promessa só, com a cena em cima, de uma borda à outra da tela, ou [ao lado][isBeside]. */
+@Composable
+internal fun PromiseStep(isBeside: Boolean, onSkip: () -> Unit) {
     val spacing = BryqoTheme.spacing
-    val sceneDescription = stringResource(R.string.feature_onboarding_promise_scene)
+    if (isBeside) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
+            PromiseTopBar(onSkip)
+            Box(
+                contentAlignment = Alignment.TopCenter,
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            ) { PromiseText(Modifier.padding(top = spacing.sm)) }
+        }
+        return
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val sceneHeight = panoramaHeight(maxWidth, maxHeight, perWidth = 1.2f, share = 0.7f)
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
+            contentAlignment = Alignment.TopCenter,
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         ) {
-            Box {
-                ValleyPanorama(
-                    PROMISE_LESSONS_DONE,
-                    PROMISE_LESSONS,
-                    Modifier
-                        .fillMaxWidth()
-                        .height(sceneHeight)
-                        .clearAndSetSemantics { contentDescription = sceneDescription },
-                )
-                // O texto começa sobre o fim da cena, onde ela já está escura.
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(spacing.md),
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = sceneHeight - spacing.xxl)
-                        .widthIn(max = BryqoLayout.readableWidth)
-                        .fillMaxWidth()
-                        .padding(horizontal = spacing.xl)
-                        .padding(bottom = spacing.lg),
-                ) {
-                    Text(
-                        stringResource(R.string.feature_onboarding_promise_greeting),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = BryqoTheme.colors.textPrimary,
-                    )
-                    // "programador" precisa caber na linha com qualquer letra.
-                    BryqoTopicTitle(stringResource(R.string.feature_onboarding_promise_title), size = 34.sp)
-                    Text(
-                        stringResource(R.string.feature_onboarding_promise_description),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = OnboardingBody,
-                    )
-                }
-            }
+            PromiseScene(Modifier.fillMaxWidth().height(sceneHeight))
+            // O texto começa sobre o fim da cena, onde ela já está escura.
+            PromiseText(Modifier.padding(top = sceneHeight - spacing.xxl))
         }
         PromiseTopBar(onSkip, Modifier.align(Alignment.TopCenter))
+    }
+}
+
+@Composable
+private fun PromiseText(modifier: Modifier) {
+    val spacing = BryqoTheme.spacing
+    Column(
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+        modifier = modifier
+            .widthIn(max = BryqoLayout.readableWidth)
+            .fillMaxWidth()
+            .padding(horizontal = spacing.xl)
+            .padding(bottom = spacing.lg),
+    ) {
+        Text(
+            stringResource(R.string.feature_onboarding_promise_greeting),
+            style = MaterialTheme.typography.bodyLarge,
+            color = BryqoTheme.colors.textPrimary,
+        )
+        // "programador" precisa caber na linha com qualquer letra.
+        BryqoTopicTitle(stringResource(R.string.feature_onboarding_promise_title), size = 34.sp)
+        Text(
+            stringResource(R.string.feature_onboarding_promise_description),
+            style = MaterialTheme.typography.bodyLarge,
+            color = OnboardingBody,
+        )
     }
 }
 

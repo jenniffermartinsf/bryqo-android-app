@@ -62,6 +62,7 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.formatted
 import com.jenniffermartinsf.bryqo.core.designsystem.component.isLargeFont
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.core.scene.SceneBeside
 import com.jenniffermartinsf.bryqo.core.scene.StatusBarCover
 import com.jenniffermartinsf.bryqo.core.scene.ValleyPanorama
 import com.jenniffermartinsf.bryqo.core.scene.panoramaHeight
@@ -85,8 +86,24 @@ internal fun LessonCompletion(state: LessonUiState.Completed, onContinue: () -> 
         isBuilt = true
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
     }
+    Box(Modifier.fillMaxSize().background(BryqoTheme.colors.background)) {
+        SceneBeside(scene = { Picture(state, isBuilt, it) }) { isBeside ->
+            CompletionPage(state, isBuilt, isBeside, onContinue, onShowValley)
+        }
+        BryqoConfetti()
+    }
+}
+
+@Composable
+private fun CompletionPage(
+    state: LessonUiState.Completed,
+    isBuilt: Boolean,
+    isBeside: Boolean,
+    onContinue: () -> Unit,
+    onShowValley: () -> Unit,
+) {
     val scroll = rememberScrollState()
-    BoxWithConstraints(Modifier.fillMaxSize().background(BryqoTheme.colors.background)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val sceneHeight = panoramaHeight(maxWidth, maxHeight, perWidth = 0.95f, share = 0.44f)
         val halfScene = with(LocalDensity.current) { (sceneHeight / 2).toPx() }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -94,7 +111,11 @@ internal fun LessonCompletion(state: LessonUiState.Completed, onContinue: () -> 
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
             ) {
-                Scene(state, isBuilt, Modifier.fillMaxWidth().height(sceneHeight))
+                if (isBeside) {
+                    Spacer(Modifier.statusBarsPadding())
+                } else {
+                    Scene(state, isBuilt, Modifier.fillMaxWidth().height(sceneHeight))
+                }
                 Column(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier
@@ -105,7 +126,7 @@ internal fun LessonCompletion(state: LessonUiState.Completed, onContinue: () -> 
                     Milestones(state.lesson.steps.size, isBuilt)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         // Uma letra deste tamanho cobriria o Brix: o nome da lição desce para cá.
-                        if (isLargeFont) LessonName(state.lesson.title)
+                        if (isBeside || isLargeFont) LessonName(state.lesson.title)
                         BryqoTopicTitle(
                             stringResource(
                                 if (state.isReview) {
@@ -144,25 +165,14 @@ internal fun LessonCompletion(state: LessonUiState.Completed, onContinue: () -> 
                 BryqoTextButton(stringResource(R.string.feature_lesson_done_valley), onShowValley)
             }
         }
-        StatusBarCover(isVisible = scroll.value > halfScene)
-        BryqoConfetti()
+        StatusBarCover(isVisible = scroll.value > if (isBeside) 0f else halfScene)
     }
 }
 
 @Composable
 private fun Scene(state: LessonUiState.Completed, isBuilt: Boolean, modifier: Modifier) {
-    val project = (if (isBuilt) state.after else state.before) ?: return
-    val name = projectName(project.unitId, project.unitTitle)
-    val description = stringResource(R.string.feature_lesson_done_scene_a11y, name)
     Box {
-        ValleyPanorama(
-            project.completedLessons,
-            project.totalLessons,
-            modifier.clearAndSetSemantics {
-                role = Role.Image
-                contentDescription = description
-            },
-        )
+        Picture(state, isBuilt, modifier)
         if (!isLargeFont) {
             LessonName(
                 state.lesson.title,
@@ -174,6 +184,21 @@ private fun Scene(state: LessonUiState.Completed, isBuilt: Boolean, modifier: Mo
             )
         }
     }
+}
+
+@Composable
+private fun Picture(state: LessonUiState.Completed, isBuilt: Boolean, modifier: Modifier) {
+    val project = (if (isBuilt) state.after else state.before) ?: return
+    val name = projectName(project.unitId, project.unitTitle)
+    val description = stringResource(R.string.feature_lesson_done_scene_a11y, name)
+    ValleyPanorama(
+        project.completedLessons,
+        project.totalLessons,
+        modifier.clearAndSetSemantics {
+            role = Role.Image
+            contentDescription = description
+        },
+    )
 }
 
 @Composable

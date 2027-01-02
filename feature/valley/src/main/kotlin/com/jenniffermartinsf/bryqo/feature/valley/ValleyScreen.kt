@@ -70,6 +70,7 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.isLargeFont
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.core.scene.NextLesson
+import com.jenniffermartinsf.bryqo.core.scene.SceneBeside
 import com.jenniffermartinsf.bryqo.core.scene.StatusBarCover
 import com.jenniffermartinsf.bryqo.core.scene.ValleyPanorama
 import com.jenniffermartinsf.bryqo.core.scene.ValleyProject
@@ -99,8 +100,22 @@ internal fun ValleyScreen(
 
 @Composable
 internal fun ValleyContent(uiState: ValleyUiState, onLessonClick: (String) -> Unit, onTrainingClick: () -> Unit) {
+    SceneBeside(
+        scene = { modifier -> uiState.project?.let { Picture(it, modifier) } },
+        isActive = uiState.project != null,
+        modifier = Modifier.background(BryqoTheme.colors.background),
+    ) { isBeside -> ValleyPage(uiState, isBeside, onLessonClick, onTrainingClick) }
+}
+
+@Composable
+private fun ValleyPage(
+    uiState: ValleyUiState,
+    isBeside: Boolean,
+    onLessonClick: (String) -> Unit,
+    onTrainingClick: () -> Unit,
+) {
     val scroll = rememberScrollState()
-    BoxWithConstraints(Modifier.fillMaxSize().background(BryqoTheme.colors.background)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val sceneHeight = panoramaHeight(maxWidth, maxHeight, perWidth = 0.9f)
         val halfScene = with(LocalDensity.current) { (sceneHeight / 2).toPx() }
         Column(
@@ -109,7 +124,7 @@ internal fun ValleyContent(uiState: ValleyUiState, onLessonClick: (String) -> Un
         ) {
             val project = uiState.project
             if (project != null) {
-                Scene(uiState, project, sceneHeight)
+                Scene(uiState, project, sceneHeight, isBeside)
             } else {
                 ValleyHeader(uiState, column.statusBarsPadding().padding(top = 8.dp))
             }
@@ -128,7 +143,9 @@ internal fun ValleyContent(uiState: ValleyUiState, onLessonClick: (String) -> Un
                 if (uiState.foundations.isNotEmpty()) Foundations(uiState.foundations)
             }
         }
-        if (uiState.project != null) StatusBarCover(isVisible = scroll.value > halfScene)
+        if (uiState.project != null) {
+            StatusBarCover(isVisible = scroll.value > if (isBeside) 0f else halfScene)
+        }
     }
 }
 
@@ -140,35 +157,50 @@ private val column = Modifier
 
 /** O alto do vale: a cena, quem está estudando e, na margem do rio, até onde a obra foi. */
 @Composable
-private fun Scene(uiState: ValleyUiState, project: ValleyProject, height: Dp) {
+private fun Scene(uiState: ValleyUiState, project: ValleyProject, height: Dp, isBeside: Boolean) {
     val name = projectName(project.unitId, project.unitTitle)
-    val description = stringResource(
-        R.string.feature_valley_scene_description,
-        name,
-        project.completedLessons,
-        project.totalLessons,
-    )
-    Box(contentAlignment = Alignment.TopCenter) {
-        ValleyPanorama(
-            project.completedLessons,
-            project.totalLessons,
-            Modifier.fillMaxWidth().height(height).clearAndSetSemantics {
-                role = Role.Image
-                contentDescription = description
-            },
-        )
-        if (!isLargeFont) {
-            ValleyHeader(uiState, column.statusBarsPadding().padding(top = 8.dp))
-            Work(project, name, column.align(Alignment.BottomCenter))
+    // Uma letra grande cobriria a cena: os textos vão para baixo dela. Com a cena ao lado, ficam só eles.
+    val showsTextBelow = isBeside || isLargeFont
+    if (!isBeside) {
+        Box(contentAlignment = Alignment.TopCenter) {
+            Picture(project, Modifier.fillMaxWidth().height(height))
+            if (!showsTextBelow) {
+                ValleyHeader(uiState, column.statusBarsPadding().padding(top = 8.dp))
+                Work(project, name, column.align(Alignment.BottomCenter))
+            }
         }
     }
-    // Uma letra deste tamanho cobriria a cena: os textos vão para baixo dela.
-    if (isLargeFont) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 16.dp)) {
+    if (showsTextBelow) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = if (isBeside) {
+                Modifier.statusBarsPadding().padding(top = 8.dp)
+            } else {
+                Modifier.padding(top = 16.dp)
+            },
+        ) {
             ValleyHeader(uiState, column)
             Work(project, name, column)
         }
     }
+}
+
+@Composable
+private fun Picture(project: ValleyProject, modifier: Modifier) {
+    val description = stringResource(
+        R.string.feature_valley_scene_description,
+        projectName(project.unitId, project.unitTitle),
+        project.completedLessons,
+        project.totalLessons,
+    )
+    ValleyPanorama(
+        project.completedLessons,
+        project.totalLessons,
+        modifier.clearAndSetSemantics {
+            role = Role.Image
+            contentDescription = description
+        },
+    )
 }
 
 @Composable

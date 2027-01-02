@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.jenniffermartinsf.bryqo.core.designsystem.component.isHugeFont
+import com.jenniffermartinsf.bryqo.core.designsystem.component.isWideScreen
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import kotlin.math.PI
 import kotlin.math.cos
@@ -69,6 +70,17 @@ internal fun ValleyBackdrop(modifier: Modifier = Modifier) {
                     ),
                 ),
         )
+        // Em tela larga os botões ficam à direita do Brix, e é ali que a imagem escurece.
+        if (isWideScreen(maxWidth, maxHeight)) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.horizontalGradient(
+                        0.3f to EntryColors.Scrim.copy(alpha = 0f),
+                        0.55f to EntryColors.Scrim.copy(alpha = 0.85f),
+                    ),
+                ),
+            )
+        }
         // Com a letra muito grande os botões sobem por cima da imagem, que escurece inteira.
         if (isHugeFont) Box(Modifier.fillMaxSize().background(EntryColors.Night.copy(alpha = 0.7f)))
     }

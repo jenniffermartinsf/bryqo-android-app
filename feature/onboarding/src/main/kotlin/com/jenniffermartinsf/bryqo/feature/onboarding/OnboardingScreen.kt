@@ -34,6 +34,7 @@ import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoPrimaryButto
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoTextButton
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
+import com.jenniffermartinsf.bryqo.core.scene.SceneBeside
 import com.jenniffermartinsf.bryqo.domain.algorithms.BinarySearchChoice
 import com.jenniffermartinsf.bryqo.domain.model.DailyGoal
 import com.jenniffermartinsf.bryqo.domain.model.Experience
@@ -95,12 +96,20 @@ internal data class OnboardingActions(
 
 @Composable
 internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingActions) {
+    SceneBeside(
+        scene = { PromiseScene(it) },
+        isActive = uiState.step == OnboardingStep.PROMISE,
+        modifier = Modifier.background(BryqoTheme.colors.background),
+    ) { isBeside -> OnboardingPage(uiState, actions, isBeside) }
+}
+
+@Composable
+private fun OnboardingPage(uiState: OnboardingUiState, actions: OnboardingActions, isBeside: Boolean) {
     val isPromise = uiState.step == OnboardingStep.PROMISE
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .background(BryqoTheme.colors.background)
             // A cena da promessa passa por baixo da barra de status; os outros passos, não.
             .then(if (isPromise) Modifier else Modifier.statusBarsPadding()),
     ) {
@@ -125,7 +134,7 @@ internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingAc
                 (if (step == OnboardingStep.PROMISE) Modifier.fillMaxSize() else readable)
                     .semantics { paneTitle = pane },
             ) {
-                StepContent(step, uiState, actions)
+                StepContent(step, uiState, actions, isBeside)
             }
         }
         val signIn = actions.onSignInClick.takeIf { isPromise }
@@ -159,9 +168,14 @@ internal fun OnboardingContent(uiState: OnboardingUiState, actions: OnboardingAc
 }
 
 @Composable
-private fun StepContent(step: OnboardingStep, uiState: OnboardingUiState, actions: OnboardingActions) {
+private fun StepContent(
+    step: OnboardingStep,
+    uiState: OnboardingUiState,
+    actions: OnboardingActions,
+    isBeside: Boolean,
+) {
     when (step) {
-        OnboardingStep.PROMISE -> PromiseStep(onSkip = actions.onDemoSkip)
+        OnboardingStep.PROMISE -> PromiseStep(isBeside, onSkip = actions.onDemoSkip)
         OnboardingStep.DEMO -> DemoStep(uiState.demo)
         OnboardingStep.REVEAL -> RevealStep(uiState.demo)
         OnboardingStep.EXPERIENCE -> ExperienceStep(uiState.experience, actions.onExperienceSelect)

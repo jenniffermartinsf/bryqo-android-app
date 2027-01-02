@@ -28,6 +28,9 @@ private const val ART_RATIO = 350f / 256f
 /** Em tela larga a imagem é mais alta que o lugar dela: esta é a altura, logo abaixo dos pés do Brix, que encosta embaixo. */
 private const val GROUND = 0.9f
 
+private const val SHIFT = 0.27f
+private const val TALL_SHIFT = 0.47f
+
 /** Alta o bastante para o Brix não encostar no cabeçalho, e baixa o bastante para deixar a tela para o texto. */
 fun panoramaHeight(screenWidth: Dp, screenHeight: Dp, perWidth: Float, share: Float = 0.5f): Dp =
     minOf(screenWidth * perWidth, maxOf(screenHeight * share, 300.dp))
@@ -62,10 +65,11 @@ fun ValleyPanorama(completedLessons: Int, totalLessons: Int, modifier: Modifier 
                 val artWidth = artHeight * ART_RATIO
                 val art = measurable.measure(Constraints.fixed(artWidth.roundToInt(), artHeight.roundToInt()))
                 layout(width, height) {
-                    // O Brix fica à esquerda: a imagem mais larga que a tela perde mais do lado direito.
+                    // O Brix fica à esquerda: a imagem mais larga que a tela perde mais do lado direito. Num lugar
+                    // alto e estreito ela perde quase tudo, e quem fica no meio é ele.
                     val spare = artWidth - width
                     art.place(
-                        (-spare / 2 + spare * 0.27f).roundToInt(),
+                        (-spare / 2 + spare * (if (height > width * 1.25f) TALL_SHIFT else SHIFT)).roundToInt(),
                         min(0f, height - artHeight * GROUND).roundToInt(),
                     )
                 }
