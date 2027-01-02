@@ -215,7 +215,7 @@
   setTimeout(proxima, 1600);
 })();
 
-// Três passos: o celular mostra a tela do passo que está no meio da janela.
+// Os passos: o celular mostra a tela do passo que está no meio da janela.
 (() => {
   if (!("IntersectionObserver" in window)) return;
   const passos = document.querySelector("[data-passos]");
