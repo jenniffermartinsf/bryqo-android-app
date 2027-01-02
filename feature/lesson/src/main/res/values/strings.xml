@@ -88,7 +88,7 @@
     </plurals>
     <string name="feature_lesson_done_gain">%1$d%% → %2$d%%</string>
     <string name="feature_lesson_done_gain_a11y">%1$s foi de %2$d%% para %3$d%%</string>
-    <string name="feature_lesson_done_scene_a11y">Cena do vale: %1$s</string>
+    <string name="feature_lesson_done_scene_a11y">Brix comemora com fogos de artifício no vale</string>
     <plurals name="feature_lesson_done_steps_a11y">
         <item quantity="one">%1$d etapa concluída</item>
         <item quantity="many">%1$d etapas concluídas</item>

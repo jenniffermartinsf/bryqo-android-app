@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
@@ -44,14 +45,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoConfetti
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoDivider
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoMetric
 import com.jenniffermartinsf.bryqo.core.designsystem.component.BryqoMetricStrip
@@ -64,34 +62,32 @@ import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoLayout
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.core.scene.SceneBeside
 import com.jenniffermartinsf.bryqo.core.scene.StatusBarCover
-import com.jenniffermartinsf.bryqo.core.scene.ValleyPanorama
 import com.jenniffermartinsf.bryqo.core.scene.panoramaHeight
 import com.jenniffermartinsf.bryqo.core.scene.projectName
 import com.jenniffermartinsf.bryqo.core.scene.projectNameWithTo
 import kotlinx.coroutines.delay
 
-private const val BUILD_DELAY_MILLIS = 700L
+/** Junto com as chaves que abrem na cena. */
+private const val BUILD_DELAY_MILLIS = (Firework.BRACES_OPEN_SECONDS * 1_000).toLong()
 
 private val Track = Color(0xFF313631)
 
-/** A vitória no vale: a peça que esta lição construiu sobe na cena, e os números dizem o que ela rendeu. */
+/** A festa: o Brix comemora sob os fogos, e os números dizem o que a lição rendeu e quanto a obra avançou. */
 @Composable
 internal fun LessonCompletion(state: LessonUiState.Completed, onContinue: () -> Unit, onShowValley: () -> Unit) {
-    // A cena abre como estava antes da lição; depois a peça nova sobe.
+    // A barra da obra abre como estava antes da lição; depois a parte nova entra.
     var isBuilt by rememberSaveable { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(Unit) {
         if (isBuilt) return@LaunchedEffect
-        delay(BUILD_DELAY_MILLIS)
+        if (coroutineContext[MotionDurationScale]?.scaleFactor != 0f) delay(BUILD_DELAY_MILLIS)
         isBuilt = true
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
     }
-    Box(Modifier.fillMaxSize().background(BryqoTheme.colors.background)) {
-        SceneBeside(scene = { Picture(state, isBuilt, it) }) { isBeside ->
-            CompletionPage(state, isBuilt, isBeside, onContinue, onShowValley)
-        }
-        BryqoConfetti()
-    }
+    SceneBeside(
+        scene = { CelebrationScene(it) },
+        modifier = Modifier.background(BryqoTheme.colors.background),
+    ) { isBeside -> CompletionPage(state, isBuilt, isBeside, onContinue, onShowValley) }
 }
 
 @Composable
@@ -114,7 +110,7 @@ private fun CompletionPage(
                 if (isBeside) {
                     Spacer(Modifier.statusBarsPadding())
                 } else {
-                    Scene(state, isBuilt, Modifier.fillMaxWidth().height(sceneHeight))
+                    CelebrationScene(Modifier.fillMaxWidth().height(sceneHeight))
                 }
                 Column(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -125,8 +121,7 @@ private fun CompletionPage(
                 ) {
                     Milestones(state.lesson.steps.size, isBuilt)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        // Uma letra deste tamanho cobriria o Brix: o nome da lição desce para cá.
-                        if (isBeside || isLargeFont) LessonName(state.lesson.title)
+                        LessonName(state.lesson.title)
                         BryqoTopicTitle(
                             stringResource(
                                 if (state.isReview) {
@@ -170,44 +165,12 @@ private fun CompletionPage(
 }
 
 @Composable
-private fun Scene(state: LessonUiState.Completed, isBuilt: Boolean, modifier: Modifier) {
-    Box {
-        Picture(state, isBuilt, modifier)
-        if (!isLargeFont) {
-            LessonName(
-                state.lesson.title,
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .widthIn(max = BryqoLayout.readableWidth)
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun Picture(state: LessonUiState.Completed, isBuilt: Boolean, modifier: Modifier) {
-    val project = (if (isBuilt) state.after else state.before) ?: return
-    val name = projectName(project.unitId, project.unitTitle)
-    val description = stringResource(R.string.feature_lesson_done_scene_a11y, name)
-    ValleyPanorama(
-        project.completedLessons,
-        project.totalLessons,
-        modifier.clearAndSetSemantics {
-            role = Role.Image
-            contentDescription = description
-        },
-    )
-}
-
-@Composable
-private fun LessonName(title: String, modifier: Modifier = Modifier) {
+private fun LessonName(title: String) {
     Text(
         title,
         style = MaterialTheme.typography.titleMedium,
         color = BryqoTheme.colors.textPrimary,
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
