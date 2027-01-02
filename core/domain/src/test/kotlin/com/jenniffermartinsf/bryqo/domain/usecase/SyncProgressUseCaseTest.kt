@@ -14,6 +14,7 @@ import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
 import com.jenniffermartinsf.bryqo.domain.practice.MasteryLevel
+import com.jenniffermartinsf.bryqo.domain.privacy.PrivacyPolicy
 import com.jenniffermartinsf.bryqo.domain.profile.PhotoSync
 import com.jenniffermartinsf.bryqo.domain.repository.CloudLoadResult
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
@@ -32,10 +33,10 @@ class SyncProgressUseCaseTest {
     )
     private val reviews = FakeReviewRepository()
     private val practice = FakePracticeRepository()
-    private val preferences = FakePreferencesRepository()
+    private val preferences = FakePreferencesRepository().apply { seenPolicy.value = PrivacyPolicy.CURRENT_VERSION }
     private val photo = FakeProfilePhotoRepository()
     private val cloud = FakeCloudBackup()
-    private val syncPhoto = SyncProfilePhotoUseCase(photo, cloud)
+    private val syncPhoto = SyncProfilePhotoUseCase(photo, preferences, cloud)
     private val sync = SyncProgressUseCase(
         authRepository = auth,
         progressRepository = progress,
@@ -192,6 +193,20 @@ class SyncProgressUseCaseTest {
         syncWithPhoto("antiga")
         assertEquals(listOf<Pair<String, String?>>("a" to "antiga"), cloud.photos)
         assertEquals("antiga", photo.state.value?.path)
+    }
+
+    @Test
+    fun `no photo leaves the device before the person sees the policy that allows it`() = runTest {
+        preferences.seenPolicy.value = "2026-12-30"
+        photo.save("foto")
+        signIn("a")
+        syncWithPhoto(null)
+        assertTrue(cloud.photos.isEmpty())
+        assertEquals("foto", photo.state.value?.path)
+
+        preferences.seenPolicy.value = PrivacyPolicy.CURRENT_VERSION
+        syncPhoto.upload("a")
+        assertEquals(listOf<Pair<String, String?>>("a" to "foto"), cloud.photos)
     }
 
     @Test

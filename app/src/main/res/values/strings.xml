@@ -20,4 +20,13 @@
     <string name="update_now">Atualizar agora</string>
     <string name="update_later">Agora não</string>
     <string name="update_store_missing">Abra a Play Store e procure por Bryqo para atualizar.</string>
+
+    <string name="policy_command" translatable="false">privacidade.ver()</string>
+    <string name="policy_title">Mudamos a política de privacidade</string>
+    <string name="policy_message_photo">Sua foto de perfil agora fica guardada na sua conta, para voltar quando você entrar em outro celular. Se preferir não guardar, remova a foto aqui ou depois, no Perfil.</string>
+    <string name="policy_message">Se você escolher uma foto de perfil, ela agora fica guardada na sua conta, para voltar quando você entrar em outro celular.</string>
+    <string name="policy_understood">Entendi</string>
+    <string name="policy_remove_photo">Remover minha foto</string>
+    <string name="policy_read">Ler a política</string>
+    <string name="policy_url" translatable="false">https://bryqo.com.br/privacidade/</string>
 </resources>

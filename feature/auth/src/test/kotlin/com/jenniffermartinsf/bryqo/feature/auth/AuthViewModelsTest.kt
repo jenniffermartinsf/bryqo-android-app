@@ -11,6 +11,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.auth.SignInMethod
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserState
+import com.jenniffermartinsf.bryqo.domain.privacy.PrivacyPolicy
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,6 +94,17 @@ class AuthViewModelsTest {
         viewModel.password.setTextAndPlaceCursorAtEnd("123")
         viewModel.onSubmit()
         assertEquals(SignInMethod.EMAIL, EntryViewModel(auth, preferences).history.value.lastUsed)
+    }
+
+    @Test
+    fun `only the first account on the device takes the current policy as seen`() {
+        EntryViewModel(auth, preferences).onGoogleClick()
+        assertEquals(PrivacyPolicy.CURRENT_VERSION, preferences.seenPolicy.value)
+
+        // Quem já usava o app e saiu da conta ainda precisa ver o aviso.
+        preferences.seenPolicy.value = null
+        EntryViewModel(auth, preferences).onGoogleClick()
+        assertEquals(null, preferences.seenPolicy.value)
     }
 
     @Test

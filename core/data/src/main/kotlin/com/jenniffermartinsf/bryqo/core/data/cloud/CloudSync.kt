@@ -5,6 +5,7 @@ import com.jenniffermartinsf.bryqo.domain.challenge.ChallengeProgress
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
 import com.jenniffermartinsf.bryqo.domain.repository.PracticeRepository
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ReviewRepository
 import com.jenniffermartinsf.bryqo.domain.usecase.SyncProfilePhotoUseCase
@@ -14,6 +15,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -34,6 +36,7 @@ class CloudSync @Inject constructor(
     private val reviewRepository: ReviewRepository,
     private val practiceRepository: PracticeRepository,
     private val photoRepository: ProfilePhotoRepository,
+    private val preferencesRepository: PreferencesRepository,
     private val cloudBackup: CloudBackup,
     private val syncProgress: SyncProgressUseCase,
     private val syncPhoto: SyncProfilePhotoUseCase,
@@ -64,8 +67,8 @@ class CloudSync @Inject constructor(
                 .collect { cloudBackup.saveSolvedChallenges(it) }
         }
         scope.launch {
-            // Uma foto nova não espera o envio da anterior.
-            photoRepository.photo.drop(1).collectLatest {
+            // A resposta ao aviso da política também libera o envio. Uma foto nova não espera o da anterior.
+            combine(photoRepository.photo, preferencesRepository.seenPolicyVersion, ::Pair).drop(1).collectLatest {
                 authRepository.account.first()?.let { syncPhoto.upload(it.uid) }
             }
         }

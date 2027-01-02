@@ -50,6 +50,14 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
         dataStore.edit { if (uid == null) it.remove(SYNCED_ACCOUNT) else it[SYNCED_ACCOUNT] = uid }
     }
 
+    override val seenPolicyVersion: Flow<String?> = dataStore.data
+        .map { it[SEEN_POLICY] }
+        .distinctUntilChanged()
+
+    override suspend fun setSeenPolicyVersion(version: String) {
+        dataStore.edit { it[SEEN_POLICY] = version }
+    }
+
     override val learningObstacle: Flow<LearningObstacle?> = dataStore.data
         .map { LearningObstacle.fromKey(it[LEARNING_OBSTACLE]) }
         .distinctUntilChanged()
@@ -79,6 +87,7 @@ class DataStorePreferencesRepository @Inject constructor(private val dataStore: 
         val DAILY_REMINDER = booleanPreferencesKey("daily_reminder_enabled")
         val REMINDER_OFFERED = booleanPreferencesKey("reminder_offered")
         val SYNCED_ACCOUNT = stringPreferencesKey("synced_account_id")
+        val SEEN_POLICY = stringPreferencesKey("seen_policy_version")
         val LEARNING_OBSTACLE = stringPreferencesKey("learning_obstacle")
         val LAST_SIGN_IN_METHOD = stringPreferencesKey("last_sign_in_method")
         val SELECTED_TRACK = stringPreferencesKey("selected_track_id")

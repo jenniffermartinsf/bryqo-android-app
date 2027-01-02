@@ -29,6 +29,11 @@ interface PreferencesRepository {
 
     suspend fun setSyncedAccountId(uid: String?)
 
+    /** A última versão da política de privacidade que a pessoa viu; nula se nenhuma foi mostrada. */
+    val seenPolicyVersion: Flow<String?>
+
+    suspend fun setSeenPolicyVersion(version: String)
+
     /** Resposta do onboarding, para o paywall falar do que importa para a pessoa. */
     val learningObstacle: Flow<LearningObstacle?>
 
