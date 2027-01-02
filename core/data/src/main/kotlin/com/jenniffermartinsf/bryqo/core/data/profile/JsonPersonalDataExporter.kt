@@ -5,7 +5,6 @@ import androidx.core.net.toUri
 import com.google.firebase.auth.FirebaseAuth
 import com.jenniffermartinsf.bryqo.core.data.di.BryqoDispatchers
 import com.jenniffermartinsf.bryqo.core.data.di.Dispatcher
-import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
 import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
@@ -37,14 +36,14 @@ class JsonPersonalDataExporter @Inject constructor(
     private val clock: Clock,
     @param:Dispatcher(BryqoDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : PersonalDataExporter {
-    override suspend fun export(uri: String): ExportResult {
+    override suspend fun gather(): String? {
         val login = login()
         val lessons = if (login == null) {
             emptyList()
         } else {
-            cloudBackup.loadLessonRecords() ?: return ExportResult.NETWORK
+            cloudBackup.loadLessonRecords() ?: return null
         }
-        val content = PersonalData(
+        return PersonalData(
             exportedAt = clock.instant(),
             login = login,
             user = progressRepository.userState.first(),
@@ -59,7 +58,6 @@ class JsonPersonalDataExporter @Inject constructor(
             reminderEnabled = preferencesRepository.dailyReminderEnabled.first(),
             hasPhoto = photoRepository.photo.first() != null,
         ).toJson()
-        return if (write(uri, content)) ExportResult.SAVED else ExportResult.FAILED
     }
 
     private fun login(): LoginData? = auth.currentUser?.let { user ->
@@ -73,7 +71,7 @@ class JsonPersonalDataExporter @Inject constructor(
         )
     }
 
-    private suspend fun write(uri: String, content: String): Boolean = withContext(ioDispatcher) {
+    override suspend fun save(uri: String, content: String): Boolean = withContext(ioDispatcher) {
         try {
             // "wt": por cima de uma cópia antiga maior, não sobra o fim dela.
             context.contentResolver.openOutputStream(uri.toUri(), "wt")?.use { it.write(content.toByteArray()) } != null

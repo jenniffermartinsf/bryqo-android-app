@@ -9,7 +9,6 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.gamification.DisplayName
 import com.jenniffermartinsf.bryqo.domain.model.Level
 import com.jenniffermartinsf.bryqo.domain.model.UserState
-import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
 import com.jenniffermartinsf.bryqo.domain.profile.PersonalDataExporter
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhoto
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
@@ -142,15 +141,39 @@ class ProfileViewModel @Inject constructor(
     private val _exportStatus = MutableStateFlow(ExportStatus.IDLE)
     val exportStatus: StateFlow<ExportStatus> = _exportStatus.asStateFlow()
 
+    /** A cópia reunida, só enquanto a pessoa escolhe onde salvar. */
+    private var exportContent: String? = null
+
+    fun gatherExport() {
+        if (_exportStatus.value.isBusy) return
+        _exportStatus.value = ExportStatus.GATHERING
+        viewModelScope.launch {
+            exportContent = dataExporter.gather()
+            _exportStatus.value = if (exportContent == null) ExportStatus.NETWORK else ExportStatus.READY
+        }
+    }
+
+    /** A janela de salvar abriu; `false` quando o aparelho não tem um app de arquivos para isso. */
+    fun onExportPickerShown(opened: Boolean) {
+        _exportStatus.value = if (opened) ExportStatus.CHOOSING else ExportStatus.ERROR
+    }
+
     /** `null` quando a pessoa fecha a janela sem escolher onde salvar: não é erro. */
-    fun exportData(uri: String?) {
-        if (uri == null || _exportStatus.value == ExportStatus.SAVING) return
+    fun saveExport(uri: String?) {
+        if (uri == null) {
+            exportContent = null
+            _exportStatus.value = ExportStatus.IDLE
+            return
+        }
         _exportStatus.value = ExportStatus.SAVING
         viewModelScope.launch {
-            _exportStatus.value = when (dataExporter.export(uri)) {
-                ExportResult.SAVED -> ExportStatus.SAVED
-                ExportResult.NETWORK -> ExportStatus.NETWORK
-                ExportResult.FAILED -> ExportStatus.ERROR
+            // O sistema pode ter encerrado o app enquanto a pessoa escolhia a pasta: reúne outra vez.
+            val content = exportContent ?: dataExporter.gather()
+            exportContent = null
+            _exportStatus.value = when {
+                content == null -> ExportStatus.NETWORK
+                dataExporter.save(uri, content) -> ExportStatus.SAVED
+                else -> ExportStatus.ERROR
             }
         }
     }
@@ -188,8 +211,20 @@ enum class PhotoStatus { IDLE, LOADING, ERROR }
 /** Reenvio do link de confirmação. [TOO_MANY]: o Firebase limita os envios seguidos. */
 enum class VerificationStatus { IDLE, SENDING, SENT, TOO_MANY, ERROR }
 
-/** A cópia dos dados que a pessoa pediu. */
-enum class ExportStatus { IDLE, SAVING, SAVED, NETWORK, ERROR }
+/** A cópia dos dados que a pessoa pediu. [READY]: falta só escolher onde salvar. */
+enum class ExportStatus {
+    IDLE,
+    GATHERING,
+    READY,
+    CHOOSING,
+    SAVING,
+    SAVED,
+    NETWORK,
+    ERROR,
+    ;
+
+    val isBusy: Boolean get() = this == GATHERING || this == READY || this == SAVING
+}
 
 /** Exclusão da conta. [NOT_CONFIRMED]: senha errada ou outra conta Google. */
 enum class DeleteStatus { IDLE, DELETING, NOT_CONFIRMED, TOO_MANY, NETWORK, ERROR }

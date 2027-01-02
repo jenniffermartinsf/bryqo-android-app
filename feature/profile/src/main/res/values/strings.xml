@@ -72,7 +72,8 @@
     <string name="feature_profile_legal_section">Privacidade</string>
     <string name="feature_profile_export">Baixar meus dados</string>
     <string name="feature_profile_export_hint">Uma cópia do que o Bryqo guarda sobre você.</string>
-    <string name="feature_profile_export_saving">Reunindo seus dados…</string>
+    <string name="feature_profile_export_gathering">Reunindo seus dados…</string>
+    <string name="feature_profile_export_saving">Salvando a cópia…</string>
     <string name="feature_profile_export_saved">Pronto! A cópia está no lugar que você escolheu.</string>
     <string name="feature_profile_export_network">Não deu para ler sua conta. Confira a internet e tente de novo.</string>
     <string name="feature_profile_export_error">Não deu para salvar o arquivo. Tente de novo em outra pasta.</string>

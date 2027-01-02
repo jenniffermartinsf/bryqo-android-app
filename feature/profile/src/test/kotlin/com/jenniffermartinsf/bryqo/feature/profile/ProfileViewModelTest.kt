@@ -19,7 +19,6 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.model.OnboardingProfile
 import com.jenniffermartinsf.bryqo.domain.model.UserProgress
 import com.jenniffermartinsf.bryqo.domain.model.UserState
-import com.jenniffermartinsf.bryqo.domain.profile.ExportResult
 import com.jenniffermartinsf.bryqo.domain.review.ReviewState
 import com.jenniffermartinsf.bryqo.domain.subscription.PlanPeriod
 import com.jenniffermartinsf.bryqo.domain.subscription.SubscriptionStatus
@@ -85,19 +84,41 @@ class ProfileViewModelTest {
     @Test
     fun `the copy goes to the file the person chose, and closing the window is not an error`() = runTest {
         val viewModel = viewModel()
-        viewModel.exportData(null)
-        assertEquals(ExportStatus.IDLE, viewModel.exportStatus.value)
-        viewModel.exportData("content://copia")
-        assertEquals(listOf("content://copia"), exporter.uris)
+        viewModel.gatherExport()
+        assertEquals(ExportStatus.READY, viewModel.exportStatus.value)
+        viewModel.onExportPickerShown(opened = true)
+        viewModel.saveExport("content://copia")
+        assertEquals(mapOf("content://copia" to "{}"), exporter.saved)
         assertEquals(ExportStatus.SAVED, viewModel.exportStatus.value)
     }
 
     @Test
-    fun `without internet the copy is not made by halves`() = runTest {
-        exporter.result = ExportResult.NETWORK
+    fun `closing the window without choosing is not an error`() = runTest {
         val viewModel = viewModel()
-        viewModel.exportData("content://copia")
+        viewModel.gatherExport()
+        viewModel.onExportPickerShown(opened = true)
+        viewModel.saveExport(null)
+        assertEquals(ExportStatus.IDLE, viewModel.exportStatus.value)
+        assertTrue(exporter.saved.isEmpty())
+    }
+
+    @Test
+    fun `without internet the copy is not made by halves`() = runTest {
+        exporter.content = null
+        val viewModel = viewModel()
+        viewModel.gatherExport()
         assertEquals(ExportStatus.NETWORK, viewModel.exportStatus.value)
+    }
+
+    @Test
+    fun `a device without a files app or a full folder explains that it could not save`() = runTest {
+        val viewModel = viewModel()
+        viewModel.gatherExport()
+        viewModel.onExportPickerShown(opened = false)
+        assertEquals(ExportStatus.ERROR, viewModel.exportStatus.value)
+        exporter.canSave = false
+        viewModel.saveExport("content://cheia")
+        assertEquals(ExportStatus.ERROR, viewModel.exportStatus.value)
     }
 
     @Test
