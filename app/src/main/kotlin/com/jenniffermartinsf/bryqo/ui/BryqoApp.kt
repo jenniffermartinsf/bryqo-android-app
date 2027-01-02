@@ -44,6 +44,8 @@ import com.jenniffermartinsf.bryqo.feature.paywall.navigation.PaywallRoute
 import com.jenniffermartinsf.bryqo.navigation.BryqoNavHost
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
 import com.jenniffermartinsf.bryqo.navigation.TopLevelDestination
+import com.jenniffermartinsf.bryqo.privacy.PolicyNotice
+import com.jenniffermartinsf.bryqo.privacy.PolicyNoticeDialog
 import com.jenniffermartinsf.bryqo.update.UpdateDialog
 import kotlinx.coroutines.delay
 
@@ -59,6 +61,10 @@ fun BryqoApp(
     isUpdatePromptVisible: Boolean,
     onUpdate: () -> Unit,
     onUpdateLater: () -> Unit,
+    policyNotice: PolicyNotice?,
+    onPolicyUnderstood: () -> Unit,
+    onPolicyRemovePhoto: () -> Unit,
+    onPolicyPostponed: () -> Unit,
     appState: BryqoAppState = rememberBryqoAppState(),
 ) {
     val navigationState = rememberNavigationSuiteScaffoldState()
@@ -123,7 +129,16 @@ fun BryqoApp(
 
     // Só nas abas e na entrada: o aviso espera a lição, o treino, o onboarding e a compra terminarem.
     val onEntry = currentDestination?.hasRoute<EntryRoute>() == true
-    if (isUpdatePromptVisible && (showBar || onEntry)) UpdateDialog(onUpdate = onUpdate, onDismiss = onUpdateLater)
+    if (isUpdatePromptVisible && (showBar || onEntry)) {
+        UpdateDialog(onUpdate = onUpdate, onDismiss = onUpdateLater)
+    } else if (policyNotice != null && showBar) {
+        PolicyNoticeDialog(
+            notice = policyNotice,
+            onUnderstood = onPolicyUnderstood,
+            onRemovePhoto = onPolicyRemovePhoto,
+            onDismiss = onPolicyPostponed,
+        )
+    }
 
     val navItemColors = NavigationSuiteDefaults.itemColors(
         navigationBarItemColors = NavigationBarItemDefaults.colors(

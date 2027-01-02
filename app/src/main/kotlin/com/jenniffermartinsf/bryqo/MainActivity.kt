@@ -26,6 +26,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.play.core.install.model.ActivityResult.RESULT_IN_APP_UPDATE_FAILED
 import com.jenniffermartinsf.bryqo.core.designsystem.theme.BryqoTheme
 import com.jenniffermartinsf.bryqo.navigation.DeepLink
+import com.jenniffermartinsf.bryqo.privacy.PolicyNoticeViewModel
 import com.jenniffermartinsf.bryqo.ui.BryqoApp
 import com.jenniffermartinsf.bryqo.ui.splash.BryqoSplash
 import com.jenniffermartinsf.bryqo.update.AppUpdateViewModel
@@ -38,6 +39,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private val viewModel: MainActivityViewModel by viewModels()
     private val updateViewModel: AppUpdateViewModel by viewModels()
+    private val policyViewModel: PolicyNoticeViewModel by viewModels()
 
     @Inject
     lateinit var appUpdater: AppUpdater
@@ -71,6 +73,7 @@ class MainActivity : ComponentActivity() {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val deepLink by viewModel.pendingDeepLink.collectAsStateWithLifecycle()
             val isUpdatePromptVisible by updateViewModel.isPromptVisible.collectAsStateWithLifecycle()
+            val policyNotice by policyViewModel.notice.collectAsStateWithLifecycle()
             val ready = uiState as? MainUiState.Ready
             // Salvo no estado da Activity: girar a tela ou voltar do segundo plano não repete a abertura.
             var splashFinished by rememberSaveable { mutableStateOf(false) }
@@ -89,6 +92,10 @@ class MainActivity : ComponentActivity() {
                             isUpdatePromptVisible = isUpdatePromptVisible,
                             onUpdate = ::startUpdate,
                             onUpdateLater = updateViewModel::onPromptAnswered,
+                            policyNotice = policyNotice,
+                            onPolicyUnderstood = policyViewModel::onUnderstood,
+                            onPolicyRemovePhoto = policyViewModel::onRemovePhoto,
+                            onPolicyPostponed = policyViewModel::onPostpone,
                         )
                     } else {
                         BryqoSplash(
