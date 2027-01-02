@@ -1,9 +1,12 @@
 package com.jenniffermartinsf.bryqo.domain.usecase
 
+import com.jenniffermartinsf.bryqo.domain.privacy.PrivacyPolicy
 import com.jenniffermartinsf.bryqo.domain.profile.PhotoSync
 import com.jenniffermartinsf.bryqo.domain.profile.ProfilePhotoRepository
 import com.jenniffermartinsf.bryqo.domain.repository.CloudBackup
+import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 
 /**
  * Junta a foto do aparelho com a da conta. O que a pessoa mudou aqui vence e é reenviado até o
@@ -11,6 +14,7 @@ import javax.inject.Inject
  */
 class SyncProfilePhotoUseCase @Inject constructor(
     private val photoRepository: ProfilePhotoRepository,
+    private val preferencesRepository: PreferencesRepository,
     private val cloudBackup: CloudBackup,
 ) {
     /**
@@ -25,8 +29,12 @@ class SyncProfilePhotoUseCase @Inject constructor(
         if (!neverSent) photoRepository.adopt(remote, uid, revision)
     }
 
-    /** Envia a foto, ou a falta dela, se a conta [uid] ainda não a tem. */
+    /**
+     * Envia a foto, ou a falta dela, se a conta [uid] ainda não a tem. Antes, a foto ficava só no
+     * aparelho: nada sai daqui enquanto a pessoa não vir o aviso da política que mudou isso.
+     */
     suspend fun upload(uid: String) {
+        if (preferencesRepository.seenPolicyVersion.first() != PrivacyPolicy.CURRENT_VERSION) return
         val local = photoRepository.copy()
         val isPending = local.sync == PhotoSync.ChangedHere ||
             (local.sync == PhotoSync.Unknown && local.image != null)

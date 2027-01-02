@@ -10,6 +10,7 @@ import com.jenniffermartinsf.bryqo.domain.auth.AuthError
 import com.jenniffermartinsf.bryqo.domain.auth.AuthRepository
 import com.jenniffermartinsf.bryqo.domain.auth.AuthResult
 import com.jenniffermartinsf.bryqo.domain.auth.SignInMethod
+import com.jenniffermartinsf.bryqo.domain.privacy.PrivacyPolicy
 import com.jenniffermartinsf.bryqo.domain.repository.PreferencesRepository
 import com.jenniffermartinsf.bryqo.domain.repository.ProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -59,9 +60,18 @@ abstract class AuthFormViewModel(
     val uiState: StateFlow<AuthFormState> = mutableUiState.asStateFlow()
 
     /** Entra na conta e, se der certo, lembra por onde foi. Toques repetidos não abrem uma segunda chamada. */
-    protected fun authenticate(method: SignInMethod, call: suspend () -> AuthResult) = request(call) { state ->
-        preferencesRepository.setLastSignInMethod(method)
-        state.copy(isAuthenticated = true)
+    protected fun authenticate(method: SignInMethod, call: suspend () -> AuthResult) {
+        var isFirstAccount = false
+        request({
+            isFirstAccount = preferencesRepository.lastSignInMethod.first() == null &&
+                preferencesRepository.syncedAccountId.first() == null
+            call()
+        }) { state ->
+            // Quem começa agora aceitou a política atual nesta tela: o aviso de mudança é para quem já usava o app.
+            if (isFirstAccount) preferencesRepository.setSeenPolicyVersion(PrivacyPolicy.CURRENT_VERSION)
+            preferencesRepository.setLastSignInMethod(method)
+            state.copy(isAuthenticated = true)
+        }
     }
 
     protected fun request(call: suspend () -> AuthResult, onSuccess: suspend (AuthFormState) -> AuthFormState) {

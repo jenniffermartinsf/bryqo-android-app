@@ -167,6 +167,14 @@ class FakePreferencesRepository : PreferencesRepository {
         syncedAccount.value = uid
     }
 
+    val seenPolicy = MutableStateFlow<String?>(null)
+
+    override val seenPolicyVersion: Flow<String?> = seenPolicy
+
+    override suspend fun setSeenPolicyVersion(version: String) {
+        seenPolicy.value = version
+    }
+
     val obstacle = MutableStateFlow<LearningObstacle?>(null)
 
     override val learningObstacle: Flow<LearningObstacle?> = obstacle
