@@ -16,7 +16,7 @@
   <meta property="og:image" content="https://bryqo.com.br/img/compartilhar.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="O castor Brix à noite no vale, apoiado em um tronco, com os selos “Em breve no Google Play” e “Em breve na App Store”">
+  <meta property="og:image:alt" content="O castor Brix de óculos, à noite no vale, apoiado em um tronco, com os selos “Em breve no Google Play” e “Em breve na App Store”">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/bryqo_logo.webp">
   <link rel="apple-touch-icon" href="img/icone_180.png">
@@ -74,6 +74,7 @@
           <linearGradient id="braco" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a5a39"/><stop offset="1" stop-color="#7c432e"/></linearGradient>
           <linearGradient id="creme" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fdf1de"/><stop offset="1" stop-color="#efd3b0"/></linearGradient>
           <linearGradient id="raio" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd75e"/><stop offset="1" stop-color="#eda022"/></linearGradient>
+          <radialGradient id="lente"><stop stop-color="#1f9a50"/><stop offset=".62" stop-color="#0d6a35"/><stop offset="1" stop-color="#06351c"/></radialGradient>
         </defs>
         <g class="rabo"><path d="M352 330C340 250 372 168 412 172S456 262 424 316 366 376 352 330Z" fill="#5c3325"/><path d="m384 214 40 34m-52 4 48 40m0-88-46 60m52-14-46 62" stroke="#432319" stroke-width="7" stroke-linecap="round" fill="none"/></g>
         <path d="M120 206C92 250 86 330 96 420H392C402 330 396 250 366 206Z" fill="url(#corpo)"/>
@@ -84,13 +85,20 @@
           <g class="orelhas"><circle cx="141" cy="88" r="29" fill="#a5653d"/><circle cx="143" cy="91" r="17" fill="#5f3324"/><circle cx="345" cy="88" r="29" fill="#a5653d"/><circle cx="343" cy="91" r="17" fill="#5f3324"/></g>
           <path d="M243 46C322 46 350 88 359 132 364 156 375 170 373 197 368 248 310 274 243 274S118 248 113 197C111 170 122 156 127 132 136 88 164 46 243 46Z" fill="url(#pelo)"/>
           <g class="rosto">
-            <path d="M161 106Q174 91 191 97M325 106Q312 91 295 97" stroke="#5a2f20" stroke-width="9" stroke-linecap="round" fill="none"/>
             <path d="M228 210h30v20q0 8-8 8h-14q-8 0-8-8Z" fill="#fffaf0"/><path d="M243 212v25" stroke="#d9c3a4" stroke-width="2"/>
             <path d="M243 146C214 138 184 158 182 188 181 212 206 219 226 215 236 213 243 206 243 206S250 213 260 215C280 219 305 212 304 188 302 158 272 138 243 146Z" fill="url(#creme)"/>
             <path d="M184 196C190 216 226 220 243 204 260 220 296 216 302 196M243 178V204" stroke="#5a2f20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             <g class="nariz"><path d="M216 150C218 134 268 134 270 150 270 166 254 180 243 180S216 166 216 150Z" fill="#40211a"/><ellipse cx="240" cy="147" rx="13" ry="5" fill="#8d6456"/></g>
           </g>
-          <g class="olhos"><g class="olho"><circle cx="180" cy="133" r="18" fill="#321a14"/><g class="brilho"><circle cx="186" cy="126" r="6" fill="#fff"/><circle cx="175" cy="140" r="3" fill="#fff" opacity=".6"/></g></g><g class="olho"><circle cx="306" cy="133" r="18" fill="#321a14"/><g class="brilho"><circle cx="312" cy="126" r="6" fill="#fff"/><circle cx="301" cy="140" r="3" fill="#fff" opacity=".6"/></g></g></g>
+          <g class="oculos">
+            <path d="M222 124Q243 112 264 124M134 130 112 126M352 130 374 126" stroke="#0b1f16" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <circle cx="180" cy="133" r="46" fill="#0b1f16"/><circle cx="180" cy="133" r="37" fill="url(#lente)" stroke="#58f28c" stroke-width="4"/>
+            <g class="olho"><path class="brilho" d="M189 112Q178 112 178 121V126Q178 133 170 133 178 133 178 140V145Q178 154 189 154" stroke="#dcff7a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+            <path d="M155 120Q158 110 167 106" stroke="#fff" stroke-opacity=".75" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <circle cx="306" cy="133" r="46" fill="#0b1f16"/><circle cx="306" cy="133" r="37" fill="url(#lente)" stroke="#58f28c" stroke-width="4"/>
+            <g class="olho"><path class="brilho" d="M297 112Q308 112 308 121V126Q308 133 316 133 308 133 308 140V145Q308 154 297 154" stroke="#dcff7a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+            <path d="M281 120Q284 110 293 106" stroke="#fff" stroke-opacity=".75" stroke-width="6" stroke-linecap="round" fill="none"/>
+          </g>
         </g>
         <g><rect x="50" y="326" width="386" height="50" rx="25" fill="#704d33"/><rect x="78" y="335" width="270" height="6" rx="3" fill="#a67b57"/><rect x="120" y="357" width="180" height="5" rx="2.5" fill="#593b27"/><circle cx="411" cy="351" r="18" fill="#a67b57"/><circle cx="411" cy="351" r="9" fill="none" stroke="#704d33" stroke-width="4"/></g>
         <path d="M108 236C84 276 92 326 122 342 146 354 170 346 168 330 166 314 146 312 140 296 134 276 140 256 134 240ZM378 236C402 276 394 326 364 342 340 354 316 346 318 330 320 314 340 312 346 296 352 276 346 256 352 240Z" fill="url(#braco)"/>
@@ -157,23 +165,29 @@
           <li data-passo="1">
             <h3>Aprenda um conceito por vez</h3>
             <p>Cada lição conta uma história, explica a ideia e já pede para você usar.</p>
-            <div class="celular"><img loading="lazy" src="img/telas/aprender.webp" width="720" height="1466" alt="Trilha de lições da unidade de recursão"></div>
+            <div class="celular"><img loading="lazy" src="img/telas/aprender.webp" width="720" height="1466" alt="Lição Repetição e Loops aberta na trilha, que segue um rio à noite com o Brix"></div>
           </li>
           <li data-passo="2">
             <h3>Monte o código e execute</h3>
-            <p>Se o resultado não bater, o Brix mostra onde falhou e dá uma dica.</p>
-            <div class="celular"><img class="pela-base" loading="lazy" src="img/telas/oficina.webp" width="720" height="1466" alt="Desafio de código em que o Brix mostra o caso que falhou e dá uma dica"></div>
+            <p>São 40 desafios. Se algo não bater, o Brix mostra onde e dá uma dica.</p>
+            <div class="celular"><img loading="lazy" src="img/telas/oficina.webp" width="720" height="1466" alt="Desafio Par ou ímpar, com a linha que falta completar em destaque"></div>
           </li>
           <li data-passo="3">
+            <h3>Treine um pouco todo dia</h3>
+            <p>Quatro perguntas e um desafio sobre o que você já estudou. Errou? A explicação vem na hora.</p>
+            <div class="celular"><img loading="lazy" src="img/telas/treino.webp" width="720" height="1466" alt="Pergunta do treino do dia respondida, com a explicação da resposta certa"></div>
+          </li>
+          <li data-passo="4">
             <h3>Revise antes de esquecer</h3>
             <p>O app traz cada conceito de volta pouco antes de ele sumir da memória.</p>
-            <div class="celular"><img loading="lazy" src="img/telas/revisoes.webp" width="720" height="1466" alt="Três revisões para fazer agora, com a força da memória de cada lição"></div>
+            <div class="celular"><img loading="lazy" src="img/telas/revisoes.webp" width="720" height="1466" alt="Mochila com as próximas revisões e a força da memória de cada lição"></div>
           </li>
           </ol>
           <div class="celular fixo">
-          <img loading="lazy" src="img/telas/aprender.webp" width="720" height="1466" alt="Trilha de lições da unidade de recursão">
-          <img class="pela-base" loading="lazy" src="img/telas/oficina.webp" width="720" height="1466" alt="Desafio de código em que o Brix mostra o caso que falhou e dá uma dica">
-          <img loading="lazy" src="img/telas/revisoes.webp" width="720" height="1466" alt="Três revisões para fazer agora, com a força da memória de cada lição">
+          <img loading="lazy" src="img/telas/aprender.webp" width="720" height="1466" alt="Lição Repetição e Loops aberta na trilha, que segue um rio à noite com o Brix">
+          <img loading="lazy" src="img/telas/oficina.webp" width="720" height="1466" alt="Desafio Par ou ímpar, com a linha que falta completar em destaque">
+          <img loading="lazy" src="img/telas/treino.webp" width="720" height="1466" alt="Pergunta do treino do dia respondida, com a explicação da resposta certa">
+          <img loading="lazy" src="img/telas/revisoes.webp" width="720" height="1466" alt="Mochila com as próximas revisões e a força da memória de cada lição">
           </div>
         </div>
       </div>
@@ -263,6 +277,18 @@
         <button type="button" class="de-novo" data-de-novo hidden>Jogar de novo</button>
       </div>
     </section>
+      <section class="rotina" aria-labelledby="rotina-titulo">
+        <div class="celular"><img loading="lazy" src="img/telas/concluida.webp" width="720" height="1466" alt="Lição concluída: o Brix comemora com fogos em forma de chaves de código sobre o rio"></div>
+        <div>
+          <h2 id="rotina-titulo">Terminou a lição? Tem festa no vale.</h2>
+          <dl>
+            <div><dt>Estude sem internet</dt><dd>Depois de entrar na conta, lições, treino e resumos funcionam offline.</dd></div>
+            <div><dt>Troque de aparelho sem recomeçar</dt><dd>Seu progresso fica na conta e vale no Android, no iPhone e no iPad.</dd></div>
+            <div><dt>Leve o vale para a tela de início</dt><dd>O widget mostra sua sequência de dias e a meta de hoje.</dd></div>
+            <div><dt>Lembrete só quando precisa</dt><dd>Se você ligar, ele avisa às 19h nos dias em que ainda não estudou.</dd></div>
+          </dl>
+        </div>
+      </section>
       <svg class="morro" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C200 20 420 60 640 86S1020 30 1200 74V201H0Z" fill="#a8574a"/><path d="M0 142C240 92 460 118 700 134S1040 104 1200 122V201H0Z" fill="#3d2c49"/></svg>
     </div>
   </main>
@@ -277,7 +303,8 @@
     </svg>
     <div class="miolo">
       <h2 id="obra-titulo">O vale ainda está em obras</h2>
-      <p class="apoio">O Bryqo está em fase de teste no Android, e a versão para iPhone vem depois. Quando cada uma sair, o link para baixar vai estar aqui.</p>
+      <p class="apoio">O Bryqo está em teste no Android e em preparação para o iPhone e o iPad. Quando cada versão sair, o link para baixar vai estar aqui.</p>
+      <p class="condicoes">Funciona por assinatura, mensal ou anual. Para maiores de 18 anos.</p>
       <form class="lista" action="/api/lista" method="post" data-lista>
           <label for="email-fim">Seu e-mail</label>
           <div class="linha">
@@ -298,7 +325,7 @@
       <a href="excluir-conta/">Excluir conta</a>
       <a href="mailto:contato@bryqo.com.br">contato@bryqo.com.br</a>
       <span>© 2026 Jenniffer Martins</span>
-      <p class="marcas">Google Play e o logotipo do Google Play são marcas da Google LLC. Apple, o logotipo da Apple, App Store e iPhone são marcas da Apple Inc.</p>
+      <p class="marcas">Google Play e o logotipo do Google Play são marcas da Google LLC. Apple, o logotipo da Apple, App Store, iPhone e iPad são marcas da Apple Inc.</p>
     </div>
   </footer>
 </body>
