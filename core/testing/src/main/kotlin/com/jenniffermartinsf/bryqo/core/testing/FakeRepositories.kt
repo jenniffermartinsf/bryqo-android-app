@@ -150,6 +150,14 @@ class FakePreferencesRepository : PreferencesRepository {
         reminderState.value = enabled
     }
 
+    val reminderOfferedState = MutableStateFlow(false)
+
+    override val reminderOffered: Flow<Boolean> = reminderOfferedState
+
+    override suspend fun setReminderOffered(offered: Boolean) {
+        reminderOfferedState.value = offered
+    }
+
     val syncedAccount = MutableStateFlow<String?>(null)
 
     override val syncedAccountId: Flow<String?> = syncedAccount

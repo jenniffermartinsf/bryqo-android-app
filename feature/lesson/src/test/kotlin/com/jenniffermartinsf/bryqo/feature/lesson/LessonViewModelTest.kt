@@ -3,7 +3,9 @@ package com.jenniffermartinsf.bryqo.feature.lesson
 import androidx.lifecycle.SavedStateHandle
 import com.jenniffermartinsf.bryqo.core.testing.FakeCloudBackup
 import com.jenniffermartinsf.bryqo.core.testing.FakeContentRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakePreferencesRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeProgressRepository
+import com.jenniffermartinsf.bryqo.core.testing.FakeReminderScheduler
 import com.jenniffermartinsf.bryqo.core.testing.FakeReviewRepository
 import com.jenniffermartinsf.bryqo.core.testing.FakeUsageAnalytics
 import com.jenniffermartinsf.bryqo.core.testing.MainDispatcherRule
@@ -35,6 +37,8 @@ class LessonViewModelTest {
     private val progress = FakeProgressRepository(UserState(progress = UserProgress(hearts = 1)))
     private val reviews = FakeReviewRepository()
     private val analytics = FakeUsageAnalytics()
+    private val preferences = FakePreferencesRepository()
+    private val reminders = FakeReminderScheduler()
 
     private fun viewModel(isReview: Boolean = false) = LessonViewModel(
         savedStateHandle = SavedStateHandle(mapOf("lessonId" to "l1", "isReview" to isReview)),
@@ -44,7 +48,18 @@ class LessonViewModelTest {
         completeReview = CompleteReviewUseCase(progress, reviews, clock),
         loseHearts = LoseHeartsUseCase(progress, clock),
         analytics = analytics,
+        preferencesRepository = preferences,
+        reminderScheduler = reminders,
     )
+
+    private suspend fun LessonViewModel.completed(): LessonUiState.Completed {
+        inProgress()
+        advance()
+        select("a")
+        verify()
+        advance()
+        return uiState.first { it is LessonUiState.Completed } as LessonUiState.Completed
+    }
 
     private suspend fun LessonViewModel.inProgress() =
         uiState.first { it is LessonUiState.InProgress } as LessonUiState.InProgress
@@ -131,6 +146,32 @@ class LessonViewModelTest {
             listOf("lesson_start:l1", "exercise_answered:l1:${step.id}:true", "lesson_complete:l1:20:true"),
             analytics.events,
         )
+    }
+
+    @Test
+    fun `the reminder is offered once and only while it is off`() = runTest {
+        val first = viewModel()
+        backgroundScope.launchCollect(first)
+        assertEquals(true, first.completed().offersReminder)
+        first.onReminderOffered()
+
+        val second = viewModel()
+        backgroundScope.launchCollect(second)
+        assertEquals(false, second.completed().offersReminder)
+
+        preferences.reminderOfferedState.value = false
+        preferences.reminderState.value = true
+        val third = viewModel()
+        backgroundScope.launchCollect(third)
+        assertEquals(false, third.completed().offersReminder)
+    }
+
+    @Test
+    fun `accepting the offer turns the reminder on and schedules it`() = runTest {
+        viewModel().enableReminder()
+
+        assertEquals(true, preferences.reminderState.value)
+        assertEquals(true, reminders.scheduled)
     }
 
     @Test

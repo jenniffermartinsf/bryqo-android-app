@@ -37,6 +37,7 @@ class DeleteAccountUseCaseTest {
     private val preferences = FakePreferencesRepository().apply {
         syncedAccount.value = "a"
         reminderState.value = true
+        reminderOfferedState.value = true
         ageState.value = AgeCheck.ADULT
     }
     private val scheduler = FakeReminderScheduler().apply { scheduled = true }
@@ -73,6 +74,7 @@ class DeleteAccountUseCaseTest {
         assertNull(preferences.syncedAccount.value)
         assertEquals(AgeCheck.PENDING, preferences.ageState.value)
         assertFalse(preferences.reminderState.value)
+        assertFalse(preferences.reminderOfferedState.value)
         assertFalse(scheduler.scheduled)
     }
 

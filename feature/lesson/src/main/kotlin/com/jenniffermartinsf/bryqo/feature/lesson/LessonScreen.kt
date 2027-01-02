@@ -98,6 +98,8 @@ internal fun LessonScreen(
             onTraceAdvance = viewModel::traceAdvance,
             onSearchChoose = viewModel::searchChoose,
             onSearchFinish = viewModel::searchFinish,
+            onReminderOffered = viewModel::onReminderOffered,
+            onEnableReminder = viewModel::enableReminder,
         ),
         onClose = onClose,
         onShowValley = onShowValley,
@@ -114,6 +116,8 @@ internal data class LessonActions(
     val onTraceAdvance: () -> Unit = {},
     val onSearchChoose: (BinarySearchChoice) -> Unit = {},
     val onSearchFinish: () -> Unit = {},
+    val onReminderOffered: () -> Unit = {},
+    val onEnableReminder: () -> Unit = {},
 )
 
 @Composable
@@ -133,8 +137,33 @@ internal fun LessonContent(
                 description = stringResource(R.string.feature_lesson_not_found_description),
             ) { BryqoPrimaryButton(stringResource(R.string.feature_lesson_close), onClose) }
         }
-        is LessonUiState.Completed -> LessonCompletion(uiState, onContinue = onClose, onShowValley = onShowValley)
+        is LessonUiState.Completed -> Completed(uiState, actions, onClose, onShowValley)
         is LessonUiState.InProgress -> InProgress(uiState, actions, onClose)
+    }
+}
+
+@Composable
+private fun Completed(
+    state: LessonUiState.Completed,
+    actions: LessonActions,
+    onClose: () -> Unit,
+    onShowValley: () -> Unit,
+) {
+    var offering by rememberSaveable { mutableStateOf(false) }
+    LessonCompletion(
+        state,
+        onContinue = {
+            if (state.offersReminder) {
+                actions.onReminderOffered()
+                offering = true
+            } else {
+                onClose()
+            }
+        },
+        onShowValley = onShowValley,
+    )
+    if (offering) {
+        ReminderOfferSheet(state.streakDays, onEnable = actions.onEnableReminder, onDone = onClose)
     }
 }
 

@@ -50,6 +50,7 @@ class DeleteAccountUseCase @Inject constructor(
         if (deleted is AuthResult.Success) {
             reminderScheduler.cancel()
             preferencesRepository.setDailyReminderEnabled(false)
+            preferencesRepository.setReminderOffered(false)
             preferencesRepository.setSyncedAccountId(null)
             preferencesRepository.setLearningObstacle(null)
             // O próximo a usar o aparelho pode ser outra pessoa.
